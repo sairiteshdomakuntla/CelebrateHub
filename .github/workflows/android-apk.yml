@@ -14,9 +14,10 @@ jobs:
       run:
         working-directory: app
     env:
-      EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
-      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
-      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID }}
+      EXPO_PUBLIC_API_URL: https://celebratehub-1l4s.onrender.com
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 127642411779-ng754lgtd6qt17dvov7s0bra9iuttglg.apps.googleusercontent.com
+      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: 127642411779-0n421d0trlmpugn0ft5illjauujpump0.apps.googleusercontent.com
+      EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: 127642411779-m3k9iv1flk59hpr8i0oms36sh15ada9u.apps.googleusercontent.com
 
     steps:
       - name: Checkout repository
@@ -51,8 +52,27 @@ jobs:
         working-directory: app/android
         run: ./gradlew assembleRelease
 
+      - name: Sign APK with Production Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: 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
+          ANDROID_KEYSTORE_PASSWORD: fdNSpcJ4z3EOgUBKivaLZ9Yy
+          ANDROID_KEY_ALIAS: celebratehub
+          ANDROID_KEY_PASSWORD: fdNSpcJ4z3EOgUBKivaLZ9Yy
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.keystore
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" sign \
+            --ks release.keystore \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out android/app/build/outputs/apk/release/CelebrateHub-production.apk \
+            android/app/build/outputs/apk/release/app-release.apk
+          rm -f release.keystore
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: CelebrateHub-apk
-          path: app/android/app/build/outputs/apk/release/app-release.apk
+          name: CelebrateHub-production-apk
+          path: app/android/app/build/outputs/apk/release/CelebrateHub-production.apk
+          if-no-files-found: error
