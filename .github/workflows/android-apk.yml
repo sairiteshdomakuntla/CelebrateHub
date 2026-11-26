@@ -35,8 +35,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install dependencies
         run: npm ci
+
+      - name: Patch React Native Gradle plugin (skip foojay resolver)
+        run: sed -i '/foojay-resolver-convention/d' node_modules/@react-native/gradle-plugin/settings.gradle.kts
 
       - name: Expo Prebuild (Android)
         run: npx expo prebuild --platform android --clean
