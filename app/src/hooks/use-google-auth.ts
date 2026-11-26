@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { Platform } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Linking, Platform } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as Crypto from "expo-crypto";
 
@@ -45,25 +45,42 @@ function extractAuthCode(url: string): string | null {
 }
 
 /**
- * Universal Google OAuth hook using standard Authorization Code Flow with PKCE.
- * Complies 100% with Google's OAuth 2.0 policy (no unsupported_response_type errors).
+ * Universal Google OAuth hook using Authorization Code Flow with PKCE.
+ *
+ * iOS  → Uses iOS Client ID + reversed-clientID scheme (via ASWebAuthenticationSession).
+ * Android → Uses iOS Client ID + reversed-clientID scheme (polyfill via Linking deep link).
+ *           Google allows the reversed iOS-clientID scheme for OAuth regardless of platform.
+ * Web  → Uses Web Client ID + window origin.
  */
 export function useGoogleAuth() {
   const [idToken, setIdToken] = useState<string | null>(null);
+
+  // Debug: log every incoming deep link on Android so we can verify the redirect arrives
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const sub = Linking.addEventListener("url", ({ url }) => {
+      console.log("[Google Auth] Linking received URL:", url);
+    });
+    return () => sub.remove();
+  }, []);
 
   const promptAsync = useCallback(async () => {
     setIdToken(null);
 
     const isWeb = Platform.OS === "web";
+
+    // On native (both iOS & Android), use the iOS Client ID.
+    // Google authorises the reversed-iOS-client-ID scheme for PKCE
+    // flows regardless of the caller's OS.
     const clientId = isWeb ? WEB_CLIENT_ID : (IOS_CLIENT_ID || WEB_CLIENT_ID);
 
-    // Build the compliant redirect URI
+    // Build redirect URI
     let redirectUri: string;
     if (isWeb) {
       redirectUri = typeof window !== "undefined" ? window.location.origin : "http://localhost:8081";
     } else {
       const prefix = IOS_CLIENT_ID.replace(".apps.googleusercontent.com", "");
-      redirectUri = `com.googleusercontent.apps.${prefix}:/oauth2redirect/google`;
+      redirectUri = `com.googleusercontent.apps.${prefix}:/oauthredirect`;
     }
 
     // Generate PKCE code verifier and challenge
@@ -79,10 +96,13 @@ export function useGoogleAuth() {
       `&code_challenge_method=S256` +
       `&scope=${encodeURIComponent("openid email profile")}`;
 
-    console.log("[Google Auth] Opening auth session with redirect:", redirectUri);
+    console.log("[Google Auth] redirect_uri:", redirectUri);
+    console.log("[Google Auth] Opening auth session...");
 
     try {
       const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
+
+      console.log("[Google Auth] Auth session result:", JSON.stringify(result));
 
       if (result.type === "success" && result.url) {
         const code = extractAuthCode(result.url);
