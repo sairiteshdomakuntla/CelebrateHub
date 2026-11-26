@@ -10,6 +10,11 @@ import {
   Linking,
   Modal,
   TextInput,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  InputAccessoryView,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -183,7 +188,7 @@ export default function ProviderLeadsScreen() {
             <TouchableOpacity
               onPress={() => setTab("available")}
               className={`flex-1 py-2 rounded-lg items-center flex-row justify-center gap-1.5 ${
-                tab === "available" ? "bg-[#7C5CFF] shadow-sm" : ""
+                tab === "available" ? "bg-[#7C5CFF]" : ""
               }`}
             >
               <Text
@@ -206,7 +211,7 @@ export default function ProviderLeadsScreen() {
             <TouchableOpacity
               onPress={() => setTab("accepted")}
               className={`flex-1 py-2 rounded-lg items-center flex-row justify-center gap-1.5 ${
-                tab === "accepted" ? "bg-[#7C5CFF] shadow-sm" : ""
+                tab === "accepted" ? "bg-[#7C5CFF]" : ""
               }`}
             >
               <Text
@@ -229,7 +234,7 @@ export default function ProviderLeadsScreen() {
             <TouchableOpacity
               onPress={() => setTab("history")}
               className={`flex-1 py-2 rounded-lg items-center justify-center ${
-                tab === "history" ? "bg-[#7C5CFF] shadow-sm" : ""
+                tab === "history" ? "bg-[#7C5CFF]" : ""
               }`}
             >
               <Text
@@ -508,82 +513,128 @@ export default function ProviderLeadsScreen() {
           visible={selectedLeadForAccept != null}
           transparent
           animationType="fade"
-          onRequestClose={() => setSelectedLeadForAccept(null)}
+          onRequestClose={() => {
+            Keyboard.dismiss();
+            setSelectedLeadForAccept(null);
+          }}
         >
-          <View className="flex-1 bg-black/75 justify-center items-center px-5">
-            <View className="bg-[#1E1A3F] border border-[#322C63] rounded-3xl p-6 w-full max-w-sm shadow-2xl">
-              <View className="w-12 h-12 rounded-2xl bg-[#123B34] border border-[#6EE7B7]/30 items-center justify-center mb-3">
-                <AppIcon name="zap" size={24} color="#FFC53D" />
-              </View>
-
-              <Text className="text-[18px] font-bold text-white">
-                Accept Service Lead
-              </Text>
-              <Text className="text-[13px] text-[#B8B3E0] mt-1 leading-relaxed">
-                Confirm your availability for{" "}
-                <Text className="font-semibold text-white">
-                  {selectedLeadForAccept?.service.category.name}
-                </Text>{" "}
-                at {selectedLeadForAccept?.event.location}.
-              </Text>
-
-              {/* Price Quote Field (Optional) */}
-              <View className="mt-4">
-                <Text className="text-[12px] font-semibold text-[#B8B3E0] mb-1.5">
-                  Proposed Quote / Rate (₹ Optional)
-                </Text>
-                <TextInput
-                  value={quotePrice}
-                  onChangeText={setQuotePrice}
-                  placeholder="e.g. 15000"
-                  keyboardType="numeric"
-                  placeholderTextColor="#6C6694"
-                  className="bg-[#2A2460] border border-[#322C63] rounded-xl px-3.5 py-2.5 text-[14px] text-white"
-                />
-              </View>
-
-              {/* Notes Field (Optional) */}
-              <View className="mt-3">
-                <Text className="text-[12px] font-semibold text-[#B8B3E0] mb-1.5">
-                  Message for Client (Optional)
-                </Text>
-                <TextInput
-                  value={quoteNotes}
-                  onChangeText={setQuoteNotes}
-                  placeholder="e.g. Looking forward to making your day special!"
-                  multiline
-                  numberOfLines={2}
-                  placeholderTextColor="#6C6694"
-                  className="bg-[#2A2460] border border-[#322C63] rounded-xl px-3.5 py-2.5 text-[14px] text-white"
-                />
-              </View>
-
-              <View className="mt-6 flex-row gap-2.5">
-                <TouchableOpacity
-                  onPress={() => setSelectedLeadForAccept(null)}
-                  className="flex-1 py-3 rounded-xl border border-[#322C63] bg-[#2A2460] items-center justify-center active:bg-[#322C63]"
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            className="flex-1"
+          >
+            <Pressable
+              onPress={Keyboard.dismiss}
+              className="flex-1 bg-black/75 justify-center items-center px-5"
+            >
+              <Pressable
+                onPress={Keyboard.dismiss}
+                className="bg-[#1E1A3F] border border-[#322C63] rounded-3xl p-6 w-full max-w-sm shadow-2xl max-h-[85%]"
+              >
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}
+                  bounces={false}
                 >
-                  <Text className="text-[14px] font-semibold text-[#B8B3E0]">
-                    Cancel
+                  <View className="w-12 h-12 rounded-2xl bg-[#123B34] border border-[#6EE7B7]/30 items-center justify-center mb-3">
+                    <AppIcon name="zap" size={24} color="#FFC53D" />
+                  </View>
+
+                  <Text className="text-[18px] font-bold text-white">
+                    Accept Service Lead
                   </Text>
-                </TouchableOpacity>
+                  <Text className="text-[13px] text-[#B8B3E0] mt-1 leading-relaxed">
+                    Confirm your availability for{" "}
+                    <Text className="font-semibold text-white">
+                      {selectedLeadForAccept?.service.category.name}
+                    </Text>{" "}
+                    at {selectedLeadForAccept?.event.location}.
+                  </Text>
 
-                <TouchableOpacity
-                  disabled={actingLeadId != null}
-                  onPress={handleConfirmAccept}
-                  className="flex-1 py-3 rounded-xl bg-[#7C5CFF] items-center justify-center flex-row gap-1.5 shadow-md active:bg-[#6848e0]"
-                >
-                  {actingLeadId != null ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
-                  ) : (
-                    <Text className="text-[14px] font-bold text-white">
-                      Confirm & Claim
+                  {/* Price Quote Field (Optional) */}
+                  <View className="mt-4">
+                    <Text className="text-[12px] font-semibold text-[#B8B3E0] mb-1.5">
+                      Proposed Quote / Rate (₹ Optional)
                     </Text>
-                  )}
+                    <TextInput
+                      value={quotePrice}
+                      onChangeText={setQuotePrice}
+                      placeholder="e.g. 15000"
+                      keyboardType="numeric"
+                      returnKeyType="done"
+                      onSubmitEditing={Keyboard.dismiss}
+                      inputAccessoryViewID={Platform.OS === "ios" ? "lead-quote-accessory" : undefined}
+                      placeholderTextColor="#6C6694"
+                      className="bg-[#2A2460] border border-[#322C63] rounded-xl px-3.5 py-2.5 text-[14px] text-white"
+                    />
+                  </View>
+
+                  {/* Notes Field (Optional) */}
+                  <View className="mt-3">
+                    <Text className="text-[12px] font-semibold text-[#B8B3E0] mb-1.5">
+                      Message for Client (Optional)
+                    </Text>
+                    <TextInput
+                      value={quoteNotes}
+                      onChangeText={setQuoteNotes}
+                      placeholder="e.g. Looking forward to making your day special!"
+                      multiline
+                      numberOfLines={2}
+                      blurOnSubmit
+                      returnKeyType="done"
+                      onSubmitEditing={Keyboard.dismiss}
+                      inputAccessoryViewID={Platform.OS === "ios" ? "lead-quote-accessory" : undefined}
+                      placeholderTextColor="#6C6694"
+                      className="bg-[#2A2460] border border-[#322C63] rounded-xl px-3.5 py-2.5 text-[14px] text-white"
+                    />
+                  </View>
+
+                  <View className="mt-6 flex-row gap-2.5">
+                    <TouchableOpacity
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        setSelectedLeadForAccept(null);
+                      }}
+                      className="flex-1 py-3 rounded-xl border border-[#322C63] bg-[#2A2460] items-center justify-center active:bg-[#322C63]"
+                    >
+                      <Text className="text-[14px] font-semibold text-[#B8B3E0]">
+                        Cancel
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      disabled={actingLeadId != null}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        handleConfirmAccept();
+                      }}
+                      className="flex-1 py-3 rounded-xl bg-[#7C5CFF] items-center justify-center flex-row gap-1.5 shadow-md active:bg-[#6848e0]"
+                    >
+                      {actingLeadId != null ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Text className="text-[14px] font-bold text-white">
+                          Confirm & Claim
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                </ScrollView>
+              </Pressable>
+            </Pressable>
+          </KeyboardAvoidingView>
+
+          {Platform.OS === "ios" && (
+            <InputAccessoryView nativeID="lead-quote-accessory">
+              <View className="bg-[#1E1A3F] border-t border-[#322C63] px-4 py-2 flex-row justify-end">
+                <TouchableOpacity
+                  onPress={Keyboard.dismiss}
+                  className="px-4 py-1.5 rounded-lg bg-[#7C5CFF]"
+                >
+                  <Text className="text-white text-[13px] font-bold">Done</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </View>
+            </InputAccessoryView>
+          )}
         </Modal>
       </SafeAreaView>
     </View>

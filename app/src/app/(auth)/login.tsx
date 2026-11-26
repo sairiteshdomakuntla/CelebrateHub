@@ -21,18 +21,12 @@ import axios from "axios";
 
 type LoginMethod = "email" | "phone";
 
-const PORTAL_META: Record<string, { pill: string; title: string; subtitle: string; icon: "person.fill" | "briefcase.fill" | "lock.shield.fill" }> = {
+const PORTAL_META: Record<string, { pill: string; title: string; subtitle: string; icon: "person.fill" | "briefcase.fill" }> = {
   provider: {
     pill: "Service provider",
     title: "Provider sign in",
     subtitle: "Access your leads, bookings and business profile.",
     icon: "briefcase.fill",
-  },
-  admin: {
-    pill: "Administration",
-    title: "Admin sign in",
-    subtitle: "Restricted to authorised system administrators.",
-    icon: "lock.shield.fill",
   },
   customer: {
     pill: "Customer",
@@ -248,18 +242,16 @@ export default function LoginScreen() {
               )}
             </TouchableOpacity>
 
-            {role === "provider" || role === "admin" ? (
+            {role === "provider" ? (
               <View className="mt-5 p-4 bg-[#1E1A3F] border border-[#322C63] rounded-2xl">
                 <View className="flex-row items-center gap-2 mb-1">
                   <AppIcon name="info" size={15} color="#8FB4FF" />
                   <Text className="text-white font-semibold text-[13px]">
-                    {role === "provider" ? "New service provider?" : "Need admin access?"}
+                    New service provider?
                   </Text>
                 </View>
                 <Text className="text-[#B8B3E0] text-[13px] leading-[19px]">
-                  {role === "provider"
-                    ? "Provider accounts are created and verified by CelebrateHub administration. Contact support to get onboarded."
-                    : "Admin accounts are provisioned by platform owners. Self-registration is disabled."}
+                  Provider accounts are verified by CelebrateHub before receiving live leads.
                 </Text>
               </View>
             ) : (
@@ -272,9 +264,6 @@ export default function LoginScreen() {
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <Text className="text-[#7C77A6] text-[12px] text-center mt-2 leading-[17px]">
-                  Registration is for customers only. Providers and admins are onboarded by our team.
-                </Text>
               </View>
             )}
           </ScrollView>

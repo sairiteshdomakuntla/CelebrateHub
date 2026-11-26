@@ -1,6 +1,6 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -19,10 +19,11 @@ export function AnimatedSplashOverlay() {
 
   const brand = (
     <View style={styles.brandWrap}>
-      <View style={styles.mark}>
-        <Text style={styles.markText}>CH</Text>
-      </View>
-      <Text style={styles.wordmark}>CelebrateHub</Text>
+      <Image
+        source={require('@/assets/images/splash-icon.png')}
+        style={styles.logoImage}
+        resizeMode="contain"
+      />
     </View>
   );
 
@@ -53,9 +54,11 @@ export function AnimatedSplashOverlay() {
 export function AnimatedIcon() {
   return (
     <View style={styles.brandWrap}>
-      <View style={styles.mark}>
-        <Text style={styles.markText}>CH</Text>
-      </View>
+      <Image
+        source={require('@/assets/images/app-logo.png')}
+        style={styles.logoImage}
+        resizeMode="contain"
+      />
     </View>
   );
 }
@@ -64,31 +67,14 @@ const styles = StyleSheet.create({
   brandWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
   },
-  mark: {
-    width: 72,
-    height: 72,
-    borderRadius: 20,
-    backgroundColor: '#1C1C1E',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markText: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-  },
-  wordmark: {
-    color: '#1C1C1E',
-    fontSize: 17,
-    fontWeight: '600',
-    letterSpacing: -0.2,
+  logoImage: {
+    width: 200,
+    height: 200,
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#F7F7F5',
+    backgroundColor: '#1A0B3B',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,

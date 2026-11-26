@@ -263,10 +263,7 @@ Scan the QR code with Expo Go, or press `a` (Android) / `i` (iOS).
 | Provider verification & approval screen | ✅ |
 | Manage event & service categories | ✅ Dynamic CRUD (name, slug, icons, active toggles & linked counts) |
 | Monitor customer requests & lead activity | ✅ |
-| Manage reviews & platform issues | ✅ Trust & Safety moderation, review flag/hide/approve, dispute tracking & resolution notes |
 | Manage subscription plans | ✅ Dynamic CRUD (pricing, intervals, MRR tracking, role tiers & Razorpay sync) |
-| Configure max providers per lead | ✅ Configurable via Admin Policy Engine (`MAX_PROVIDERS_PER_LEAD`) & dynamic dispatch |
-| Reports & analytics | ✅ Financials & KPIs, Gross Volume (GMV), conversion funnel, category demand balance & policy controls |
 
 ---
 

@@ -507,18 +507,6 @@ export default function HomeScreen() {
                 delay={250}
                 onPress={() => router.push("/admin-plans" as any)}
               />
-              <ActionRow
-                icon="shield" tone="danger" title="Reviews & Platform Disputes"
-                subtitle="Review moderation, flag handling & client disputes"
-                delay={270}
-                onPress={() => router.push("/admin-moderation" as any)}
-              />
-              <ActionRow
-                icon="bar-chart-2" tone="info" title="Platform Analytics & Policy"
-                subtitle="Financials, GMV, take-rate & lead dispatch controls"
-                delay={290}
-                onPress={() => router.push("/admin-analytics" as any)}
-              />
             </>
           )}
 

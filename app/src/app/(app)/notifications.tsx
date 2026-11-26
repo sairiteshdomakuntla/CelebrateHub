@@ -56,7 +56,7 @@ function NotifCard({
       className={`flex-row gap-3 p-4 rounded-2xl mb-2.5 border ${
         item.isRead
           ? "bg-[#1E1A3F] border-[#322C63]"
-          : "bg-[#2A2460] border-[#7C5CFF]/40 shadow-sm"
+          : "bg-[#2A2460] border-[#7C5CFF]/40"
       }`}
     >
       {/* Type icon */}
@@ -315,9 +315,9 @@ export default function NotificationsScreen() {
                   setFilter(tab.key);
                   setPage(1);
                 }}
-                className={`flex-row items-center gap-1.5 px-4 py-2 rounded-full border transition-all ${
+                className={`flex-row items-center gap-1.5 px-4 py-2 rounded-full border ${
                   isActive
-                    ? "bg-[#7C5CFF] border-[#7C5CFF] shadow-sm"
+                    ? "bg-[#7C5CFF] border-[#7C5CFF]"
                     : "bg-[#1E1A3F] border-[#322C63]"
                 }`}
               >

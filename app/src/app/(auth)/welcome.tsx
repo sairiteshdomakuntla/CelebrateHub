@@ -44,35 +44,19 @@ const ROLES = [
     secondaryLabel: "Vendor sign in",
     note: "Instant onboarding: set up your business profile and services.",
   },
-  {
-    key: "admin",
-    icon: "shield" as const,
-    tone: "info" as const,
-    pill: "Restricted",
-    title: "Manage platform",
-    subtitle: "Manage users, providers and platform settings.",
-    href: "/(auth)/login?role=admin" as any,
-    ctaLabel: "Admin sign in",
-    secondaryHref: null,
-    secondaryLabel: null,
-    note: "Authorised administrators and staff only.",
-  },
 ];
 
 const TONE_BG: Record<string, string> = {
   accent: "#3D2F0F",
   warning: "#3D2F0F",
-  info: "#1B2A55",
 };
 const TONE_ICON: Record<string, string> = {
   accent: "#FFC53D",
   warning: "#FFC53D",
-  info: "#8FB4FF",
 };
 const TONE_BORDER: Record<string, string> = {
   accent: "#5A4510",
   warning: "#5A4510",
-  info: "#263D6E",
 };
 
 function RoleCard({ role, index }: { role: (typeof ROLES)[0]; index: number }) {

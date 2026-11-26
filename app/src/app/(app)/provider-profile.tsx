@@ -269,7 +269,7 @@ function CategoriesSection({
               key={cat.id}
               onPress={() => toggle(cat.id)}
               activeOpacity={0.75}
-              className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border transition-all ${
+              className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border ${
                 active ? "bg-[#7C5CFF] border-[#7C5CFF]" : "bg-[#2A2460] border-[#322C63]"
               }`}
             >

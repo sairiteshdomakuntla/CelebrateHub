@@ -758,9 +758,9 @@ export function LocationPickerModal({
                     <TouchableOpacity
                       key={r}
                       onPress={() => handleRadiusChange(r)}
-                      className={`flex-1 py-2 rounded-xl items-center justify-center border transition-all ${
+                      className={`flex-1 py-2 rounded-xl items-center justify-center border ${
                         radiusKm === r
-                          ? "bg-[#7C5CFF] border-[#7C5CFF] shadow-sm"
+                          ? "bg-[#7C5CFF] border-[#7C5CFF]"
                           : "bg-[#1E1A3F] border-[#322C63]"
                       }`}
                     >

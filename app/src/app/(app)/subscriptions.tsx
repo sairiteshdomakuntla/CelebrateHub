@@ -355,8 +355,8 @@ export default function SubscriptionsScreen() {
               <View className="flex-row bg-[#1E1A3F] border border-[#322C63] p-1 rounded-2xl w-full max-w-xs">
                 <TouchableOpacity
                   onPress={() => setInterval("MONTHLY")}
-                  className={`flex-1 py-2.5 rounded-xl items-center justify-center transition-all ${
-                    interval === "MONTHLY" ? "bg-[#7C5CFF] shadow-sm" : ""
+                  className={`flex-1 py-2.5 rounded-xl items-center justify-center ${
+                    interval === "MONTHLY" ? "bg-[#7C5CFF]" : ""
                   }`}
                 >
                   <Text
@@ -370,8 +370,8 @@ export default function SubscriptionsScreen() {
 
                 <TouchableOpacity
                   onPress={() => setInterval("YEARLY")}
-                  className={`flex-1 py-2.5 rounded-xl items-center justify-center flex-row gap-1.5 transition-all ${
-                    interval === "YEARLY" ? "bg-[#7C5CFF] shadow-sm" : ""
+                  className={`flex-1 py-2.5 rounded-xl items-center justify-center flex-row gap-1.5 ${
+                    interval === "YEARLY" ? "bg-[#7C5CFF]" : ""
                   }`}
                 >
                   <Text
@@ -409,9 +409,9 @@ export default function SubscriptionsScreen() {
                     key={plan.id}
                     className={`bg-[#1E1A3F] rounded-3xl p-5 border ${
                       isCurrent
-                        ? "border-[#6EE7B7] shadow-lg shadow-emerald-500/10"
+                        ? "border-[#6EE7B7]"
                         : isPaid
-                        ? "border-[#7C5CFF] shadow-lg shadow-purple-500/10"
+                        ? "border-[#7C5CFF]"
                         : "border-[#322C63]"
                     }`}
                   >
@@ -480,11 +480,11 @@ export default function SubscriptionsScreen() {
                     <TouchableOpacity
                       disabled={isCurrent || initiatingOrder}
                       onPress={() => handleSelectPlan(plan)}
-                      className={`mt-5 py-3.5 rounded-2xl items-center justify-center flex-row gap-2 transition-all ${
+                      className={`mt-5 py-3.5 rounded-2xl items-center justify-center flex-row gap-2 ${
                         isCurrent
                           ? "bg-[#2A2460] border border-[#322C63]"
                           : isPaid
-                          ? "bg-[#7C5CFF] shadow-md active:bg-[#6848e0]"
+                          ? "bg-[#7C5CFF] active:bg-[#6848e0]"
                           : "bg-[#2A2460] border border-[#322C63] active:bg-[#322C63]"
                       }`}
                     >

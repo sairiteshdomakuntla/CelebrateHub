@@ -161,8 +161,8 @@ function CreateUserSheet({
                     <TouchableOpacity
                       key={r}
                       onPress={() => setRole(r as any)}
-                      className={`flex-1 py-3 rounded-xl items-center border flex-row justify-center gap-1.5 transition-all ${
-                        role === r ? "bg-[#7C5CFF] border-[#7C5CFF] shadow-sm" : "bg-[#2A2460] border-[#322C63]"
+                      className={`flex-1 py-3 rounded-xl items-center border flex-row justify-center gap-1.5 ${
+                        role === r ? "bg-[#7C5CFF] border-[#7C5CFF]" : "bg-[#2A2460] border-[#322C63]"
                       }`}
                     >
                       <AppIcon name={icon} size={14} color={role === r ? "#FFFFFF" : "#B8B3E0"} />
@@ -458,8 +458,8 @@ export default function AdminUsersScreen() {
               key={r}
               onPress={() => setRoleFilter(r)}
               activeOpacity={0.8}
-              className={`flex-1 h-10 rounded-full border items-center justify-center transition-all ${
-                roleFilter === r ? "bg-[#7C5CFF] border-[#7C5CFF] shadow-sm" : "bg-[#1E1A3F] border-[#322C63]"
+              className={`flex-1 h-10 rounded-full border items-center justify-center ${
+                roleFilter === r ? "bg-[#7C5CFF] border-[#7C5CFF]" : "bg-[#1E1A3F] border-[#322C63]"
               }`}
             >
               <Text

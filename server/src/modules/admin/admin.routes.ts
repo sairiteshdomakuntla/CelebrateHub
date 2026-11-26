@@ -12,17 +12,7 @@ import {
   createPlan,
   updatePlan,
   deletePlan,
-  listReviews,
-  updateReviewStatus,
-  deleteReview,
-  listIssues,
-  createIssue,
-  updateIssue,
-  deleteIssue,
   getAdminStats,
-  getAdminAnalytics,
-  getPlatformSettings,
-  updatePlatformSetting,
 } from "./admin.controller.js";
 
 const router = Router();
@@ -30,13 +20,8 @@ const router = Router();
 // All admin routes require ADMIN role
 router.use(authenticate, requireRole("ADMIN"));
 
-// Dashboard Stats & Analytics
+// Dashboard Stats
 router.get("/stats", getAdminStats);
-router.get("/analytics", getAdminAnalytics);
-
-// Platform Settings & Commission Configuration
-router.get("/settings", getPlatformSettings);
-router.patch("/settings/:key", updatePlatformSetting);
 
 // User management
 router.get("/users", listUsers);
@@ -54,16 +39,5 @@ router.get("/plans", listPlans);
 router.post("/plans", createPlan);
 router.patch("/plans/:id", updatePlan);
 router.delete("/plans/:id", deletePlan);
-
-// Review Moderation
-router.get("/reviews", listReviews);
-router.patch("/reviews/:id/status", updateReviewStatus);
-router.delete("/reviews/:id", deleteReview);
-
-// Platform Issues & Disputes
-router.get("/issues", listIssues);
-router.post("/issues", createIssue);
-router.patch("/issues/:id", updateIssue);
-router.delete("/issues/:id", deleteIssue);
 
 export default router;

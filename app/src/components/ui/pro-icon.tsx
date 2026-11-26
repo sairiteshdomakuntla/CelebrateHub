@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, ViewStyle, StyleProp } from "react-native";
+import { View, Image, ViewStyle, StyleProp } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
 export type AppIconName = React.ComponentProps<typeof Feather>["name"];
@@ -105,26 +105,14 @@ export function IconTile({
 /** Brand monogram. */
 export function BrandMark({ size = 56 }: { size?: number }) {
   return (
-    <View
+    <Image
+      source={require("@/assets/images/app-logo.png")}
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.28,
-        backgroundColor: "#7C5CFF",
-        alignItems: "center",
-        justifyContent: "center",
+        borderRadius: size * 0.24,
       }}
-    >
-      <Text
-        style={{
-          color: "#FFFFFF",
-          fontSize: size * 0.34,
-          fontWeight: "700",
-          letterSpacing: -0.5,
-        }}
-      >
-        CH
-      </Text>
-    </View>
+      resizeMode="cover"
+    />
   );
 }

@@ -4,11 +4,11 @@ import * as ctrl from "./events.controller.js";
 
 const router = Router();
 
-// All event routes require authentication
-router.use(authenticate);
-
-// Service categories (accessible to all authenticated users)
+// Service categories (public — needed during provider registration before auth)
 router.get("/categories", ctrl.listCategories);
+
+// All other event routes require authentication
+router.use(authenticate);
 
 // Customer event CRUD
 router.get("/", ctrl.listEvents);

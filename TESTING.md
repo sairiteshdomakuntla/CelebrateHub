@@ -242,21 +242,14 @@ Confirmed bookings appear under their service with provider contact (phone/mail 
 2. Open notifications → unread → read; badge clears after `read-all`.
 3. Empty state shows when there are none (no fake entries).
 
-### 5.14 Reviews & moderation (public data changes)
-**Screens**: `events/[id].tsx` (write review), `provider-profile.tsx`, `admin-moderation.tsx`
-**API**: `POST /api/reviews`, `GET /api/reviews/provider/:id`, `GET|PATCH /api/admin/reviews*`,
-`GET /api/reviews/received`
+### 5.14 Reviews
+**Screens**: `events/[id].tsx` (write review), `provider-profile.tsx`
+**API**: `POST /api/reviews`, `GET /api/reviews/provider/:id`, `GET /api/reviews/received`
 
 1. Customer reviews their confirmed booking (rating + comment) → `status = APPROVED`,
    provider gets a `REVIEW` notification.
 2. Second review on the same booking → **409**. Review on someone else's booking → **403**.
 3. Provider profile shows the review and recomputed average (`provider.ratingAvg`).
-4. Admin → *Reviews & Platform Disputes* → **Hide** a review.
-   **Expected**: it disappears from `GET /api/reviews/provider/:id`, the provider's public
-   average/count drop, and the admin card shows `Platform Avg` for **all** reviews
-   (`—` when there are none — never `5.0`).
-5. Admin → **Flag** → stays publicly visible, counted in `flaggedCount`.
-6. Admin → **Delete** → removed everywhere and provider rating re-synced.
 
 ### 5.15 Provider profile & verification
 **Screens**: `provider-profile.tsx`, `admin-providers.tsx`
@@ -288,8 +281,7 @@ Confirmed bookings appear under their service with provider contact (phone/mail 
 7. *Cancel Renew* on an active paid plan → `autoRenew=false`, still active until `endDate`.
 
 ### 5.17 Admin console
-**Screens**: `admin-users`, `admin-categories`, `admin-plans`, `admin-moderation`,
-`admin-analytics`, `admin-providers` · **API**: `/api/admin/*`
+**Screens**: `admin-users`, `admin-categories`, `admin-plans`, `admin-providers` · **API**: `/api/admin/*`
 
 | Case | Expected |
 |---|---|
@@ -297,22 +289,10 @@ Confirmed bookings appear under their service with provider contact (phone/mail 
 | Suspend/delete user | user status changes; deleted user can't log in |
 | Categories CRUD | new category usable in event creation immediately |
 | Plans CRUD | changed price shows on `subscriptions.tsx` after refresh |
-| Stats/analytics | numbers come from `stats`/`analytics` responses; empty DB → `—`/`0`, never fabricated |
-| Policy settings | see 5.18 |
-| Disputes (Platform Issues) | create → appears in list → status transitions (OPEN → IN_PROGRESS → RESOLVED) |
+| Stats | numbers come from `stats` responses; empty DB → `—`/`0`, never fabricated |
 | Error states | with the server stopped, each screen shows an inline error + Retry (no silent fake data, no mount-time Alert spam) |
 
-### 5.18 Platform settings that actually do something
-**Screen**: `admin-analytics.tsx` · **API**: `GET|PATCH /api/admin/settings/:key`
-
-| Setting | Behaviour |
-|---|---|
-| `MAX_PROVIDERS_PER_LEAD` | number of providers alerted per lead (default 5). Set to `1` → only 1 provider receives the next lead. |
-| `PLATFORM_COMMISSION_PCT` | commission % applied when a booking is created from an accepted lead. Set `20` → next accepted booking has `commissionAmount = 20% of agreedPrice`. |
-| `INSTANT_LEAD_MATCHING` | `true` (default): leads dispatched immediately at event/service creation. `false`: no dispatch at creation — leads are matched on-demand the next time **any provider opens their leads feed** (`GET /api/leads`). Test: set `false`, create an event as customer (no lead yet), open provider leads → lead appears. |
-| `AUTO_APPROVE_VERIFIED_PROVIDERS` | **inert** — see G1. |
-
-### 5.19 Gift Circle & registry
+### 5.18 Gift Circle & registry
 **Screen**: `events/gift-circle.tsx` · **API**: `GET /api/gifts/event/:eventId`,
 `POST /api/gifts/event/:eventId/items`, `PATCH|DELETE /api/gifts/items/:id`,
 `POST /api/gifts/event/:eventId/contribute`, `POST /api/gifts/contributions/:id/thank`
