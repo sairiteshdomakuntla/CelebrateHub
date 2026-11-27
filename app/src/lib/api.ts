@@ -2,7 +2,9 @@ import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
-const rawBaseUrl = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:5000";
+const rawBaseUrl =
+  process.env.EXPO_PUBLIC_API_URL ||
+  (__DEV__ ? "http://localhost:5000" : "https://celebratehub-1l4s.onrender.com");
 // Ensure trailing /api or slashes are stripped so endpoints like /api/auth/login are never duplicated
 export const BASE_URL = rawBaseUrl.replace(/\/api\/?$/, "").replace(/\/+$/, "");
 
@@ -82,7 +84,7 @@ export async function clearStoredUserProfile() {
 
 export const api = axios.create({
   baseURL: BASE_URL,
-  timeout: 30_000,
+  timeout: 65_000,
   headers: { "Content-Type": "application/json" },
 });
 
