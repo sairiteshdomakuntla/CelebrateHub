@@ -6,8 +6,12 @@ import * as Crypto from "expo-crypto";
 // Ensure any in-progress auth browser completes cleanly
 WebBrowser.maybeCompleteAuthSession();
 
-const WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || "";
-const IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || "";
+const WEB_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
+  "127642411779-ng754lgtd6qt17dvov7s0bra9iuttglg.apps.googleusercontent.com";
+const IOS_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ||
+  "127642411779-0n421d0trlmpugn0ft5illjauujpump0.apps.googleusercontent.com";
 
 // Standard RFC 7636 PKCE generator
 function generateCodeVerifier(length = 64): string {
