@@ -69,7 +69,7 @@ function ProviderDetailSheet({
       onUpdated(updated);
       onClose();
       Alert.alert(
-        "Done ✓",
+        "Status updated",
         `${provider!.user.name} is now marked as ${VERIFICATION_META[status].label}.`
       );
     } catch (err: any) {
@@ -81,11 +81,11 @@ function ProviderDetailSheet({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/75 justify-end">
-        <View className="bg-[#1E1A3F] border-t border-[#322C63] rounded-t-3xl max-h-[90%]">
+      <View className="flex-1 bg-black/45 justify-end">
+        <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl max-h-[90%]">
           {/* Handle */}
           <View className="items-center pt-3 pb-1">
-            <View className="w-10 h-1.5 rounded-full bg-[#322C63]" />
+            <View className="w-10 h-1.5 rounded-full bg-[#E6E3DD]" />
           </View>
 
           <ScrollView
@@ -94,16 +94,16 @@ function ProviderDetailSheet({
             keyboardShouldPersistTaps="handled"
           >
             {/* Header */}
-            <View className="flex-row items-center justify-between py-4 border-b border-[#322C63] mb-4">
+            <View className="flex-row items-center justify-between py-4 border-b border-[#E6E3DD] mb-4">
               <View className="flex-1 mr-3">
-                <Text className="text-white text-[18px] font-bold">{provider.businessName}</Text>
-                <Text className="text-[#B8B3E0] text-[13px] mt-0.5">{provider.user.name}</Text>
+                <Text className="text-ink text-[18px] font-bold">{provider.businessName}</Text>
+                <Text className="text-[#5F5C66] text-[13px] mt-0.5">{provider.user.name}</Text>
               </View>
               <TouchableOpacity
                 onPress={onClose}
-                className="w-8 h-8 rounded-full bg-[#2A2460] border border-[#322C63] items-center justify-center"
+                className="w-8 h-8 rounded-full bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center"
               >
-                <AppIcon name="x" size={16} color="#B8B3E0" />
+                <AppIcon name="x" size={16} color="#5F5C66" />
               </TouchableOpacity>
             </View>
 
@@ -118,18 +118,18 @@ function ProviderDetailSheet({
             </View>
 
             {/* Provider info */}
-            <View className="bg-[#2A2460] border border-[#322C63] rounded-2xl p-4 gap-3 mb-4">
+            <View className="bg-[#F1EFEB] border border-[#E6E3DD] rounded-2xl p-4 gap-3 mb-4">
               <View className="flex-row items-center gap-3">
-                <View className="w-8 h-8 rounded-lg bg-[#1E1A3F] border border-[#322C63] items-center justify-center">
-                  <AppIcon name="mail" size={14} color="#B8B3E0" />
+                <View className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center">
+                  <AppIcon name="mail" size={14} color="#5F5C66" />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[#B8B3E0] text-[10px] uppercase font-bold tracking-wider">Email</Text>
-                  <Text className="text-white text-[13px] font-medium">{provider.user.email}</Text>
+                  <Text className="text-[#5F5C66] text-[12px] font-bold">Email</Text>
+                  <Text className="text-ink text-[13px] font-medium">{provider.user.email}</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => Linking.openURL(`mailto:${provider.user.email}`)}
-                  className="w-8 h-8 rounded-full bg-[#7C5CFF] items-center justify-center"
+                  className="w-8 h-8 rounded-full bg-[#D23A5F] items-center justify-center"
                 >
                   <AppIcon name="send" size={12} color="#FFFFFF" />
                 </TouchableOpacity>
@@ -137,42 +137,42 @@ function ProviderDetailSheet({
 
               {provider.user.phone && (
                 <View className="flex-row items-center gap-3">
-                  <View className="w-8 h-8 rounded-lg bg-[#1E1A3F] border border-[#322C63] items-center justify-center">
-                    <AppIcon name="phone" size={14} color="#B8B3E0" />
+                  <View className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center">
+                    <AppIcon name="phone" size={14} color="#5F5C66" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-[#B8B3E0] text-[10px] uppercase font-bold tracking-wider">Phone</Text>
-                    <Text className="text-white text-[13px] font-medium">{provider.user.phone}</Text>
+                    <Text className="text-[#5F5C66] text-[12px] font-bold">Phone</Text>
+                    <Text className="text-ink text-[13px] font-medium">{provider.user.phone}</Text>
                   </View>
                   <TouchableOpacity
                     onPress={() => Linking.openURL(`tel:${provider.user.phone}`)}
-                    className="w-8 h-8 rounded-full bg-[#123B34] border border-[#6EE7B7]/40 items-center justify-center"
+                    className="w-8 h-8 rounded-full bg-[#E6F4EC] border border-[#1E7F55]/40 items-center justify-center"
                   >
-                    <AppIcon name="phone" size={12} color="#6EE7B7" />
+                    <AppIcon name="phone" size={12} color="#1E7F55" />
                   </TouchableOpacity>
                 </View>
               )}
 
               {provider.serviceArea && (
                 <View className="flex-row items-center gap-3">
-                  <View className="w-8 h-8 rounded-lg bg-[#1E1A3F] border border-[#322C63] items-center justify-center">
-                    <AppIcon name="map-pin" size={14} color="#B8B3E0" />
+                  <View className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center">
+                    <AppIcon name="map-pin" size={14} color="#5F5C66" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-[#B8B3E0] text-[10px] uppercase font-bold tracking-wider">Service Area</Text>
-                    <Text className="text-white text-[13px] font-medium">{provider.serviceArea}</Text>
+                    <Text className="text-[#5F5C66] text-[12px] font-bold">Service area</Text>
+                    <Text className="text-ink text-[13px] font-medium">{provider.serviceArea}</Text>
                   </View>
                 </View>
               )}
 
               {(provider.pricingMin || provider.pricingMax) && (
                 <View className="flex-row items-center gap-3">
-                  <View className="w-8 h-8 rounded-lg bg-[#1E1A3F] border border-[#322C63] items-center justify-center">
-                    <AppIcon name="dollar-sign" size={14} color="#B8B3E0" />
+                  <View className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center">
+                    <AppIcon name="dollar-sign" size={14} color="#5F5C66" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-[#B8B3E0] text-[10px] uppercase font-bold tracking-wider">Pricing Range</Text>
-                    <Text className="text-white text-[13px] font-medium">
+                    <Text className="text-[#5F5C66] text-[12px] font-bold">Pricing</Text>
+                    <Text className="text-ink text-[13px] font-medium">
                       ₹{provider.pricingMin?.toLocaleString("en-IN") ?? "—"} –{" "}
                       ₹{provider.pricingMax?.toLocaleString("en-IN") ?? "—"}
                     </Text>
@@ -181,12 +181,12 @@ function ProviderDetailSheet({
               )}
 
               <View className="flex-row items-center gap-3">
-                <View className="w-8 h-8 rounded-lg bg-[#1E1A3F] border border-[#322C63] items-center justify-center">
-                  <AppIcon name="star" size={14} color="#FFC53D" />
+                <View className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center">
+                  <AppIcon name="star" size={14} color="#A86E00" />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[#B8B3E0] text-[10px] uppercase font-bold tracking-wider">Rating</Text>
-                  <Text className="text-white text-[13px] font-medium">
+                  <Text className="text-[#5F5C66] text-[12px] font-bold">Rating</Text>
+                  <Text className="text-ink text-[13px] font-medium">
                     {provider.ratingCount > 0
                       ? `${Number(provider.ratingAvg).toFixed(1)} / 5.0 (${provider.ratingCount} reviews)`
                       : "No reviews yet"}
@@ -198,21 +198,21 @@ function ProviderDetailSheet({
             {/* Service categories */}
             {provider.categories && provider.categories.length > 0 && (
               <View className="mb-4">
-                <Text className="text-[#B8B3E0] text-[12px] font-semibold uppercase tracking-wider mb-2">
-                  Service Categories
+                <Text className="text-[#5F5C66] text-[12px] font-semibold mb-2">
+                  Services
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
                   {provider.categories.map((c) => (
                     <View
                       key={c.id}
-                      className="flex-row items-center gap-1.5 bg-[#2A2460] border border-[#322C63] rounded-full px-3 py-1.5"
+                      className="flex-row items-center gap-1.5 bg-[#F1EFEB] border border-[#E6E3DD] rounded-full px-3 py-1.5"
                     >
                       <AppIcon
                         name={(c.category.icon as any) || "briefcase"}
                         size={11}
-                        color="#B8B3E0"
+                        color="#5F5C66"
                       />
-                      <Text className="text-[#E0DCFF] text-[12px] font-medium">{c.category.name}</Text>
+                      <Text className="text-[#FBE9EE] text-[12px] font-medium">{c.category.name}</Text>
                     </View>
                   ))}
                 </View>
@@ -222,26 +222,26 @@ function ProviderDetailSheet({
             {/* Description */}
             {provider.description && (
               <View className="mb-4">
-                <Text className="text-[#B8B3E0] text-[12px] font-semibold uppercase tracking-wider mb-2">
+                <Text className="text-[#5F5C66] text-[12px] font-semibold mb-2">
                   About
                 </Text>
-                <Text className="text-[#E0DCFF] text-[13px] leading-[20px]">{provider.description}</Text>
+                <Text className="text-[#FBE9EE] text-[13px] leading-[20px]">{provider.description}</Text>
               </View>
             )}
 
             {/* Audit notes */}
-            <Text className="text-[#B8B3E0] text-[12px] font-semibold uppercase tracking-wider mb-2">
+            <Text className="text-[#5F5C66] text-[12px] font-semibold mb-2">
               Admin Notes (Audit)
             </Text>
             <TextInput
               value={notes}
               onChangeText={setNotes}
               placeholder="Add reason for approval, rejection, or any compliance notes..."
-              placeholderTextColor="#7C77A8"
+              placeholderTextColor="#A4A1A9"
               multiline
               numberOfLines={3}
               textAlignVertical="top"
-              className="bg-[#2A2460] border border-[#322C63] rounded-xl px-4 py-3 text-[13px] text-white min-h-[72px] mb-5"
+              className="bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl px-4 py-3 text-[13px] text-ink min-h-[72px] mb-5"
             />
 
             {/* Action buttons */}
@@ -250,8 +250,8 @@ function ProviderDetailSheet({
                 <TouchableOpacity
                   onPress={() =>
                     Alert.alert(
-                      "Verify Provider",
-                      `Approve ${provider.user.name} as a verified service provider on CelebrateHub?`,
+                      "Verify this vendor?",
+                      `Approve ${provider.user.name} as a verified vendor?`,
                       [
                         { text: "Cancel", style: "cancel" },
                         { text: "Verify", onPress: () => handleAction("VERIFIED") },
@@ -259,14 +259,14 @@ function ProviderDetailSheet({
                     )
                   }
                   disabled={!!loading}
-                  className="flex-row items-center justify-center gap-2 py-3.5 rounded-xl bg-[#123B34] border border-[#6EE7B7]/40 active:opacity-80"
+                  className="flex-row items-center justify-center gap-2 py-3.5 rounded-xl bg-[#E6F4EC] border border-[#1E7F55]/40 active:opacity-80"
                 >
                   {loading === "VERIFIED" ? (
-                    <ActivityIndicator color="#6EE7B7" />
+                    <ActivityIndicator color="#1E7F55" />
                   ) : (
                     <>
-                      <AppIcon name="check-circle" size={16} color="#6EE7B7" />
-                      <Text className="text-[#6EE7B7] font-bold text-[14px]">Verify Provider</Text>
+                      <AppIcon name="check-circle" size={16} color="#1E7F55" />
+                      <Text className="text-[#1E7F55] font-bold text-[14px]">Verify</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -276,8 +276,8 @@ function ProviderDetailSheet({
                 <TouchableOpacity
                   onPress={() =>
                     Alert.alert(
-                      "Reject Provider",
-                      `Reject ${provider.user.name}'s provider application? They will not receive new leads.`,
+                      "Reject this vendor?",
+                      `Reject ${provider.user.name}'s application? They won't receive new enquiries.`,
                       [
                         { text: "Cancel", style: "cancel" },
                         { text: "Reject", style: "destructive", onPress: () => handleAction("REJECTED") },
@@ -285,14 +285,14 @@ function ProviderDetailSheet({
                     )
                   }
                   disabled={!!loading}
-                  className="flex-row items-center justify-center gap-2 py-3.5 rounded-xl bg-[#3F1420] border border-[#FF8FA3]/30 active:opacity-80"
+                  className="flex-row items-center justify-center gap-2 py-3.5 rounded-xl bg-[#FCEBEE] border border-[#C0354F]/30 active:opacity-80"
                 >
                   {loading === "REJECTED" ? (
-                    <ActivityIndicator color="#FF8FA3" />
+                    <ActivityIndicator color="#C0354F" />
                   ) : (
                     <>
-                      <AppIcon name="x-circle" size={16} color="#FF8FA3" />
-                      <Text className="text-[#FF8FA3] font-bold text-[14px]">Reject Application</Text>
+                      <AppIcon name="x-circle" size={16} color="#C0354F" />
+                      <Text className="text-[#C0354F] font-bold text-[14px]">Reject</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -302,8 +302,8 @@ function ProviderDetailSheet({
                 <TouchableOpacity
                   onPress={() =>
                     Alert.alert(
-                      "Suspend Provider",
-                      `Temporarily suspend ${provider.user.name}? They will lose access to leads immediately.`,
+                      "Suspend this vendor?",
+                      `Temporarily suspend ${provider.user.name}? They'll stop receiving enquiries immediately.`,
                       [
                         { text: "Cancel", style: "cancel" },
                         {
@@ -315,14 +315,14 @@ function ProviderDetailSheet({
                     )
                   }
                   disabled={!!loading}
-                  className="flex-row items-center justify-center gap-2 py-3.5 rounded-xl bg-[#2A2460] border border-[#322C63] active:opacity-80"
+                  className="flex-row items-center justify-center gap-2 py-3.5 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD] active:opacity-80"
                 >
                   {loading === "SUSPENDED" ? (
-                    <ActivityIndicator color="#B8B3E0" />
+                    <ActivityIndicator color="#5F5C66" />
                   ) : (
                     <>
-                      <AppIcon name="slash" size={16} color="#B8B3E0" />
-                      <Text className="text-[#B8B3E0] font-bold text-[14px]">Suspend Provider</Text>
+                      <AppIcon name="slash" size={16} color="#5F5C66" />
+                      <Text className="text-[#5F5C66] font-bold text-[14px]">Suspend</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -333,14 +333,14 @@ function ProviderDetailSheet({
                 <TouchableOpacity
                   onPress={() => handleAction("PENDING")}
                   disabled={!!loading}
-                  className="flex-row items-center justify-center gap-2 py-3.5 rounded-xl bg-[#3D2F0F] border border-[#FFC53D]/40 active:opacity-80"
+                  className="flex-row items-center justify-center gap-2 py-3.5 rounded-xl bg-[#FDF3DE] border border-[#A86E00]/40 active:opacity-80"
                 >
                   {loading === "PENDING" ? (
-                    <ActivityIndicator color="#FFC53D" />
+                    <ActivityIndicator color="#A86E00" />
                   ) : (
                     <>
-                      <AppIcon name="refresh-cw" size={16} color="#FFC53D" />
-                      <Text className="text-[#FFC53D] font-bold text-[14px]">Reset to Pending</Text>
+                      <AppIcon name="refresh-cw" size={16} color="#A86E00" />
+                      <Text className="text-[#A86E00] font-bold text-[14px]">Move back to review</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -369,58 +369,58 @@ function ProviderCard({
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.7}
-      className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl p-4 mb-3"
+      className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl p-4 mb-3"
     >
       <View className="flex-row items-center gap-3">
         {/* Avatar */}
-        <View className="w-12 h-12 rounded-2xl bg-[#2A2460] border border-[#322C63] items-center justify-center">
-          <Text className="text-[#7C5CFF] text-[16px] font-bold">{initial}</Text>
+        <View className="w-12 h-12 rounded-2xl bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center">
+          <Text className="text-[#D23A5F] text-[16px] font-bold">{initial}</Text>
         </View>
 
         {/* Info */}
         <View className="flex-1">
           <View className="flex-row items-center gap-2 flex-wrap">
-            <Text className="text-white text-[15px] font-bold">{provider.businessName}</Text>
+            <Text className="text-ink text-[15px] font-bold">{provider.businessName}</Text>
             <View
               style={{ backgroundColor: verMeta.bg }}
               className="px-2 py-0.5 rounded-full"
             >
-              <Text style={{ color: verMeta.text }} className="text-[10px] font-bold">
+              <Text style={{ color: verMeta.text }} className="text-[12px] font-bold">
                 {verMeta.label}
               </Text>
             </View>
           </View>
-          <Text className="text-[#B8B3E0] text-[12px] mt-0.5">{provider.user.name}</Text>
+          <Text className="text-[#5F5C66] text-[12px] mt-0.5">{provider.user.name}</Text>
           {provider.serviceArea && (
             <View className="flex-row items-center gap-1 mt-1">
-              <AppIcon name="map-pin" size={10} color="#B8B3E0" />
-              <Text className="text-[#B8B3E0] text-[11px]">{provider.serviceArea}</Text>
+              <AppIcon name="map-pin" size={10} color="#5F5C66" />
+              <Text className="text-[#5F5C66] text-[12px]">{provider.serviceArea}</Text>
             </View>
           )}
         </View>
 
-        <AppIcon name="chevron-right" size={16} color="#7C77A8" />
+        <AppIcon name="chevron-right" size={16} color="#8E8B95" />
       </View>
 
       {/* Category chips */}
       {provider.categories && provider.categories.length > 0 && (
-        <View className="flex-row flex-wrap gap-1.5 mt-3 pt-3 border-t border-[#322C63]">
+        <View className="flex-row flex-wrap gap-1.5 mt-3 pt-3 border-t border-[#E6E3DD]">
           {provider.categories.slice(0, 4).map((c) => (
             <View
               key={c.id}
-              className="flex-row items-center gap-1 bg-[#2A2460] border border-[#322C63]/60 rounded-full px-2.5 py-0.5"
+              className="flex-row items-center gap-1 bg-[#F1EFEB] border border-[#E6E3DD]/60 rounded-full px-2.5 py-0.5"
             >
               <AppIcon
                 name={(c.category.icon as any) || "briefcase"}
                 size={9}
-                color="#B8B3E0"
+                color="#5F5C66"
               />
-              <Text className="text-[#B8B3E0] text-[11px]">{c.category.name}</Text>
+              <Text className="text-[#5F5C66] text-[12px]">{c.category.name}</Text>
             </View>
           ))}
           {provider.categories.length > 4 && (
-            <View className="flex-row items-center bg-[#2A2460] border border-[#322C63]/60 rounded-full px-2.5 py-0.5">
-              <Text className="text-[#B8B3E0] text-[11px]">
+            <View className="flex-row items-center bg-[#F1EFEB] border border-[#E6E3DD]/60 rounded-full px-2.5 py-0.5">
+              <Text className="text-[#5F5C66] text-[12px]">
                 +{provider.categories.length - 4} more
               </Text>
             </View>
@@ -431,8 +431,8 @@ function ProviderCard({
       {/* Rating row */}
       {provider.ratingCount > 0 && (
         <View className="flex-row items-center gap-1 mt-2">
-          <AppIcon name="star" size={11} color="#FFC53D" />
-          <Text className="text-[#B8B3E0] text-[11px] font-medium">
+          <AppIcon name="star" size={11} color="#A86E00" />
+          <Text className="text-[#5F5C66] text-[12px] font-medium">
             {provider.ratingCount > 0
               ? `${Number(provider.ratingAvg).toFixed(1)} (${provider.ratingCount})`
               : "No reviews"}
@@ -478,7 +478,7 @@ export default function AdminProvidersScreen() {
         setProviders((prev) => (append ? [...prev, ...list] : list));
         setTotalPages(result.pagination.totalPages);
       } catch (err: any) {
-        Alert.alert("Error", err?.response?.data?.message || "Could not load providers.");
+        Alert.alert("Error", err?.response?.data?.message || "Couldn't load vendors.");
       }
     },
     []
@@ -541,21 +541,21 @@ export default function AdminProvidersScreen() {
   const pendingCount = counts["PENDING"] || 0;
 
   return (
-    <View className="flex-1 bg-[#120F2B]">
-      <StatusBar style="light" />
+    <View className="flex-1 bg-[#F6F5F2]">
+      <StatusBar style="dark" />
       <SafeAreaView className="flex-1">
         {/* Top nav */}
         <View className="flex-row items-center px-5 pt-4 pb-3">
           <TouchableOpacity
             onPress={() => router.back()}
-            className="w-9 h-9 rounded-full bg-[#1E1A3F] border border-[#322C63] items-center justify-center mr-3"
+            className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center mr-3"
           >
-            <AppIcon name="arrow-left" size={16} color="#FFFFFF" />
+            <AppIcon name="arrow-left" size={16} color="#18171C" />
           </TouchableOpacity>
           <View className="flex-1">
-            <Text className="text-white text-[18px] font-bold">Provider Verification</Text>
+            <Text className="text-ink text-[18px] font-bold">Vendor verification</Text>
             {pendingCount > 0 && (
-              <Text className="text-[#FFC53D] text-[12px] font-medium mt-0.5">
+              <Text className="text-[#A86E00] text-[12px] font-medium mt-0.5">
                 {pendingCount} awaiting review
               </Text>
             )}
@@ -564,8 +564,8 @@ export default function AdminProvidersScreen() {
 
         {/* Search bar */}
         <View className="mx-5 mb-3">
-          <View className="flex-row items-center gap-3 bg-[#1E1A3F] border border-[#322C63] rounded-xl px-3.5 py-2.5">
-            <AppIcon name="search" size={15} color="#B8B3E0" />
+          <View className="flex-row items-center gap-3 bg-[#FFFFFF] border border-[#E6E3DD] rounded-xl px-3.5 py-2.5">
+            <AppIcon name="search" size={15} color="#5F5C66" />
             <TextInput
               value={searchText}
               onChangeText={(t) => {
@@ -573,13 +573,13 @@ export default function AdminProvidersScreen() {
                 setPage(1);
               }}
               placeholder="Search by business, name, or area..."
-              placeholderTextColor="#7C77A8"
-              className="flex-1 text-[14px] text-white"
+              placeholderTextColor="#A4A1A9"
+              className="flex-1 text-[14px] text-ink"
               returnKeyType="search"
             />
             {searchText.length > 0 && (
               <TouchableOpacity onPress={() => setSearchText("")}>
-                <AppIcon name="x" size={14} color="#B8B3E0" />
+                <AppIcon name="x" size={14} color="#5F5C66" />
               </TouchableOpacity>
             )}
           </View>
@@ -605,18 +605,18 @@ export default function AdminProvidersScreen() {
                 }}
                 className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-full border ${
                   isActive
-                    ? "bg-[#7C5CFF] border-[#7C5CFF]"
-                    : "bg-[#1E1A3F] border-[#322C63]"
+                    ? "bg-[#18171C] border-[#18171C]"
+                    : "bg-[#FFFFFF] border-[#E6E3DD]"
                 }`}
               >
                 <AppIcon
                   name={tab.icon as any}
                   size={12}
-                  color={isActive ? "#FFFFFF" : "#B8B3E0"}
+                  color={isActive ? "#FFFFFF" : "#5F5C66"}
                 />
                 <Text
                   className={`text-[12px] font-semibold ${
-                    isActive ? "text-white" : "text-[#B8B3E0]"
+                    isActive ? "text-white" : "text-[#5F5C66]"
                   }`}
                 >
                   {tab.label}
@@ -624,12 +624,12 @@ export default function AdminProvidersScreen() {
                 {count !== undefined && (
                   <View
                     className={`min-w-[18px] h-[18px] rounded-full items-center justify-center px-1 ${
-                      hasBadge ? "bg-[#FFC53D]" : isActive ? "bg-white/25" : "bg-[#2A2460]"
+                      hasBadge ? "bg-[#A86E00]" : isActive ? "bg-white/25" : "bg-[#F1EFEB]"
                     }`}
                   >
                     <Text
-                      className={`text-[10px] font-bold ${
-                        hasBadge ? "text-[#120F2B]" : isActive ? "text-white" : "text-[#B8B3E0]"
+                      className={`text-[12px] font-bold ${
+                        hasBadge ? "text-white" : isActive ? "text-white" : "text-[#5F5C66]"
                       }`}
                     >
                       {count}
@@ -644,15 +644,15 @@ export default function AdminProvidersScreen() {
         {/* List */}
         {loading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator size="large" color="#7C5CFF" />
-            <Text className="text-[#B8B3E0] text-[13px] mt-3">Loading providers...</Text>
+            <ActivityIndicator size="large" color="#D23A5F" />
+            <Text className="text-[#5F5C66] text-[13px] mt-3">Loading vendors…</Text>
           </View>
         ) : (
           <ScrollView
             contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
             showsVerticalScrollIndicator={false}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7C5CFF" />
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#D23A5F" />
             }
             onScroll={({ nativeEvent }) => {
               const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
@@ -664,27 +664,27 @@ export default function AdminProvidersScreen() {
           >
             {providers.length === 0 ? (
               <View className="items-center py-16">
-                <View className="w-16 h-16 rounded-2xl bg-[#1E1A3F] border border-[#322C63] items-center justify-center mb-3">
-                  <AppIcon name="users" size={28} color="#B8B3E0" />
+                <View className="w-16 h-16 rounded-2xl bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center mb-3">
+                  <AppIcon name="users" size={28} color="#5F5C66" />
                 </View>
-                <Text className="text-white text-[15px] font-semibold">No providers found</Text>
-                <Text className="text-[#B8B3E0] text-[13px] text-center mt-1 px-8 leading-5">
+                <Text className="text-ink text-[15px] font-semibold">No vendors found</Text>
+                <Text className="text-[#5F5C66] text-[13px] text-center mt-1 px-8 leading-5">
                   {activeTab === "PENDING"
                     ? "Great news — the verification queue is clear!"
-                    : "No providers match the selected filter."}
+                    : "No vendors match this filter."}
                 </Text>
               </View>
             ) : (
               <>
                 {/* Summary bar */}
                 <View className="flex-row items-center justify-between mb-3">
-                  <Text className="text-[#B8B3E0] text-[12px]">
+                  <Text className="text-[#5F5C66] text-[12px]">
                     {providers.length} of {counts[activeTab] ?? "?"} providers
                   </Text>
                   {activeTab === "PENDING" && pendingCount > 0 && (
-                    <View className="flex-row items-center gap-1.5 bg-[#3D2F0F] border border-[#FFC53D]/30 px-2.5 py-1 rounded-full">
-                      <AppIcon name="alert-circle" size={11} color="#FFC53D" />
-                      <Text className="text-[#FFC53D] text-[11px] font-bold">Action required</Text>
+                    <View className="flex-row items-center gap-1.5 bg-[#FDF3DE] border border-[#A86E00]/30 px-2.5 py-1 rounded-full">
+                      <AppIcon name="alert-circle" size={11} color="#A86E00" />
+                      <Text className="text-[#A86E00] text-[12px] font-bold">Action required</Text>
                     </View>
                   )}
                 </View>
@@ -695,7 +695,7 @@ export default function AdminProvidersScreen() {
 
                 {loadingMore && (
                   <View className="items-center py-4">
-                    <ActivityIndicator color="#7C5CFF" />
+                    <ActivityIndicator color="#D23A5F" />
                   </View>
                 )}
               </>

@@ -20,7 +20,7 @@ export function AnimatedSplashOverlay() {
   const brand = (
     <View style={styles.brandWrap}>
       <Image
-        source={require('@/assets/images/splash-icon.png')}
+        source={require('@/assets/images/splash-mark.png')}
         style={styles.logoImage}
         resizeMode="contain"
       />
@@ -55,7 +55,7 @@ export function AnimatedIcon() {
   return (
     <View style={styles.brandWrap}>
       <Image
-        source={require('@/assets/images/app-logo.png')}
+        source={require('@/assets/images/app-icon.png')}
         style={styles.logoImage}
         resizeMode="contain"
       />
@@ -69,12 +69,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoImage: {
-    width: 200,
-    height: 200,
+    width: 96,
+    height: 96,
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#1A0B3B',
+    backgroundColor: '#F6F5F2',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,

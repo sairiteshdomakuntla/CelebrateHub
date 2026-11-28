@@ -7,6 +7,8 @@ import {
   RefreshTokenSchema,
   CreateUserSchema,
   GoogleSignInSchema,
+  IdentifySchema,
+  BecomeProviderSchema,
 } from "./auth.schema.js";
 import * as authService from "./auth.service.js";
 import * as googleService from "./google.service.js";
@@ -95,13 +97,35 @@ export async function googleSignIn(req: Request, res: Response): Promise<void> {
   }
 }
 
+// POST /api/auth/identify
+export async function identify(req: Request, res: Response): Promise<void> {
+  try {
+    const dto = IdentifySchema.parse(req.body);
+    const result = await authService.identify(dto);
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    handleError(err, res);
+  }
+}
+
+// POST /api/auth/become-provider
+export async function becomeProvider(req: Request, res: Response): Promise<void> {
+  try {
+    const dto = BecomeProviderSchema.parse(req.body);
+    const result = await authService.becomeProvider(req.user!.userId, dto, getMeta(req));
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    handleError(err, res);
+  }
+}
+
 // ─── Error Handler ────────────────────────────────────────────────────────────
 
 function handleError(err: unknown, res: Response) {
   if (err instanceof ZodError) {
     res.status(400).json({
       success: false,
-      message: "Validation failed",
+      message: err.issues[0]?.message ?? "Validation failed",
       errors: err.flatten().fieldErrors,
     });
     return;

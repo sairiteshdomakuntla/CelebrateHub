@@ -32,9 +32,9 @@ import {
 // ─── Visual Priority & Status Helpers ────────────────────────────────────────
 
 const PRIORITY_META: Record<GiftPriority, { label: string; bg: string; text: string; icon: string }> = {
-  HIGH:   { label: "Most Wanted",   bg: "#3D2F0F", text: "#FFC53D", icon: "star" },
-  MEDIUM: { label: "Recommended",   bg: "#1B2A55", text: "#8FB4FF", icon: "bookmark" },
-  LOW:    { label: "Nice to Have",  bg: "#2A2460", text: "#B8B3E0", icon: "heart" },
+  HIGH:   { label: "Most Wanted",   bg: "#FDF3DE", text: "#A86E00", icon: "star" },
+  MEDIUM: { label: "Recommended",   bg: "#EAF0FC", text: "#2D5BBF", icon: "bookmark" },
+  LOW:    { label: "Nice to Have",  bg: "#F1EFEB", text: "#5F5C66", icon: "heart" },
 };
 
 const CATEGORY_MAP = Object.fromEntries(
@@ -252,7 +252,7 @@ export default function GiftCircleScreen() {
 
   const handleUnclaim = (item: GiftItem) => {
     Alert.alert(
-      "Unclaim Item",
+      "Release this gift?",
       `Are you sure you want to make "${item.title}" available again?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -276,7 +276,7 @@ export default function GiftCircleScreen() {
 
   const handleDeleteItem = (item: GiftItem) => {
     Alert.alert(
-      "Remove Item",
+      "Remove gift?",
       `Remove "${item.title}" from your Gift Circle?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -302,7 +302,7 @@ export default function GiftCircleScreen() {
     try {
       await giftsApi.thankContribution(contribution.id);
       loadData();
-      Alert.alert("Thank You Sent", `Thank-you note marked for ${contribution.contributorName}! ❤️`);
+      Alert.alert("Thank You Sent", `Thank-you note marked for ${contribution.contributorName}.`);
     } catch (err: any) {
       Alert.alert("Error", err?.response?.data?.message || err.message || "Failed to thank");
     }
@@ -312,10 +312,10 @@ export default function GiftCircleScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView className="flex-1 bg-[#120F2B] items-center justify-center">
-        <StatusBar style="light" />
-        <ActivityIndicator size="large" color="#7C5CFF" />
-        <Text className="text-[#B8B3E0] text-[14px] font-medium mt-3">Loading Gift Circle...</Text>
+      <SafeAreaView className="flex-1 bg-[#F6F5F2] items-center justify-center">
+        <StatusBar style="dark" />
+        <ActivityIndicator size="large" color="#D23A5F" />
+        <Text className="text-[#5F5C66] text-[14px] font-medium mt-3">Loading Gift Circle...</Text>
       </SafeAreaView>
     );
   }
@@ -324,90 +324,88 @@ export default function GiftCircleScreen() {
   const isHost = data?.isHost ?? false;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#120F2B]" edges={["top"]}>
-      <StatusBar style="light" />
+    <SafeAreaView className="flex-1 bg-[#F6F5F2]" edges={["top"]}>
+      <StatusBar style="dark" />
 
       {/* ─── Top Navigation Header ────────────────────────────────────────── */}
-      <View className="flex-row items-center justify-between px-4 py-3 bg-[#1E1A3F] border-b border-[#322C63]">
+      <View className="flex-row items-center justify-between px-4 py-3 bg-[#FFFFFF] border-b border-[#E6E3DD]">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63]"
+          className="w-10 h-10 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]"
           activeOpacity={0.7}
         >
-          <AppIcon name="arrow-left" size={18} color="#FFFFFF" />
+          <AppIcon name="arrow-left" size={18} color="#18171C" />
         </TouchableOpacity>
 
         <View className="items-center flex-1 px-2">
-          <Text className="text-white text-[16px] font-bold" numberOfLines={1}>
+          <Text className="text-ink text-[16px] font-bold" numberOfLines={1}>
             {data?.event.title || `${data?.event.type || "Event"} Registry`}
           </Text>
           <View className="flex-row items-center gap-1.5 mt-0.5">
-            <AppIcon name="gift" size={11} color="#FFC53D" />
-            <Text className="text-[#FFC53D] text-[11px] font-semibold tracking-wide uppercase">
-              Gift Circle & Registry
+            <AppIcon name="gift" size={11} color="#A86E00" />
+            <Text className="text-[#A86E00] text-[12px] font-semibold">
+              Gift registry
             </Text>
           </View>
         </View>
 
         <TouchableOpacity
           onPress={handleShare}
-          className="w-10 h-10 rounded-full bg-[#2A2460] border border-[#322C63] items-center justify-center"
+          className="w-10 h-10 rounded-full bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center"
           activeOpacity={0.7}
         >
-          <AppIcon name="share-2" size={17} color="#7C5CFF" />
+          <AppIcon name="share-2" size={17} color="#D23A5F" />
         </TouchableOpacity>
       </View>
 
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ paddingBottom: 60 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7C5CFF" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#D23A5F" />}
         showsVerticalScrollIndicator={false}
       >
         {/* ─── Hero Festive Banner Card ────────────────────────────────────── */}
-        <View className="m-4 p-5 rounded-3xl bg-[#1E1A3F] border border-[#322C63] shadow-md relative overflow-hidden">
+        <View className="m-4 p-5 rounded-3xl bg-[#FFFFFF] border border-[#E6E3DD] relative overflow-hidden">
           {/* Subtle glow decorative background */}
-          <View className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#7C5CFF]/20 blur-2xl" />
-          <View className="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-[#D6307F]/20 blur-xl" />
 
           {/* Header Tag */}
           <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-2 bg-[#2A2460] px-3 py-1 rounded-full border border-[#322C63]">
-              <AppIcon name="star" size={12} color="#FFC53D" />
-              <Text className="text-[#FFC53D] text-[12px] font-medium tracking-wide">
-                CELEBRATION REGISTRY
+            <View className="flex-row items-center gap-2 bg-[#F1EFEB] px-3 py-1 rounded-full border border-[#E6E3DD]">
+              <AppIcon name="star" size={12} color="#A86E00" />
+              <Text className="text-[#A86E00] text-[12px] font-medium">
+                Gift registry
               </Text>
             </View>
             {isHost && (
-              <View className="bg-[#7C5CFF] px-2.5 py-0.5 rounded-full">
-                <Text className="text-white text-[11px] font-semibold">Host View</Text>
+              <View className="bg-[#D23A5F] px-2.5 py-0.5 rounded-full">
+                <Text className="text-white text-[12px] font-semibold">Host</Text>
               </View>
             )}
           </View>
 
           {/* Title & Host info */}
-          <Text className="text-white text-[22px] font-extrabold mt-3.5 leading-tight">
+          <Text className="text-ink text-[22px] font-bold mt-3.5 leading-tight">
             {data?.event.title || "Celebration Registry"}
           </Text>
-          <Text className="text-[#B8B3E0] text-[13px] mt-1">
-            Organized by <Text className="text-white font-medium">{data?.event.customer.name}</Text>
+          <Text className="text-[#5F5C66] text-[13px] mt-1">
+            Organized by <Text className="text-ink font-medium">{data?.event.customer.name}</Text>
           </Text>
 
           {/* Raised progress / target counter */}
-          <View className="mt-4 pt-4 border-t border-[#322C63]">
+          <View className="mt-4 pt-4 border-t border-[#E6E3DD]">
             <View className="flex-row items-baseline justify-between mb-1.5">
               <View>
-                <Text className="text-[#B8B3E0] text-[11px] font-semibold uppercase tracking-wider">
-                  Total Blessings & Funds
+                <Text className="text-[#5F5C66] text-[12px] font-semibold">
+                  Received so far
                 </Text>
-                <Text className="text-[#FFC53D] text-[24px] font-black mt-0.5">
+                <Text className="text-[#A86E00] text-[24px] font-bold mt-0.5">
                   ₹{(stats?.totalCollectedAmount || 0).toLocaleString("en-IN")}
                 </Text>
               </View>
               {stats?.totalTargetAmount ? (
                 <View className="items-end">
-                  <Text className="text-[#B8B3E0] text-[11px]">Goal</Text>
-                  <Text className="text-white text-[15px] font-semibold">
+                  <Text className="text-[#5F5C66] text-[12px]">Goal</Text>
+                  <Text className="text-ink text-[15px] font-semibold">
                     ₹{stats.totalTargetAmount.toLocaleString("en-IN")}
                   </Text>
                 </View>
@@ -416,9 +414,9 @@ export default function GiftCircleScreen() {
 
             {/* Progress bar per color-palette.md: track border, fill accent, height 10, radius 5 */}
             {stats && stats.totalTargetAmount > 0 && (
-              <View className="w-full h-2.5 bg-[#322C63] rounded-[5px] overflow-hidden mt-1.5 mb-2">
+              <View className="w-full h-2.5 bg-[#E6E3DD] rounded-[5px] overflow-hidden mt-1.5 mb-2">
                 <View
-                  className="h-full bg-[#FFC53D] rounded-[5px]"
+                  className="h-full bg-[#A86E00] rounded-[5px]"
                   style={{ width: `${Math.min(100, stats.percentageFunded)}%` }}
                 />
               </View>
@@ -426,24 +424,24 @@ export default function GiftCircleScreen() {
           </View>
 
           {/* Quick Metrics Bar */}
-          <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-[#322C63]">
+          <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-[#E6E3DD]">
             <View className="items-center flex-1">
-              <Text className="text-[#B8B3E0] text-[11px]">Gifts</Text>
-              <Text className="text-white text-[16px] font-bold mt-0.5">
+              <Text className="text-[#5F5C66] text-[12px]">Gifts</Text>
+              <Text className="text-ink text-[16px] font-bold mt-0.5">
                 {stats?.totalItems || 0}
               </Text>
             </View>
-            <View className="h-6 w-px bg-[#322C63]" />
+            <View className="h-6 w-px bg-[#E6E3DD]" />
             <View className="items-center flex-1">
-              <Text className="text-[#B8B3E0] text-[11px]">Claimed</Text>
-              <Text className="text-[#6EE7B7] text-[16px] font-bold mt-0.5">
+              <Text className="text-[#5F5C66] text-[12px]">Claimed</Text>
+              <Text className="text-[#1E7F55] text-[16px] font-bold mt-0.5">
                 {stats?.claimedItems || 0}
               </Text>
             </View>
-            <View className="h-6 w-px bg-[#322C63]" />
+            <View className="h-6 w-px bg-[#E6E3DD]" />
             <View className="items-center flex-1">
-              <Text className="text-[#B8B3E0] text-[11px]">Blessings</Text>
-              <Text className="text-[#FFC53D] text-[16px] font-bold mt-0.5">
+              <Text className="text-[#5F5C66] text-[12px]">Blessings</Text>
+              <Text className="text-[#A86E00] text-[16px] font-bold mt-0.5">
                 {stats?.contributionsCount || 0}
               </Text>
             </View>
@@ -457,50 +455,50 @@ export default function GiftCircleScreen() {
                 setContribAmount("1000");
                 setShowContributeModal(true);
               }}
-              className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-[#7C5CFF] rounded-xl active:opacity-90 shadow-sm"
+              className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-[#D23A5F] rounded-xl active:opacity-90"
             >
               <AppIcon name="dollar-sign" size={16} color="#FFFFFF" />
-              <Text className="text-white text-[14px] font-bold">Chip In / Bless</Text>
+              <Text className="text-white text-[14px] font-bold">Contribute</Text>
             </TouchableOpacity>
 
             {isHost && (
               <TouchableOpacity
                 onPress={() => setShowAddModal(true)}
-                className="flex-row items-center justify-center gap-1.5 px-4 py-3 bg-[#2A2460] border border-[#322C63] rounded-xl active:opacity-90"
+                className="flex-row items-center justify-center gap-1.5 px-4 py-3 bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl active:opacity-90"
               >
-                <AppIcon name="plus" size={16} color="#FFFFFF" />
-                <Text className="text-white text-[14px] font-semibold">Add Gift</Text>
+                <AppIcon name="plus" size={16} color="#18171C" />
+                <Text className="text-ink text-[14px] font-semibold">Add gift</Text>
               </TouchableOpacity>
             )}
           </View>
         </View>
 
         {/* ─── Public Guest Registry Share Banner (No login needed) ────────── */}
-        <View className="mx-4 mb-4 p-4 rounded-2xl bg-[#1E1A3F] border border-[#322C63] flex-row items-center justify-between">
+        <View className="mx-4 mb-4 p-4 rounded-2xl bg-[#FFFFFF] border border-[#E6E3DD] flex-row items-center justify-between">
           <View className="flex-1 mr-3">
             <View className="flex-row items-center gap-1.5 mb-1">
-              <AppIcon name="globe" size={13} color="#7C5CFF" />
-              <Text className="text-[#7C5CFF] text-[11px] font-bold uppercase tracking-wider">
-                Public Guest Registry
+              <AppIcon name="globe" size={13} color="#D23A5F" />
+              <Text className="text-[#D23A5F] text-[12px] font-bold">
+                Shareable registry
               </Text>
             </View>
-            <Text className="text-[#B8B3E0] text-[12px] font-medium leading-relaxed">
+            <Text className="text-[#5F5C66] text-[12px] font-medium leading-relaxed">
               Guests can view, claim gifts, and send cash blessings directly from any browser — no app or account required!
             </Text>
           </View>
           <View className="gap-1.5">
             <TouchableOpacity
               onPress={handleShare}
-              className="bg-[#7C5CFF] px-3.5 py-2 rounded-xl flex-row items-center gap-1.5 shadow-xs active:opacity-90"
+              className="bg-[#D23A5F] px-3.5 py-2 rounded-xl flex-row items-center gap-1.5 active:opacity-90"
             >
               <AppIcon name="share-2" size={13} color="#FFFFFF" />
-              <Text className="text-white text-[12px] font-bold">Share Link</Text>
+              <Text className="text-white text-[12px] font-bold">Share link</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/registry/${eventId}`)}
-              className="bg-[#2A2460] border border-[#322C63] px-3 py-1.5 rounded-xl items-center active:opacity-90"
+              className="bg-[#F1EFEB] border border-[#E6E3DD] px-3 py-1.5 rounded-xl items-center active:opacity-90"
             >
-              <Text className="text-[#B8B3E0] text-[11px] font-semibold">Preview Web</Text>
+              <Text className="text-[#5F5C66] text-[12px] font-semibold">Preview</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -520,8 +518,8 @@ export default function GiftCircleScreen() {
                 onPress={() => setActiveTab(cat.key)}
                 className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-full border ${
                   isSelected
-                    ? "bg-[#7C5CFF] border-[#7C5CFF]"
-                    : "bg-[#1E1A3F] border-[#322C63]"
+                    ? "bg-[#18171C] border-[#18171C]"
+                    : "bg-[#FFFFFF] border-[#E6E3DD]"
                 }`}
                 activeOpacity={0.7}
               >
@@ -532,7 +530,7 @@ export default function GiftCircleScreen() {
                 />
                 <Text
                   className={`text-[12px] font-semibold ${
-                    isSelected ? "text-white" : "text-[#B8B3E0]"
+                    isSelected ? "text-white" : "text-[#5F5C66]"
                   }`}
                 >
                   {cat.label}
@@ -545,29 +543,29 @@ export default function GiftCircleScreen() {
         {/* ─── Registry Items List ─────────────────────────────────────────── */}
         <View className="px-4 mt-2">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-white text-[16px] font-bold">
+            <Text className="text-ink text-[16px] font-bold">
               Registry Items ({filteredItems.length})
             </Text>
             {isHost && (
               <TouchableOpacity
                 onPress={() => setShowAddModal(true)}
-                className="flex-row items-center gap-1 py-1 px-2.5 rounded-lg bg-[#2A2460] border border-[#322C63]"
+                className="flex-row items-center gap-1 py-1 px-2.5 rounded-lg bg-[#F1EFEB] border border-[#E6E3DD]"
               >
-                <AppIcon name="plus" size={12} color="#7C5CFF" />
-                <Text className="text-[#7C5CFF] text-[12px] font-semibold">Add New</Text>
+                <AppIcon name="plus" size={12} color="#D23A5F" />
+                <Text className="text-[#D23A5F] text-[12px] font-semibold">Add</Text>
               </TouchableOpacity>
             )}
           </View>
 
           {filteredItems.length === 0 ? (
-            <View className="p-8 rounded-2xl bg-[#1E1A3F] border border-[#322C63] items-center justify-center my-2">
-              <View className="w-14 h-14 rounded-2xl bg-[#2A2460] items-center justify-center mb-3">
-                <AppIcon name="gift" size={26} color="#7C5CFF" />
+            <View className="p-8 rounded-2xl bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center my-2">
+              <View className="w-14 h-14 rounded-2xl bg-[#F1EFEB] items-center justify-center mb-3">
+                <AppIcon name="gift" size={26} color="#D23A5F" />
               </View>
-              <Text className="text-white text-[16px] font-bold text-center">
+              <Text className="text-ink text-[16px] font-bold text-center">
                 No items in this category yet
               </Text>
-              <Text className="text-[#B8B3E0] text-[13px] text-center mt-1 px-6">
+              <Text className="text-[#5F5C66] text-[13px] text-center mt-1 px-6">
                 {isHost
                   ? "Tap 'Add Gift' above to add wishlist items or group cash funds for your guests!"
                   : "Check other categories or send a cash blessing directly!"}
@@ -575,10 +573,10 @@ export default function GiftCircleScreen() {
               {isHost && (
                 <TouchableOpacity
                   onPress={() => setShowAddModal(true)}
-                  className="mt-4 px-4 py-2 bg-[#7C5CFF] rounded-xl flex-row items-center gap-2 shadow-sm"
+                  className="mt-4 px-4 py-2 bg-[#D23A5F] rounded-xl flex-row items-center gap-2"
                 >
                   <AppIcon name="plus" size={14} color="#FFFFFF" />
-                  <Text className="text-white text-[13px] font-semibold">Add First Item</Text>
+                  <Text className="text-white text-[13px] font-semibold">Add first gift</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -592,21 +590,21 @@ export default function GiftCircleScreen() {
               return (
                 <View
                   key={item.id}
-                  className={`p-4 mb-3 rounded-2xl bg-[#1E1A3F] border ${
+                  className={`p-4 mb-3 rounded-2xl bg-[#FFFFFF] border ${
                     isClaimed
-                      ? "border-[#322C63] opacity-85"
-                      : "border-[#322C63] shadow-xs"
+                      ? "border-[#E6E3DD] opacity-85"
+                      : "border-[#E6E3DD]"
                   }`}
                 >
                   {/* Top category chip + priority badge */}
                   <View className="flex-row items-center justify-between mb-2">
                     <View
                       className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-md"
-                      style={{ backgroundColor: "#2A2460" }}
+                      style={{ backgroundColor: "#F1EFEB" }}
                     >
                       <AppIcon name={catMeta.icon as any} size={11} color={catMeta.color} />
                       <Text
-                        className="text-[11px] font-bold tracking-tight"
+                        className="text-[12px] font-bold tracking-tight"
                         style={{ color: catMeta.color }}
                       >
                         {catMeta.label}
@@ -621,7 +619,7 @@ export default function GiftCircleScreen() {
                         >
                           <AppIcon name="star" size={10} color={priority.text} />
                           <Text
-                            className="text-[10px] font-bold"
+                            className="text-[12px] font-bold"
                             style={{ color: priority.text }}
                           >
                             {priority.label}
@@ -631,47 +629,47 @@ export default function GiftCircleScreen() {
 
                       {/* Status indicator */}
                       {isClaimed ? (
-                        <View className="flex-row items-center gap-1 px-2 py-0.5 rounded-full bg-[#123B34]">
-                          <AppIcon name="check" size={10} color="#6EE7B7" />
-                          <Text className="text-[#6EE7B7] text-[10px] font-bold">
+                        <View className="flex-row items-center gap-1 px-2 py-0.5 rounded-full bg-[#E6F4EC]">
+                          <AppIcon name="check" size={10} color="#1E7F55" />
+                          <Text className="text-[#1E7F55] text-[12px] font-bold">
                             {item.status === "COMPLETED" ? "Funded" : "Claimed"}
                           </Text>
                         </View>
                       ) : (
-                        <View className="px-2 py-0.5 rounded-full bg-[#1B2A55]">
-                          <Text className="text-[#8FB4FF] text-[10px] font-bold">Available</Text>
+                        <View className="px-2 py-0.5 rounded-full bg-[#EAF0FC]">
+                          <Text className="text-[#2D5BBF] text-[12px] font-bold">Available</Text>
                         </View>
                       )}
                     </View>
                   </View>
 
                   {/* Title & description */}
-                  <Text className="text-white text-[16px] font-bold leading-snug">
+                  <Text className="text-ink text-[16px] font-bold leading-snug">
                     {item.title}
                   </Text>
                   {item.description ? (
-                    <Text className="text-[#B8B3E0] text-[13px] mt-1 line-clamp-2">
+                    <Text className="text-[#5F5C66] text-[13px] mt-1 line-clamp-2">
                       {item.description}
                     </Text>
                   ) : null}
 
                   {/* Cash fund progress or target price */}
                   {isFund ? (
-                    <View className="mt-3 p-3 rounded-xl bg-[#2A2460] border border-[#322C63]">
+                    <View className="mt-3 p-3 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD]">
                       <View className="flex-row items-baseline justify-between mb-1">
-                        <Text className="text-[#B8B3E0] text-[11px] font-semibold uppercase">
-                          Group Fund Progress
+                        <Text className="text-[#5F5C66] text-[12px] font-semibold">
+                          Group fund
                         </Text>
-                        <Text className="text-[#FFC53D] text-[13px] font-bold">
+                        <Text className="text-[#A86E00] text-[13px] font-bold">
                           ₹{item.collectedAmount.toLocaleString("en-IN")}
                           {item.targetAmount ? ` / ₹${item.targetAmount.toLocaleString("en-IN")}` : ""}
                         </Text>
                       </View>
 
                       {item.targetAmount ? (
-                        <View className="w-full h-2 bg-[#322C63] rounded-full overflow-hidden mt-1">
+                        <View className="w-full h-2 bg-[#E6E3DD] rounded-full overflow-hidden mt-1">
                           <View
-                            className="h-full bg-[#6EE7B7] rounded-full"
+                            className="h-full bg-[#1E7F55] rounded-full"
                             style={{
                               width: `${Math.min(
                                 100,
@@ -682,14 +680,14 @@ export default function GiftCircleScreen() {
                         </View>
                       ) : null}
 
-                      <Text className="text-[#B8B3E0] text-[11px] mt-1.5">
+                      <Text className="text-[#5F5C66] text-[12px] mt-1.5">
                         Multiple guests can chip in any amount!
                       </Text>
                     </View>
                   ) : item.targetAmount ? (
                     <View className="flex-row items-center gap-1.5 mt-2">
-                      <Text className="text-[#B8B3E0] text-[12px]">Target Price:</Text>
-                      <Text className="text-[#FFC53D] text-[14px] font-bold">
+                      <Text className="text-[#5F5C66] text-[12px]">Target Price:</Text>
+                      <Text className="text-[#A86E00] text-[14px] font-bold">
                         ₹{item.targetAmount.toLocaleString("en-IN")}
                       </Text>
                     </View>
@@ -697,34 +695,34 @@ export default function GiftCircleScreen() {
 
                   {/* Claimed by banner */}
                   {item.claimedBy ? (
-                    <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-[#322C63]">
+                    <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-[#E6E3DD]">
                       <View className="flex-row items-center gap-1.5">
-                        <AppIcon name="heart" size={12} color="#D6307F" />
-                        <Text className="text-[#B8B3E0] text-[12px] font-medium">
-                          Promised by <Text className="font-bold text-white">{item.claimedBy}</Text>
+                        <AppIcon name="heart" size={12} color="#D23A5F" />
+                        <Text className="text-[#5F5C66] text-[12px] font-medium">
+                          Promised by <Text className="font-bold text-ink">{item.claimedBy}</Text>
                         </Text>
                       </View>
                       {isHost && (
                         <TouchableOpacity
                           onPress={() => handleUnclaim(item)}
-                          className="px-2 py-1 rounded bg-[#2A2460] border border-[#322C63]"
+                          className="px-2 py-1 rounded bg-[#F1EFEB] border border-[#E6E3DD]"
                         >
-                          <Text className="text-[#B8B3E0] text-[11px] font-semibold">Reset</Text>
+                          <Text className="text-[#5F5C66] text-[12px] font-semibold">Reset</Text>
                         </TouchableOpacity>
                       )}
                     </View>
                   ) : null}
 
                   {/* Action buttons */}
-                  <View className="flex-row items-center gap-2 mt-3 pt-2.5 border-t border-[#322C63]">
+                  <View className="flex-row items-center gap-2 mt-3 pt-2.5 border-t border-[#E6E3DD]">
                     {item.externalUrl && (
                       <TouchableOpacity
                         onPress={() => Linking.openURL(item.externalUrl!)}
-                        className="flex-row items-center gap-1 py-2 px-3 rounded-xl bg-[#2A2460] border border-[#322C63]"
+                        className="flex-row items-center gap-1 py-2 px-3 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD]"
                         activeOpacity={0.7}
                       >
-                        <AppIcon name="external-link" size={12} color="#FFFFFF" />
-                        <Text className="text-white text-[12px] font-semibold">Store Link</Text>
+                        <AppIcon name="external-link" size={12} color="#18171C" />
+                        <Text className="text-ink text-[12px] font-semibold">Store link</Text>
                       </TouchableOpacity>
                     )}
 
@@ -735,10 +733,10 @@ export default function GiftCircleScreen() {
                           setContribAmount("1000");
                           setShowContributeModal(true);
                         }}
-                        className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#7C5CFF] active:opacity-90 shadow-sm"
+                        className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#D23A5F] active:opacity-90"
                       >
                         <AppIcon name="dollar-sign" size={14} color="#FFFFFF" />
-                        <Text className="text-white text-[13px] font-bold">Chip In</Text>
+                        <Text className="text-white text-[13px] font-bold">Contribute</Text>
                       </TouchableOpacity>
                     ) : !isClaimed ? (
                       <TouchableOpacity
@@ -746,20 +744,20 @@ export default function GiftCircleScreen() {
                           setSelectedItem(item);
                           setShowClaimModal(true);
                         }}
-                        className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#7C5CFF] active:opacity-90 shadow-sm"
+                        className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#D23A5F] active:opacity-90"
                       >
                         <AppIcon name="gift" size={14} color="#FFFFFF" />
-                        <Text className="text-white text-[13px] font-bold">I Will Gift This</Text>
+                        <Text className="text-white text-[13px] font-bold">I'll gift this</Text>
                       </TouchableOpacity>
                     ) : null}
 
                     {isHost && (
                       <TouchableOpacity
                         onPress={() => handleDeleteItem(item)}
-                        className="w-9 h-9 rounded-xl bg-[#3F1420] border border-[#FF8FA3]/30 items-center justify-center"
+                        className="w-9 h-9 rounded-xl bg-[#FCEBEE] border border-[#C0354F]/30 items-center justify-center"
                         activeOpacity={0.7}
                       >
-                        <AppIcon name="trash-2" size={14} color="#FF8FA3" />
+                        <AppIcon name="trash-2" size={14} color="#C0354F" />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -773,8 +771,8 @@ export default function GiftCircleScreen() {
         <View className="px-4 mt-6">
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center gap-2">
-              <AppIcon name="heart" size={16} color="#D6307F" />
-              <Text className="text-white text-[16px] font-bold">
+              <AppIcon name="heart" size={16} color="#D23A5F" />
+              <Text className="text-ink text-[16px] font-bold">
                 Blessings & Love Notes ({data?.contributions.length || 0})
               </Text>
             </View>
@@ -783,9 +781,9 @@ export default function GiftCircleScreen() {
                 setSelectedItem(null);
                 setShowContributeModal(true);
               }}
-              className="py-1 px-2.5 rounded-lg bg-[#2A2460] border border-[#322C63]"
+              className="py-1 px-2.5 rounded-lg bg-[#F1EFEB] border border-[#E6E3DD]"
             >
-              <Text className="text-[#FFC53D] text-[12px] font-semibold">+ Add Blessing</Text>
+              <Text className="text-[#A86E00] text-[12px] font-semibold">+ Add Blessing</Text>
             </TouchableOpacity>
           </View>
 
@@ -793,21 +791,21 @@ export default function GiftCircleScreen() {
             data.contributions.map((c) => (
               <View
                 key={c.id}
-                className="p-4 mb-2.5 rounded-2xl bg-[#1E1A3F] border border-[#322C63] shadow-xs"
+                className="p-4 mb-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E6E3DD]"
               >
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-2.5">
-                    <View className="w-8 h-8 rounded-full bg-[#2A2460] border border-[#322C63] items-center justify-center">
-                      <Text className="text-[#FFC53D] text-[12px] font-bold">
+                    <View className="w-8 h-8 rounded-full bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center">
+                      <Text className="text-[#A86E00] text-[12px] font-bold">
                         {c.contributorName.charAt(0).toUpperCase()}
                       </Text>
                     </View>
                     <View>
-                      <Text className="text-white text-[13px] font-bold">
+                      <Text className="text-ink text-[13px] font-bold">
                         {c.contributorName}
                       </Text>
                       {c.giftItem ? (
-                        <Text className="text-[#B8B3E0] text-[11px]">
+                        <Text className="text-[#5F5C66] text-[12px]">
                           towards {c.giftItem.title}
                         </Text>
                       ) : null}
@@ -815,28 +813,28 @@ export default function GiftCircleScreen() {
                   </View>
 
                   <View className="items-end">
-                    <Text className="text-[#6EE7B7] text-[14px] font-extrabold">
+                    <Text className="text-[#1E7F55] text-[14px] font-bold">
                       +₹{c.amount.toLocaleString("en-IN")}
                     </Text>
                     {c.thanked ? (
                       <View className="flex-row items-center gap-1 mt-0.5">
-                        <AppIcon name="check" size={10} color="#B8B3E0" />
-                        <Text className="text-[#B8B3E0] text-[10px]">Thanked</Text>
+                        <AppIcon name="check" size={10} color="#5F5C66" />
+                        <Text className="text-[#5F5C66] text-[12px]">Thanked</Text>
                       </View>
                     ) : isHost ? (
                       <TouchableOpacity
                         onPress={() => handleThank(c)}
-                        className="mt-1 px-2 py-0.5 rounded-full bg-[#2A2460] border border-[#322C63]"
+                        className="mt-1 px-2 py-0.5 rounded-full bg-[#F1EFEB] border border-[#E6E3DD]"
                       >
-                        <Text className="text-[#FFC53D] text-[10px] font-bold">Say Thanks ❤️</Text>
+                        <Text className="text-[#A86E00] text-[12px] font-bold">Say thanks</Text>
                       </TouchableOpacity>
                     ) : null}
                   </View>
                 </View>
 
                 {c.message ? (
-                  <View className="mt-2.5 p-2.5 rounded-xl bg-[#2A2460] border border-[#322C63]">
-                    <Text className="text-[#B8B3E0] text-[12px] italic leading-relaxed">
+                  <View className="mt-2.5 p-2.5 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD]">
+                    <Text className="text-[#5F5C66] text-[12px] italic leading-relaxed">
                       "{c.message}"
                     </Text>
                   </View>
@@ -844,12 +842,12 @@ export default function GiftCircleScreen() {
               </View>
             ))
           ) : (
-            <View className="p-6 rounded-2xl bg-[#1E1A3F] border border-[#322C63] items-center justify-center">
-              <AppIcon name="smile" size={24} color="#7C77A6" />
-              <Text className="text-white text-[13px] font-semibold mt-2">
+            <View className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center">
+              <AppIcon name="smile" size={24} color="#8E8B95" />
+              <Text className="text-ink text-[13px] font-semibold mt-2">
                 No blessings posted yet
               </Text>
-              <Text className="text-[#B8B3E0] text-[11px] text-center mt-0.5">
+              <Text className="text-[#5F5C66] text-[12px] text-center mt-0.5">
                 Be the first to chip in and send your heartwarming wishes!
               </Text>
             </View>
@@ -859,36 +857,36 @@ export default function GiftCircleScreen() {
 
       {/* ─── MODAL: Add Gift Item (Host Only) ────────────────────────────── */}
       <Modal visible={showAddModal} transparent animationType="slide">
-        <View className="flex-1 bg-black/70 justify-end">
-          <View className="bg-[#1E1A3F] border-t border-[#322C63] rounded-t-3xl max-h-[88%] p-5 pb-8">
-            <View className="flex-row items-center justify-between pb-3 border-b border-[#322C63]">
+        <View className="flex-1 bg-black/45 justify-end">
+          <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl max-h-[88%] p-5 pb-8">
+            <View className="flex-row items-center justify-between pb-3 border-b border-[#E6E3DD]">
               <View>
-                <Text className="text-white text-[17px] font-bold">Add Registry Item</Text>
-                <Text className="text-[#B8B3E0] text-[12px]">Add a wishlist item or group cash fund</Text>
+                <Text className="text-ink text-[17px] font-bold">Add a gift</Text>
+                <Text className="text-[#5F5C66] text-[12px]">Add a wishlist item or group cash fund</Text>
               </View>
               <TouchableOpacity
                 onPress={() => setShowAddModal(false)}
-                className="w-8 h-8 rounded-full bg-[#2A2460] border border-[#322C63] items-center justify-center"
+                className="w-8 h-8 rounded-full bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center"
               >
-                <AppIcon name="x" size={16} color="#B8B3E0" />
+                <AppIcon name="x" size={16} color="#5F5C66" />
               </TouchableOpacity>
             </View>
 
             <ScrollView className="mt-4" showsVerticalScrollIndicator={false}>
               {/* Title */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
                 Item / Fund Title *
               </Text>
               <TextInput
                 value={itemTitle}
                 onChangeText={setItemTitle}
                 placeholder="e.g. Honeymoon Dinner, Espresso Machine"
-                placeholderTextColor="#7C77A6"
-                className="py-3 px-3.5 rounded-xl border border-[#322C63] bg-[#2A2460] text-white text-[14px] mb-3"
+                placeholderTextColor="#A4A1A9"
+                className="py-3 px-3.5 rounded-xl border border-[#E6E3DD] bg-[#F1EFEB] text-ink text-[14px] mb-3"
               />
 
               {/* Category Selector */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1.5">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1.5">
                 Category
               </Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
@@ -901,8 +899,8 @@ export default function GiftCircleScreen() {
                         onPress={() => setItemCategory(cat.key)}
                         className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg border ${
                           selected
-                            ? "bg-[#7C5CFF] border-[#7C5CFF]"
-                            : "bg-[#2A2460] border-[#322C63]"
+                            ? "bg-[#18171C] border-[#18171C]"
+                            : "bg-[#F1EFEB] border-[#E6E3DD]"
                         }`}
                       >
                         <AppIcon
@@ -912,7 +910,7 @@ export default function GiftCircleScreen() {
                         />
                         <Text
                           className={`text-[12px] font-semibold ${
-                            selected ? "text-white" : "text-[#B8B3E0]"
+                            selected ? "text-white" : "text-[#5F5C66]"
                           }`}
                         >
                           {cat.label}
@@ -924,23 +922,23 @@ export default function GiftCircleScreen() {
               </ScrollView>
 
               {/* Group Gift / Cash Fund Toggle */}
-              <View className="flex-row items-center justify-between p-3 rounded-xl bg-[#2A2460] border border-[#322C63] mb-3">
+              <View className="flex-row items-center justify-between p-3 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD] mb-3">
                 <View className="flex-1 pr-3">
-                  <Text className="text-white text-[13px] font-bold">Group Fund (Chip-In)</Text>
-                  <Text className="text-[#B8B3E0] text-[11px]">
+                  <Text className="text-ink text-[13px] font-bold">Group Fund (Chip-In)</Text>
+                  <Text className="text-[#5F5C66] text-[12px]">
                     Allows multiple guests to contribute any amount
                   </Text>
                 </View>
                 <Switch
                   value={itemIsGroup || itemCategory === "CASH_FUND"}
                   onValueChange={setItemIsGroup}
-                  trackColor={{ false: "#322C63", true: "#7C5CFF" }}
-                  thumbColor="#FFFFFF"
+                  trackColor={{ false: "#E6E3DD", true: "#D23A5F" }}
+                  thumbColor="#18171C"
                 />
               </View>
 
               {/* Target Price */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
                 Target Amount (₹ optional)
               </Text>
               <TextInput
@@ -948,12 +946,12 @@ export default function GiftCircleScreen() {
                 onChangeText={setItemTargetAmount}
                 placeholder="e.g. 5000"
                 keyboardType="numeric"
-                placeholderTextColor="#7C77A6"
-                className="py-3 px-3.5 rounded-xl border border-[#322C63] bg-[#2A2460] text-white text-[14px] mb-3"
+                placeholderTextColor="#A4A1A9"
+                className="py-3 px-3.5 rounded-xl border border-[#E6E3DD] bg-[#F1EFEB] text-ink text-[14px] mb-3"
               />
 
               {/* Priority */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1.5">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1.5">
                 Priority
               </Text>
               <View className="flex-row gap-2 mb-3">
@@ -966,13 +964,13 @@ export default function GiftCircleScreen() {
                       onPress={() => setItemPriority(p)}
                       className={`flex-1 py-2 rounded-xl items-center border ${
                         selected
-                          ? "bg-[#7C5CFF] border-[#7C5CFF]"
-                          : "bg-[#2A2460] border-[#322C63]"
+                          ? "bg-[#18171C] border-[#18171C]"
+                          : "bg-[#F1EFEB] border-[#E6E3DD]"
                       }`}
                     >
                       <Text
                         className={`text-[12px] font-bold ${
-                          selected ? "text-white" : "text-[#B8B3E0]"
+                          selected ? "text-white" : "text-[#5F5C66]"
                         }`}
                       >
                         {meta.label}
@@ -983,7 +981,7 @@ export default function GiftCircleScreen() {
               </View>
 
               {/* Store URL */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
                 Online Store Link (Optional)
               </Text>
               <TextInput
@@ -992,13 +990,13 @@ export default function GiftCircleScreen() {
                 placeholder="https://amazon.in/..."
                 keyboardType="url"
                 autoCapitalize="none"
-                placeholderTextColor="#7C77A6"
-                className="py-3 px-3.5 rounded-xl border border-[#322C63] bg-[#2A2460] text-white text-[14px] mb-3"
+                placeholderTextColor="#A4A1A9"
+                className="py-3 px-3.5 rounded-xl border border-[#E6E3DD] bg-[#F1EFEB] text-ink text-[14px] mb-3"
               />
 
               {/* Description */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
-                Notes for Guests
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
+                Note for guests
               </Text>
               <TextInput
                 value={itemDesc}
@@ -1006,20 +1004,20 @@ export default function GiftCircleScreen() {
                 placeholder="Any preferences, color, or delivery notes..."
                 multiline
                 numberOfLines={3}
-                placeholderTextColor="#7C77A6"
-                className="py-3 px-3.5 rounded-xl border border-[#322C63] bg-[#2A2460] text-white text-[14px] mb-4"
+                placeholderTextColor="#A4A1A9"
+                className="py-3 px-3.5 rounded-xl border border-[#E6E3DD] bg-[#F1EFEB] text-ink text-[14px] mb-4"
               />
 
               {/* Submit */}
               <TouchableOpacity
                 onPress={handleAddItem}
                 disabled={savingItem}
-                className="py-3.5 bg-[#7C5CFF] rounded-xl items-center active:opacity-90 shadow-sm"
+                className="py-3.5 bg-[#D23A5F] rounded-xl items-center active:opacity-90"
               >
                 {savingItem ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
-                  <Text className="text-white text-[15px] font-bold">Add to Registry</Text>
+                  <Text className="text-white text-[15px] font-bold">Add to registry</Text>
                 )}
               </TouchableOpacity>
             </ScrollView>
@@ -1029,28 +1027,28 @@ export default function GiftCircleScreen() {
 
       {/* ─── MODAL: Chip In / Cash Blessing ─────────────────────────────── */}
       <Modal visible={showContributeModal} transparent animationType="slide">
-        <View className="flex-1 bg-black/70 justify-end">
-          <View className="bg-[#1E1A3F] border-t border-[#322C63] rounded-t-3xl max-h-[85%] p-5 pb-8">
-            <View className="flex-row items-center justify-between pb-3 border-b border-[#322C63]">
+        <View className="flex-1 bg-black/45 justify-end">
+          <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl max-h-[85%] p-5 pb-8">
+            <View className="flex-row items-center justify-between pb-3 border-b border-[#E6E3DD]">
               <View>
-                <Text className="text-white text-[17px] font-bold">
+                <Text className="text-ink text-[17px] font-bold">
                   {selectedItem ? `Chip in: ${selectedItem.title}` : "Send Celebration Blessing"}
                 </Text>
-                <Text className="text-[#B8B3E0] text-[12px]">
+                <Text className="text-[#5F5C66] text-[12px]">
                   Pledge your gift and share warm wishes with the host
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setShowContributeModal(false)}
-                className="w-8 h-8 rounded-full bg-[#2A2460] border border-[#322C63] items-center justify-center"
+                className="w-8 h-8 rounded-full bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center"
               >
-                <AppIcon name="x" size={16} color="#B8B3E0" />
+                <AppIcon name="x" size={16} color="#5F5C66" />
               </TouchableOpacity>
             </View>
 
             <ScrollView className="mt-4" showsVerticalScrollIndicator={false}>
               {/* Quick Amount Pills */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-2">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-2">
                 Select Amount (₹)
               </Text>
               <View className="flex-row flex-wrap gap-2 mb-3">
@@ -1062,13 +1060,13 @@ export default function GiftCircleScreen() {
                       onPress={() => setContribAmount(amt)}
                       className={`px-4 py-2 rounded-xl border ${
                         isSel
-                          ? "bg-[#7C5CFF] border-[#7C5CFF]"
-                          : "bg-[#2A2460] border-[#322C63]"
+                          ? "bg-[#18171C] border-[#18171C]"
+                          : "bg-[#F1EFEB] border-[#E6E3DD]"
                       }`}
                     >
                       <Text
-                        className={`text-[13px] font-extrabold ${
-                          isSel ? "text-white" : "text-[#B8B3E0]"
+                        className={`text-[13px] font-bold ${
+                          isSel ? "text-white" : "text-[#5F5C66]"
                         }`}
                       >
                         ₹{parseInt(amt, 10).toLocaleString("en-IN")}
@@ -1079,71 +1077,71 @@ export default function GiftCircleScreen() {
               </View>
 
               {/* Custom amount */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
                 Or Custom Amount (₹)
               </Text>
               <TextInput
                 value={contribAmount}
                 onChangeText={setContribAmount}
                 placeholder="Amount in INR"
-                placeholderTextColor="#7C77A6"
+                placeholderTextColor="#A4A1A9"
                 keyboardType="numeric"
-                className="py-3 px-3.5 rounded-xl border border-[#322C63] bg-[#2A2460] text-white text-[16px] font-bold mb-3"
+                className="py-3 px-3.5 rounded-xl border border-[#E6E3DD] bg-[#F1EFEB] text-ink text-[16px] font-bold mb-3"
               />
 
               {/* Contributor Name */}
               {!contribAnonymous && (
                 <>
-                  <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
+                  <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
                     Your Full Name *
                   </Text>
                   <TextInput
                     value={contribName}
                     onChangeText={setContribName}
                     placeholder="e.g. Priya & Rahul"
-                    placeholderTextColor="#7C77A6"
-                    className="py-3 px-3.5 rounded-xl border border-[#322C63] bg-[#2A2460] text-white text-[14px] mb-3"
+                    placeholderTextColor="#A4A1A9"
+                    className="py-3 px-3.5 rounded-xl border border-[#E6E3DD] bg-[#F1EFEB] text-ink text-[14px] mb-3"
                   />
                 </>
               )}
 
               {/* Anonymous Toggle */}
-              <View className="flex-row items-center justify-between p-3 rounded-xl bg-[#2A2460] border border-[#322C63] mb-3">
+              <View className="flex-row items-center justify-between p-3 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD] mb-3">
                 <View className="flex-1 pr-3">
-                  <Text className="text-white text-[13px] font-bold">
+                  <Text className="text-ink text-[13px] font-bold">
                     Secret Well-Wisher (Anonymous)
                   </Text>
-                  <Text className="text-[#B8B3E0] text-[11px]">
+                  <Text className="text-[#5F5C66] text-[12px]">
                     Hide your name on the public blessings wall
                   </Text>
                 </View>
                 <Switch
                   value={contribAnonymous}
                   onValueChange={setContribAnonymous}
-                  trackColor={{ false: "#322C63", true: "#7C5CFF" }}
-                  thumbColor="#FFFFFF"
+                  trackColor={{ false: "#E6E3DD", true: "#D23A5F" }}
+                  thumbColor="#18171C"
                 />
               </View>
 
               {/* Message */}
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
-                Warm Blessing / Congratulatory Note
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
+                Message
               </Text>
               <TextInput
                 value={contribMessage}
                 onChangeText={setContribMessage}
-                placeholder="Wishing you a lifetime of joy and happiness! ❤️"
+                placeholder="Wishing you a lifetime of joy and happiness!"
                 multiline
                 numberOfLines={3}
-                placeholderTextColor="#7C77A6"
-                className="py-3 px-3.5 rounded-xl border border-[#322C63] bg-[#2A2460] text-white text-[14px] mb-4"
+                placeholderTextColor="#A4A1A9"
+                className="py-3 px-3.5 rounded-xl border border-[#E6E3DD] bg-[#F1EFEB] text-ink text-[14px] mb-4"
               />
 
               {/* Submit */}
               <TouchableOpacity
                 onPress={handleContribute}
                 disabled={submittingContrib}
-                className="py-3.5 bg-[#7C5CFF] rounded-xl items-center active:opacity-90 shadow-sm"
+                className="py-3.5 bg-[#D23A5F] rounded-xl items-center active:opacity-90"
               >
                 {submittingContrib ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
@@ -1160,49 +1158,49 @@ export default function GiftCircleScreen() {
 
       {/* ─── MODAL: Claim Gift Item ─────────────────────────────────────── */}
       <Modal visible={showClaimModal} transparent animationType="slide">
-        <View className="flex-1 bg-black/70 justify-end">
-          <View className="bg-[#1E1A3F] border-t border-[#322C63] rounded-t-3xl p-5 pb-8">
-            <View className="flex-row items-center justify-between pb-3 border-b border-[#322C63]">
+        <View className="flex-1 bg-black/45 justify-end">
+          <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl p-5 pb-8">
+            <View className="flex-row items-center justify-between pb-3 border-b border-[#E6E3DD]">
               <View>
-                <Text className="text-white text-[17px] font-bold">Claim This Gift</Text>
-                <Text className="text-[#B8B3E0] text-[12px]">
+                <Text className="text-ink text-[17px] font-bold">Reserve this gift</Text>
+                <Text className="text-[#5F5C66] text-[12px]">
                   Promise to gift "{selectedItem?.title}"
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setShowClaimModal(false)}
-                className="w-8 h-8 rounded-full bg-[#2A2460] border border-[#322C63] items-center justify-center"
+                className="w-8 h-8 rounded-full bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center"
               >
-                <AppIcon name="x" size={16} color="#B8B3E0" />
+                <AppIcon name="x" size={16} color="#5F5C66" />
               </TouchableOpacity>
             </View>
 
             <View className="mt-4">
-              <Text className="text-[#B8B3E0] text-[13px] leading-relaxed mb-3">
+              <Text className="text-[#5F5C66] text-[13px] leading-relaxed mb-3">
                 By claiming this item, other guests will see it as reserved so the host doesn't
                 receive duplicates! You can buy it online or bring it in person.
               </Text>
 
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
                 Your Full Name *
               </Text>
               <TextInput
                 value={claimantName}
                 onChangeText={setClaimantName}
                 placeholder="e.g. Vikram Sharma"
-                placeholderTextColor="#7C77A6"
-                className="py-3 px-3.5 rounded-xl border border-[#322C63] bg-[#2A2460] text-white text-[14px] mb-4"
+                placeholderTextColor="#A4A1A9"
+                className="py-3 px-3.5 rounded-xl border border-[#E6E3DD] bg-[#F1EFEB] text-ink text-[14px] mb-4"
               />
 
               <TouchableOpacity
                 onPress={handleClaim}
                 disabled={submittingClaim}
-                className="py-3.5 bg-[#7C5CFF] rounded-xl items-center active:opacity-90 shadow-sm"
+                className="py-3.5 bg-[#D23A5F] rounded-xl items-center active:opacity-90"
               >
                 {submittingClaim ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
-                  <Text className="text-white text-[15px] font-bold">Confirm & Reserve Gift</Text>
+                  <Text className="text-white text-[15px] font-bold">Reserve gift</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -1212,23 +1210,23 @@ export default function GiftCircleScreen() {
 
       {/* ─── MODAL: Celebration Popup ───────────────────────────────────── */}
       <Modal visible={showCelebration} transparent animationType="fade">
-        <View className="flex-1 bg-black/70 items-center justify-center px-6">
-          <View className="w-full bg-[#1E1A3F] border border-[#322C63] rounded-3xl p-6 items-center shadow-xl">
-            <View className="w-16 h-16 rounded-full bg-[#2A2460] border-2 border-[#7C5CFF] items-center justify-center mb-3">
-              <AppIcon name="gift" size={30} color="#FFC53D" />
+        <View className="flex-1 bg-black/45 items-center justify-center px-6">
+          <View className="w-full bg-[#FFFFFF] border border-[#E6E3DD] rounded-3xl p-6 items-center">
+            <View className="w-16 h-16 rounded-full bg-[#F1EFEB] border-2 border-[#D23A5F] items-center justify-center mb-3">
+              <AppIcon name="gift" size={30} color="#A86E00" />
             </View>
 
-            <Text className="text-white text-[20px] font-extrabold text-center">
-              Wonderful Gesture! 🎉
+            <Text className="text-ink text-[20px] font-bold text-center">
+              Thank you!
             </Text>
 
-            <Text className="text-[#B8B3E0] text-[14px] text-center mt-2 leading-relaxed">
+            <Text className="text-[#5F5C66] text-[14px] text-center mt-2 leading-relaxed">
               {celebrationMsg}
             </Text>
 
             <TouchableOpacity
               onPress={() => setShowCelebration(false)}
-              className="mt-6 w-full py-3 bg-[#7C5CFF] rounded-xl items-center shadow-sm"
+              className="mt-6 w-full py-3 bg-[#D23A5F] rounded-xl items-center"
             >
               <Text className="text-white text-[14px] font-bold">Done</Text>
             </TouchableOpacity>

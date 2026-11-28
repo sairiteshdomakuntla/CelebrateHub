@@ -126,7 +126,7 @@ export default function SubscriptionsScreen() {
   useEffect(() => {
     if (role === "ADMIN") {
       Alert.alert(
-        "Not Available",
+        "Not available",
         "Membership & Plans are not applicable for admin accounts.",
         [{ text: "Go Back", onPress: () => router.back() }]
       );
@@ -156,7 +156,7 @@ export default function SubscriptionsScreen() {
       const order = await subscriptionsApi.createOrder(plan.id);
 
       if (order.free) {
-        Alert.alert("🎉 Success", "Free plan activated successfully!");
+        Alert.alert("Plan activated", "Your free plan is now active.");
         await loadData();
         return;
       }
@@ -188,9 +188,9 @@ export default function SubscriptionsScreen() {
           });
 
           Alert.alert(
-            "🎉 Payment Verified!",
-            `Your payment was processed and verified by Razorpay! ${plan.name} is now active.`,
-            [{ text: "Awesome!", onPress: () => loadData() }]
+            "Payment successful",
+            `${plan.name} is now active.`,
+            [{ text: "Done", onPress: () => loadData() }]
           );
         } else {
           Alert.alert("Payment Cancelled", "Payment was not completed.");
@@ -208,7 +208,7 @@ export default function SubscriptionsScreen() {
 
   function handleCancelAutoRenew() {
     Alert.alert(
-      "Cancel Subscription",
+      "Cancel subscription?",
       "Are you sure you want to cancel auto-renewal? You will keep your benefits until the end of your current billing period.",
       [
         { text: "Keep Subscription", style: "cancel" },
@@ -235,114 +235,114 @@ export default function SubscriptionsScreen() {
 
   if (role === "ADMIN") {
     return (
-      <View className="flex-1 bg-[#120F2B] items-center justify-center p-6">
-        <StatusBar style="light" />
-        <View className="w-16 h-16 rounded-3xl bg-[#1E1A3F] border border-[#322C63] items-center justify-center mb-4 shadow-sm">
-          <AppIcon name="shield" size={28} color="#7C5CFF" />
+      <View className="flex-1 bg-[#F6F5F2] items-center justify-center p-6">
+        <StatusBar style="dark" />
+        <View className="w-16 h-16 rounded-3xl bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center mb-4">
+          <AppIcon name="shield" size={28} color="#D23A5F" />
         </View>
-        <Text className="text-[20px] font-bold text-white text-center mb-2">
-          Administrator Account
+        <Text className="text-[20px] font-bold text-ink text-center mb-2">
+          Admin account
         </Text>
-        <Text className="text-[14px] text-[#B8B3E0] text-center mb-6 leading-relaxed max-w-xs">
+        <Text className="text-[14px] text-[#5F5C66] text-center mb-6 leading-relaxed max-w-xs">
           As the platform owner, you have full unrestricted access to all features. Personal subscriptions and memberships are not applicable.
         </Text>
         <TouchableOpacity
           onPress={() => router.back()}
-          className="bg-[#7C5CFF] px-6 py-3.5 rounded-2xl shadow-sm active:bg-[#6848e0]"
+          className="bg-[#D23A5F] px-6 py-3.5 rounded-2xl active:bg-[#B42E4F]"
         >
-          <Text className="text-white font-bold text-[14px]">Return to Dashboard</Text>
+          <Text className="text-white font-bold text-[14px]">Back to home</Text>
         </TouchableOpacity>
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-[#120F2B]">
-      <StatusBar style="light" />
+    <View className="flex-1 bg-[#F6F5F2]">
+      <StatusBar style="dark" />
       <SafeAreaView className="flex-1" edges={["top"]}>
         {/* Header */}
-        <View className="px-5 pt-3 pb-4 bg-[#120F2B] border-b border-[#322C63] flex-row items-center justify-between">
+        <View className="px-5 pt-3 pb-4 bg-[#F6F5F2] border-b border-[#E6E3DD] flex-row items-center justify-between">
           <View className="flex-row items-center gap-3">
             <TouchableOpacity
               onPress={() => router.back()}
-              className="w-10 h-10 rounded-full bg-[#1E1A3F] border border-[#322C63] items-center justify-center shadow-sm active:bg-[#2A2460]"
+              className="w-10 h-10 rounded-full bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center active:bg-[#F1EFEB]"
             >
-              <AppIcon name="arrow-left" size={18} color="#FFFFFF" />
+              <AppIcon name="arrow-left" size={18} color="#18171C" />
             </TouchableOpacity>
             <View>
-              <Text className="text-[20px] font-bold text-white tracking-tight">
-                Plans & Billing
+              <Text className="text-[20px] font-bold text-ink tracking-tight">
+                Plans & billing
               </Text>
-              <Text className="text-[12px] text-[#B8B3E0] mt-0.5">
-                {role === "PROVIDER" ? "Boost leads & bookings" : "VIP celebration planning"}
+              <Text className="text-[12px] text-[#5F5C66] mt-0.5">
+                {role === "PROVIDER" ? "Get more enquiries and bookings" : "VIP celebration planning"}
               </Text>
             </View>
           </View>
           <TouchableOpacity
             onPress={onRefresh}
-            className="w-10 h-10 rounded-full bg-[#1E1A3F] border border-[#322C63] items-center justify-center shadow-sm active:bg-[#2A2460]"
+            className="w-10 h-10 rounded-full bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center active:bg-[#F1EFEB]"
           >
-            <AppIcon name="refresh-cw" size={16} color="#B8B3E0" />
+            <AppIcon name="refresh-cw" size={16} color="#5F5C66" />
           </TouchableOpacity>
         </View>
 
         {loading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator size="large" color="#7C5CFF" />
-            <Text className="text-[#B8B3E0] text-[13px] mt-3">Loading membership plans...</Text>
+            <ActivityIndicator size="large" color="#D23A5F" />
+            <Text className="text-[#5F5C66] text-[13px] mt-3">Loading membership plans...</Text>
           </View>
         ) : (
           <ScrollView
             className="flex-1 px-5"
             contentContainerStyle={{ paddingTop: 16, paddingBottom: 40 }}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7C5CFF" />
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#D23A5F" />
             }
           >
             {/* Active Subscription Banner */}
             {activeSub ? (
-              <View className="bg-[#1E1A3F] border border-[#322C63] rounded-3xl p-5 mb-6 shadow-sm">
+              <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-3xl p-5 mb-6">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-2">
-                    <View className="w-8 h-8 rounded-full bg-[#123B34] border border-[#6EE7B7]/30 items-center justify-center">
-                      <AppIcon name="check" size={16} color="#6EE7B7" />
+                    <View className="w-8 h-8 rounded-full bg-[#E6F4EC] border border-[#1E7F55]/30 items-center justify-center">
+                      <AppIcon name="check" size={16} color="#1E7F55" />
                     </View>
                     <View>
-                      <Text className="text-[#B8B3E0] text-[11px] font-semibold uppercase tracking-wider">
-                        Current Plan
+                      <Text className="text-[#5F5C66] text-[12px] font-semibold">
+                        Current plan
                       </Text>
-                      <Text className="text-white text-[17px] font-bold">
+                      <Text className="text-ink text-[17px] font-bold">
                         {activeSub.plan.name}
                       </Text>
                     </View>
                   </View>
-                  <View className="bg-[#123B34] border border-[#6EE7B7]/40 px-2.5 py-1 rounded-full">
-                    <Text className="text-[#6EE7B7] text-[11px] font-bold uppercase tracking-wider">
+                  <View className="bg-[#E6F4EC] border border-[#1E7F55]/40 px-2.5 py-1 rounded-full">
+                    <Text className="text-[#1E7F55] text-[12px] font-bold">
                       {activeSub.status}
                     </Text>
                   </View>
                 </View>
 
-                <View className="mt-4 pt-3.5 border-t border-[#322C63] flex-row items-center justify-between">
+                <View className="mt-4 pt-3.5 border-t border-[#E6E3DD] flex-row items-center justify-between">
                   <View>
-                    <Text className="text-[#B8B3E0] text-[11px]">Valid Until</Text>
-                    <Text className="text-white text-[13px] font-semibold mt-0.5">
+                    <Text className="text-[#5F5C66] text-[12px]">Renews on</Text>
+                    <Text className="text-ink text-[13px] font-semibold mt-0.5">
                       {formatDate(activeSub.endDate || "")}
                     </Text>
                   </View>
                   <View>
-                    <Text className="text-[#B8B3E0] text-[11px]">Billing</Text>
-                    <Text className="text-white text-[13px] font-semibold mt-0.5">
+                    <Text className="text-[#5F5C66] text-[12px]">Billing</Text>
+                    <Text className="text-ink text-[13px] font-semibold mt-0.5">
                       {formatPrice(activeSub.plan.price)} / {activeSub.plan.interval.toLowerCase()}
                     </Text>
                   </View>
                   {activeSub.plan.price > 0 && activeSub.autoRenew && (
                     <TouchableOpacity
                       onPress={handleCancelAutoRenew}
-                      className="bg-[#2A2460] px-3 py-1.5 rounded-xl border border-[#322C63] active:bg-[#322C63]"
+                      className="bg-[#F1EFEB] px-3 py-1.5 rounded-xl border border-[#E6E3DD] active:bg-[#E6E3DD]"
                     >
-                      <Text className="text-[#FF8FA3] text-[11px] font-semibold">
-                        Cancel Renew
+                      <Text className="text-[#C0354F] text-[12px] font-semibold">
+                        Cancel renewal
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -352,16 +352,16 @@ export default function SubscriptionsScreen() {
 
             {/* Monthly / Annual Toggle */}
             <View className="flex-row items-center justify-center mb-6">
-              <View className="flex-row bg-[#1E1A3F] border border-[#322C63] p-1 rounded-2xl w-full max-w-xs">
+              <View className="flex-row bg-[#ECEAE6] p-1 rounded-2xl w-full max-w-xs">
                 <TouchableOpacity
                   onPress={() => setInterval("MONTHLY")}
                   className={`flex-1 py-2.5 rounded-xl items-center justify-center ${
-                    interval === "MONTHLY" ? "bg-[#7C5CFF]" : ""
+                    interval === "MONTHLY" ? "bg-[#FFFFFF]" : ""
                   }`}
                 >
                   <Text
                     className={`text-[13px] font-semibold ${
-                      interval === "MONTHLY" ? "text-white" : "text-[#B8B3E0]"
+                      interval === "MONTHLY" ? "text-ink" : "text-[#5F5C66]"
                     }`}
                   >
                     Monthly
@@ -371,20 +371,20 @@ export default function SubscriptionsScreen() {
                 <TouchableOpacity
                   onPress={() => setInterval("YEARLY")}
                   className={`flex-1 py-2.5 rounded-xl items-center justify-center flex-row gap-1.5 ${
-                    interval === "YEARLY" ? "bg-[#7C5CFF]" : ""
+                    interval === "YEARLY" ? "bg-[#FFFFFF]" : ""
                   }`}
                 >
                   <Text
                     className={`text-[13px] font-semibold ${
-                      interval === "YEARLY" ? "text-white" : "text-[#B8B3E0]"
+                      interval === "YEARLY" ? "text-ink" : "text-[#5F5C66]"
                     }`}
                   >
                     Annual
                   </Text>
                   {annualSavingsPct !== null && annualSavingsPct > 0 && (
-                    <View className="bg-[#FFC53D] px-1.5 py-0.5 rounded-md">
-                      <Text className="text-[#120F2B] text-[9px] font-black">
-                        SAVE {annualSavingsPct}%
+                    <View className="bg-[#A86E00] px-1.5 py-0.5 rounded-md">
+                      <Text className="text-white text-[12px] font-bold">
+                        Save {annualSavingsPct}%
                       </Text>
                     </View>
                   )}
@@ -407,24 +407,24 @@ export default function SubscriptionsScreen() {
                 return (
                   <View
                     key={plan.id}
-                    className={`bg-[#1E1A3F] rounded-3xl p-5 border ${
+                    className={`bg-[#FFFFFF] rounded-3xl p-5 border ${
                       isCurrent
-                        ? "border-[#6EE7B7]"
+                        ? "border-[#1E7F55]"
                         : isPaid
-                        ? "border-[#7C5CFF]"
-                        : "border-[#322C63]"
+                        ? "border-[#D23A5F]"
+                        : "border-[#E6E3DD]"
                     }`}
                   >
                     {isCurrent ? (
-                      <View className="self-start bg-[#123B34] border border-[#6EE7B7]/40 px-3 py-1 rounded-full mb-3 flex-row items-center gap-1.5">
-                        <AppIcon name="check" size={11} color="#6EE7B7" />
-                        <Text className="text-[#6EE7B7] text-[10px] font-bold uppercase tracking-wider">
-                          Your Current Plan
+                      <View className="self-start bg-[#E6F4EC] border border-[#1E7F55]/40 px-3 py-1 rounded-full mb-3 flex-row items-center gap-1.5">
+                        <AppIcon name="check" size={11} color="#1E7F55" />
+                        <Text className="text-[#1E7F55] text-[12px] font-bold">
+                          Current plan
                         </Text>
                       </View>
                     ) : isRecommended ? (
-                      <View className="self-start bg-[#7C5CFF] px-3 py-1 rounded-full mb-3">
-                        <Text className="text-white text-[10px] font-bold uppercase tracking-wider">
+                      <View className="self-start bg-[#D23A5F] px-3 py-1 rounded-full mb-3">
+                        <Text className="text-white text-[12px] font-bold">
                           Recommended
                         </Text>
                       </View>
@@ -432,20 +432,20 @@ export default function SubscriptionsScreen() {
 
                     <View className="flex-row items-baseline justify-between">
                       <View>
-                        <Text className="text-[18px] font-bold text-white">
+                        <Text className="text-[18px] font-bold text-ink">
                           {plan.name}
                         </Text>
-                        <Text className="text-[12px] text-[#B8B3E0] mt-0.5 leading-relaxed max-w-[240px]">
+                        <Text className="text-[12px] text-[#5F5C66] mt-0.5 leading-relaxed max-w-[240px]">
                           {plan.description}
                         </Text>
                       </View>
 
                       <View className="items-end">
-                        <Text className="text-[24px] font-extrabold text-white">
+                        <Text className="text-[24px] font-bold text-ink">
                           {formatPrice(plan.price)}
                         </Text>
                         {isPaid && (
-                          <Text className="text-[11px] text-[#B8B3E0]">
+                          <Text className="text-[12px] text-[#5F5C66]">
                             /{plan.interval === "YEARLY" ? "year" : "month"}
                           </Text>
                         )}
@@ -453,23 +453,23 @@ export default function SubscriptionsScreen() {
                     </View>
 
                     {/* Features List */}
-                    <View className="mt-4 pt-4 border-t border-[#322C63] gap-2.5">
+                    <View className="mt-4 pt-4 border-t border-[#E6E3DD] gap-2.5">
                       {features.map((f, i) => (
                         <View key={i} className="flex-row items-center gap-2.5">
                           <View
                             className={`w-5 h-5 rounded-full items-center justify-center ${
                               isCurrent || isPaid
-                                ? "bg-[#123B34] border border-[#6EE7B7]/30"
-                                : "bg-[#2A2460] border border-[#322C63]"
+                                ? "bg-[#E6F4EC] border border-[#1E7F55]/30"
+                                : "bg-[#F1EFEB] border border-[#E6E3DD]"
                             }`}
                           >
                             <AppIcon
                               name="check"
                               size={12}
-                              color={isCurrent || isPaid ? "#6EE7B7" : "#B8B3E0"}
+                              color={isCurrent || isPaid ? "#1E7F55" : "#5F5C66"}
                             />
                           </View>
-                          <Text className="text-[13px] text-[#B8B3E0] font-medium flex-1">
+                          <Text className="text-[13px] text-[#5F5C66] font-medium flex-1">
                             {f}
                           </Text>
                         </View>
@@ -482,10 +482,10 @@ export default function SubscriptionsScreen() {
                       onPress={() => handleSelectPlan(plan)}
                       className={`mt-5 py-3.5 rounded-2xl items-center justify-center flex-row gap-2 ${
                         isCurrent
-                          ? "bg-[#2A2460] border border-[#322C63]"
+                          ? "bg-[#F1EFEB] border border-[#E6E3DD]"
                           : isPaid
-                          ? "bg-[#7C5CFF] active:bg-[#6848e0]"
-                          : "bg-[#2A2460] border border-[#322C63] active:bg-[#322C63]"
+                          ? "bg-[#D23A5F] active:bg-[#B42E4F]"
+                          : "bg-[#F1EFEB] border border-[#E6E3DD] active:bg-[#E6E3DD]"
                       }`}
                     >
                       {initiatingOrder && selectedPlanForCheckout?.id === plan.id ? (
@@ -501,8 +501,8 @@ export default function SubscriptionsScreen() {
                           <Text
                             className={`text-[14px] font-bold ${
                               isCurrent
-                                ? "text-[#B8B3E0]"
-                                : "text-white"
+                                ? "text-[#5F5C66]"
+                                : "text-ink"
                             }`}
                           >
                             {isCurrent
@@ -521,8 +521,8 @@ export default function SubscriptionsScreen() {
 
             {/* Razorpay Trust Badge */}
             <View className="mt-8 items-center justify-center flex-row gap-2">
-              <AppIcon name="shield" size={16} color="#7C5CFF" />
-              <Text className="text-[12px] text-[#B8B3E0] font-medium">
+              <AppIcon name="shield" size={16} color="#D23A5F" />
+              <Text className="text-[12px] text-[#5F5C66] font-medium">
                 Encrypted 256-bit payments powered by Razorpay
               </Text>
             </View>

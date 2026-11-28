@@ -74,7 +74,7 @@ export async function googleSignIn(
     const { accessToken, refreshToken } = buildTokenPair(user.id, user.role);
     await persistSession(user.id, refreshToken, meta?.ipAddress, meta?.userAgent);
 
-    return { user: sanitizeUser(user), accessToken, refreshToken };
+    return { user: sanitizeUser(user), accessToken, refreshToken, isNewUser: false };
   }
 
   // 2. Check if user exists by email but hasn't linked Google → link accounts
@@ -91,7 +91,6 @@ export async function googleSignIn(
       where: { id: user.id },
       data: {
         googleId: profile.googleId,
-        authProvider: "GOOGLE",
         emailVerified: true,
         lastLoginAt: new Date(),
       },
@@ -100,7 +99,7 @@ export async function googleSignIn(
     const { accessToken, refreshToken } = buildTokenPair(user.id, user.role);
     await persistSession(user.id, refreshToken, meta?.ipAddress, meta?.userAgent);
 
-    return { user: sanitizeUser(user), accessToken, refreshToken };
+    return { user: sanitizeUser(user), accessToken, refreshToken, isNewUser: false };
   }
 
   // 3. New user → create account as CUSTOMER
@@ -125,6 +124,6 @@ export async function googleSignIn(
   const { accessToken, refreshToken } = buildTokenPair(result.id, result.role);
   await persistSession(result.id, refreshToken, meta?.ipAddress, meta?.userAgent);
 
-  return { user: sanitizeUser(result), accessToken, refreshToken };
+  return { user: sanitizeUser(result), accessToken, refreshToken, isNewUser: true };
 }
 

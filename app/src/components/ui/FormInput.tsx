@@ -1,59 +1,58 @@
-import React, { useRef, useCallback } from "react";
+import React, { useRef, useCallback, forwardRef } from "react";
 import {
   View,
   Text,
   TextInput as RNTextInput,
-  TouchableOpacity,
+  Pressable,
   TextInputProps,
   ViewStyle,
   Animated,
 } from "react-native";
+import { AppIcon } from "./pro-icon";
 
 interface FormInputProps extends TextInputProps {
-  label: string;
+  label?: string;
   error?: string;
   hint?: string;
   isPassword?: boolean;
   containerStyle?: ViewStyle;
-  leftIcon?: React.ReactNode;
+  leftIcon?: React.ReactNode | string;
   rightAction?: React.ReactNode;
+  /** Shown after the label, e.g. "Optional" */
+  labelNote?: string;
 }
 
-export function FormInput({
-  label,
-  error,
-  hint,
-  isPassword = false,
-  containerStyle,
-  leftIcon,
-  rightAction,
-  onFocus,
-  onBlur,
-  ...inputProps
-}: FormInputProps) {
+export type FormInputRef = React.ComponentRef<typeof RNTextInput>;
+
+export const FormInput = forwardRef<FormInputRef, FormInputProps>(function FormInput(
+  {
+    label,
+    error,
+    hint,
+    isPassword = false,
+    containerStyle,
+    leftIcon,
+    rightAction,
+    labelNote,
+    onFocus,
+    onBlur,
+    multiline,
+    ...inputProps
+  },
+  ref
+) {
   const [visible, setVisible] = React.useState(false);
 
   /**
-   * Use Animated.Value instead of useState for focus tracking.
-   *
-   * With useState, calling setFocused(true) triggers a React re-render
-   * that changes the container View's className and style. On iOS, this
-   * layout recalculation happens during the keyboard opening animation
-   * and causes the keyboard to immediately dismiss.
-   *
-   * Animated.Value drives the border/shadow change directly on the native
-   * side via setNativeProps — zero React re-renders, zero layout passes
-   * from React's side, keyboard stays open.
+   * Focus styling is driven by an Animated.Value rather than state.
+   * A state change re-renders the container during the keyboard opening
+   * animation, which on iOS can dismiss the keyboard immediately.
    */
   const focusAnim = useRef(new Animated.Value(0)).current;
 
   const handleFocus = useCallback(
     (e: any) => {
-      Animated.timing(focusAnim, {
-        toValue: 1,
-        duration: 150,
-        useNativeDriver: false,
-      }).start();
+      Animated.timing(focusAnim, { toValue: 1, duration: 120, useNativeDriver: false }).start();
       onFocus?.(e);
     },
     [onFocus, focusAnim]
@@ -61,113 +60,101 @@ export function FormInput({
 
   const handleBlur = useCallback(
     (e: any) => {
-      Animated.timing(focusAnim, {
-        toValue: 0,
-        duration: 150,
-        useNativeDriver: false,
-      }).start();
+      Animated.timing(focusAnim, { toValue: 0, duration: 120, useNativeDriver: false }).start();
       onBlur?.(e);
     },
     [onBlur, focusAnim]
   );
 
   const borderColor = error
-    ? "#FF8FA3"
-    : focusAnim.interpolate({
-        inputRange: [0, 1],
-        outputRange: ["#322C63", "#7C5CFF"],
-      });
-
-  const shadowOpacity = error
-    ? 0
-    : focusAnim.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0, 0.2],
-      });
+    ? "#C0354F"
+    : focusAnim.interpolate({ inputRange: [0, 1], outputRange: ["#D6D2CA", "#18171C"] });
 
   return (
     <View style={[{ marginBottom: 16 }, containerStyle]}>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 8,
-        }}
-      >
-        <Text
+      {label || rightAction ? (
+        <View
           style={{
-            color: "#B8B3E0",
-            fontSize: 13,
-            fontWeight: "600",
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: 6,
           }}
         >
-          {label}
-        </Text>
-        {rightAction}
-      </View>
+          <Text style={{ color: "#18171C", fontSize: 14, fontWeight: "600" }}>
+            {label}
+            {labelNote ? (
+              <Text style={{ color: "#8E8B95", fontWeight: "400" }}>{`  ${labelNote}`}</Text>
+            ) : null}
+          </Text>
+          {rightAction}
+        </View>
+      ) : null}
 
       <Animated.View
         style={{
           flexDirection: "row",
-          alignItems: "center",
-          backgroundColor: "#1E1A3F",
+          alignItems: multiline ? "flex-start" : "center",
+          backgroundColor: "#FFFFFF",
           borderRadius: 12,
           borderWidth: 1,
           borderColor: borderColor as any,
-          shadowColor: "#7C5CFF",
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: shadowOpacity as any,
-          shadowRadius: 8,
-          elevation: 1,
+          minHeight: 52,
         }}
       >
-        {leftIcon && (
-          <View style={{ paddingLeft: 14, justifyContent: "center" }}>
-            {leftIcon}
+        {leftIcon ? (
+          <View style={{ paddingLeft: 14, paddingTop: multiline ? 14 : 0, justifyContent: "center" }}>
+            {typeof leftIcon === "string" ? (
+              <AppIcon name={leftIcon} size={17} color="#8E8B95" />
+            ) : (
+              leftIcon
+            )}
           </View>
-        )}
+        ) : null}
 
         <RNTextInput
+          ref={ref}
           style={{
             flex: 1,
-            color: "#FFFFFF",
-            fontSize: 15,
+            color: "#18171C",
+            fontSize: 16,
             paddingVertical: 14,
-            paddingLeft: leftIcon ? 8 : 16,
-            paddingRight: isPassword ? 0 : 16,
+            paddingLeft: leftIcon ? 8 : 14,
+            paddingRight: isPassword ? 0 : 14,
+            minHeight: multiline ? 96 : undefined,
+            textAlignVertical: multiline ? "top" : "center",
           }}
-          placeholderTextColor="#7C77A6"
+          placeholderTextColor="#A4A1A9"
+          selectionColor="#D23A5F"
           secureTextEntry={isPassword && !visible}
           onFocus={handleFocus}
           onBlur={handleBlur}
           autoCapitalize="none"
+          multiline={multiline}
           {...inputProps}
         />
 
-        {isPassword && (
-          <TouchableOpacity
+        {isPassword ? (
+          <Pressable
             onPress={() => setVisible((v) => !v)}
-            style={{ paddingHorizontal: 16, paddingVertical: 14 }}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={{ paddingHorizontal: 14, paddingVertical: 14 }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={visible ? "Hide password" : "Show password"}
           >
-            <Text style={{ color: "#B8B3E0", fontSize: 13, fontWeight: "600" }}>
-              {visible ? "Hide" : "Show"}
-            </Text>
-          </TouchableOpacity>
-        )}
+            <AppIcon name={visible ? "eye-off" : "eye"} size={18} color="#5F5C66" />
+          </Pressable>
+        ) : null}
       </Animated.View>
 
-      {!!error && (
-        <Text style={{ color: "#FF8FA3", fontSize: 12, marginTop: 6 }}>
-          {error}
-        </Text>
-      )}
-      {!error && !!hint && (
-        <Text style={{ color: "#7C77A6", fontSize: 12, marginTop: 6 }}>
-          {hint}
-        </Text>
-      )}
+      {error ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 }}>
+          <AppIcon name="alert-circle" size={13} color="#C0354F" />
+          <Text style={{ color: "#C0354F", fontSize: 13, flex: 1 }}>{error}</Text>
+        </View>
+      ) : hint ? (
+        <Text style={{ color: "#8E8B95", fontSize: 13, marginTop: 6, lineHeight: 18 }}>{hint}</Text>
+      ) : null}
     </View>
   );
-}
+});

@@ -20,6 +20,8 @@ export async function getMe(req: Request, res: Response): Promise<void> {
         phoneVerified: true,
         lastLoginAt: true,
         createdAt: true,
+        passwordHash: true,
+        googleId: true,
         provider: {
           select: {
             id: true,
@@ -40,7 +42,11 @@ export async function getMe(req: Request, res: Response): Promise<void> {
       return;
     }
 
-    res.json({ success: true, data: user });
+    const { passwordHash, googleId, ...rest } = user;
+    res.json({
+      success: true,
+      data: { ...rest, hasPassword: !!passwordHash, hasGoogle: !!googleId },
+    });
   } catch {
     res.status(500).json({ success: false, message: "Internal server error" });
   }
@@ -104,7 +110,7 @@ export async function updateMe(req: Request, res: Response): Promise<void> {
     res.json({ success: true, data: user });
   } catch (err: any) {
     if (err?.name === "ZodError") {
-      res.status(400).json({ success: false, message: err.errors[0]?.message ?? "Validation error" });
+      res.status(400).json({ success: false, message: err.issues?.[0]?.message ?? "Validation error" });
       return;
     }
     res.status(500).json({ success: false, message: "Internal server error" });
@@ -115,8 +121,13 @@ export async function updateMe(req: Request, res: Response): Promise<void> {
 export async function changePassword(req: Request, res: Response): Promise<void> {
   try {
     const schema = z.object({
-      currentPassword: z.string().min(1),
-      newPassword:     z.string().min(8, "New password must be at least 8 characters"),
+      // Optional so Google-only accounts can set their first password
+      currentPassword: z.string().optional(),
+      newPassword: z
+        .string()
+        .min(8, "New password must be at least 8 characters")
+        .regex(/[A-Z]/, "New password must contain an uppercase letter")
+        .regex(/[0-9]/, "New password must contain a number"),
     });
 
     const { currentPassword, newPassword } = schema.parse(req.body);
@@ -127,15 +138,17 @@ export async function changePassword(req: Request, res: Response): Promise<void>
       select: { passwordHash: true },
     });
 
-    if (!user?.passwordHash) {
-      res.status(400).json({ success: false, message: "No password set on this account." });
+    if (!user) {
+      res.status(404).json({ success: false, message: "User not found" });
       return;
     }
 
-    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!valid) {
-      res.status(401).json({ success: false, message: "Current password is incorrect." });
-      return;
+    if (user.passwordHash) {
+      // 400 rather than 401: the app treats 401 as an expired session.
+      if (!currentPassword || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+        res.status(400).json({ success: false, message: "Current password is incorrect." });
+        return;
+      }
     }
 
     const newHash = await bcrypt.hash(newPassword, 12);
@@ -147,7 +160,7 @@ export async function changePassword(req: Request, res: Response): Promise<void>
     res.json({ success: true, message: "Password updated successfully." });
   } catch (err: any) {
     if (err?.name === "ZodError") {
-      res.status(400).json({ success: false, message: err.errors[0]?.message ?? "Validation error" });
+      res.status(400).json({ success: false, message: err.issues?.[0]?.message ?? "Validation error" });
       return;
     }
     res.status(500).json({ success: false, message: "Internal server error" });

@@ -4,21 +4,21 @@
     "slug": "celebratehub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/app-logo.png",
+    "icon": "./assets/images/app-icon.png",
     "scheme": [
       "celebratehub",
       "com.googleusercontent.apps.127642411779-0n421d0trlmpugn0ft5illjauujpump0"
     ],
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.celebratehub.app",
-      "icon": "./assets/images/app-logo.png"
+      "icon": "./assets/images/app-icon.png"
     },
     "android": {
       "package": "com.celebratehub.app",
       "adaptiveIcon": {
-        "backgroundColor": "#1A0B3B",
-        "foregroundImage": "./assets/images/app-logo.png"
+        "backgroundColor": "#D23A5F",
+        "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -28,7 +28,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/app-logo.png",
+      "favicon": "./assets/images/app-icon.png",
       "bundler": "metro"
     },
     "plugins": [
@@ -36,9 +36,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#1A0B3B",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200
+          "backgroundColor": "#F6F5F2",
+          "image": "./assets/images/splash-mark.png",
+          "imageWidth": 96
         }
       ],
       "@react-native-community/datetimepicker",

@@ -13,7 +13,17 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Identify is called on every sign-in attempt, so it gets a looser bucket
+const identifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: { success: false, message: "Too many attempts, please try again later" },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // Public
+router.post("/identify", identifyLimiter, authController.identify);
 router.post("/register", authLimiter, authController.register);
 router.post("/register-provider", authLimiter, authController.registerProvider);
 router.post("/login", authLimiter, authController.login);
@@ -22,6 +32,7 @@ router.post("/google", authLimiter, authController.googleSignIn);
 
 // Authenticated
 router.post("/logout", authenticate, authController.logout);
+router.post("/become-provider", authLimiter, authenticate, authController.becomeProvider);
 
 // Admin only
 router.post(

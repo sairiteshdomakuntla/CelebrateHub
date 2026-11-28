@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Image, ViewStyle, StyleProp } from "react-native";
+import { View, Text, ViewStyle, StyleProp } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
 export type AppIconName = React.ComponentProps<typeof Feather>["name"];
@@ -37,7 +37,7 @@ export function resolveIconName(name: string): AppIconName {
 export function AppIcon({
   name,
   size = 18,
-  color = "#FFFFFF",
+  color = "#18171C",
   style,
 }: {
   name: string;
@@ -63,56 +63,115 @@ export function AppIcon({
   );
 }
 
-/** Small square tile used behind icons in list rows and cards. */
+export type IconTone =
+  | "neutral"
+  | "dark"
+  | "brand"
+  | "accent"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info";
+
+const TILE_TONES: Record<IconTone, { bg: string; icon: string }> = {
+  neutral: { bg: "#F1EFEB", icon: "#5F5C66" },
+  dark: { bg: "#18171C", icon: "#FFFFFF" },
+  brand: { bg: "#FBE9EE", icon: "#D23A5F" },
+  accent: { bg: "#FDF3DE", icon: "#A86E00" },
+  success: { bg: "#E6F4EC", icon: "#1E7F55" },
+  warning: { bg: "#FDF3DE", icon: "#8F5D00" },
+  danger: { bg: "#FCEBEE", icon: "#C0354F" },
+  info: { bg: "#EAF0FC", icon: "#2D5BBF" },
+};
+
+/** Small rounded tile used behind icons in list rows and cards. */
 export function IconTile({
   name,
   tone = "neutral",
-  size = 44,
+  size = 40,
 }: {
   name: string;
-  tone?: "neutral" | "dark" | "accent" | "success" | "warning" | "danger" | "info";
+  tone?: IconTone;
   size?: number;
 }) {
-  const tones: Record<string, { bg: string; icon: string; border: string }> = {
-    neutral: { bg: "#2A2460", icon: "#B8B3E0", border: "#322C63" },
-    dark: { bg: "#7C5CFF", icon: "#FFFFFF", border: "#7C5CFF" },
-    accent: { bg: "#3D2F0F", icon: "#FFC53D", border: "#5A4510" },
-    success: { bg: "#123B34", icon: "#6EE7B7", border: "#1A5447" },
-    warning: { bg: "#3D2F0F", icon: "#FFC53D", border: "#5A4510" },
-    danger: { bg: "#3F1420", icon: "#FF8FA3", border: "#5A1C2E" },
-    info: { bg: "#1B2A55", icon: "#8FB4FF", border: "#263D6E" },
-  };
-  const t = tones[tone];
-  const iconName = resolveIconName(name);
+  const t = TILE_TONES[tone] ?? TILE_TONES.neutral;
   return (
     <View
       style={{
         width: size,
         height: size,
-        borderRadius: 12,
+        borderRadius: Math.round(size * 0.3),
         backgroundColor: t.bg,
-        borderWidth: 1,
-        borderColor: t.border,
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <Feather name={iconName} size={21} color={t.icon} />
+      <Feather name={resolveIconName(name)} size={Math.round(size * 0.45)} color={t.icon} />
     </View>
   );
 }
 
-/** Brand monogram. */
-export function BrandMark({ size = 56 }: { size?: number }) {
+/**
+ * Brand mark, drawn in code so it stays crisp at any size:
+ * an open "C" ring with a marigold confetti dot in the opening.
+ */
+export function BrandMark({ size = 48 }: { size?: number }) {
+  const ring = size * 0.48;
+  const stroke = Math.max(2, ring * 0.22);
+  const dot = stroke * 1.2;
   return (
-    <Image
-      source={require("@/assets/images/app-logo.png")}
+    <View
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.24,
+        borderRadius: size * 0.28,
+        backgroundColor: "#D23A5F",
+        alignItems: "center",
+        justifyContent: "center",
       }}
-      resizeMode="cover"
-    />
+    >
+      <View style={{ width: ring, height: ring, marginLeft: -size * 0.04 }}>
+        <View
+          style={{
+            width: ring,
+            height: ring,
+            borderRadius: ring / 2,
+            borderWidth: stroke,
+            borderColor: "#FFFFFF",
+            borderRightColor: "transparent",
+          }}
+        />
+        <View
+          style={{
+            position: "absolute",
+            right: -dot * 0.2,
+            top: ring / 2 - dot / 2,
+            width: dot,
+            height: dot,
+            borderRadius: dot / 2,
+            backgroundColor: "#E9A23B",
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Brand mark + wordmark lockup. */
+export function BrandLockup({ size = 32 }: { size?: number }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <BrandMark size={size} />
+      <Text
+        style={{
+          fontSize: Math.round(size * 0.56),
+          fontWeight: "800",
+          color: "#18171C",
+          letterSpacing: -0.4,
+        }}
+      >
+        CelebrateHub
+      </Text>
+    </View>
   );
 }

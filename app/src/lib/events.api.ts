@@ -91,24 +91,25 @@ export interface UpdateEventPayload extends Partial<CreateEventPayload> {
 
 // ─── EVENT TYPE META ──────────────────────────────────────────────────────────
 
-export const EVENT_TYPE_META: Record<EventType, { label: string; emoji: string }> = {
-  WEDDING:      { label: "Wedding",      emoji: "💍" },
-  ENGAGEMENT:   { label: "Engagement",   emoji: "💑" },
-  BIRTHDAY:     { label: "Birthday",     emoji: "🎂" },
-  BABY_SHOWER:  { label: "Baby Shower",  emoji: "👶" },
-  ANNIVERSARY:  { label: "Anniversary",  emoji: "🥂" },
-  HOUSEWARMING: { label: "Housewarming", emoji: "🏠" },
-  FESTIVAL:     { label: "Festival",     emoji: "🎉" },
-  CORPORATE:    { label: "Corporate",    emoji: "💼" },
-  OTHER:        { label: "Other",        emoji: "✨" },
+/** `emoji` is kept for outgoing share messages only; UI uses `icon` (Feather). */
+export const EVENT_TYPE_META: Record<EventType, { label: string; emoji: string; icon: string }> = {
+  WEDDING:      { label: "Wedding",      emoji: "💍", icon: "heart" },
+  ENGAGEMENT:   { label: "Engagement",   emoji: "💑", icon: "link" },
+  BIRTHDAY:     { label: "Birthday",     emoji: "🎂", icon: "gift" },
+  BABY_SHOWER:  { label: "Baby shower",  emoji: "👶", icon: "smile" },
+  ANNIVERSARY:  { label: "Anniversary",  emoji: "🥂", icon: "award" },
+  HOUSEWARMING: { label: "Housewarming", emoji: "🏠", icon: "home" },
+  FESTIVAL:     { label: "Festival",     emoji: "🎉", icon: "sun" },
+  CORPORATE:    { label: "Corporate",    emoji: "💼", icon: "briefcase" },
+  OTHER:        { label: "Other",        emoji: "✨", icon: "star" },
 };
 
 export const EVENT_STATUS_META: Record<EventStatus, { label: string; bg: string; text: string }> = {
-  DRAFT:       { label: "Draft",       bg: "#2A2460", text: "#B8B3E0" },
-  PUBLISHED:   { label: "Published",   bg: "#1B2A55", text: "#8FB4FF" },
-  IN_PROGRESS: { label: "In Progress", bg: "#3D2F0F", text: "#FFC53D" },
-  COMPLETED:   { label: "Completed",   bg: "#123B34", text: "#6EE7B7" },
-  CANCELLED:   { label: "Cancelled",   bg: "#3F1420", text: "#FF8FA3" },
+  DRAFT:       { label: "Draft",       bg: "#F1EFEB", text: "#5F5C66" },
+  PUBLISHED:   { label: "Published",   bg: "#EAF0FC", text: "#2D5BBF" },
+  IN_PROGRESS: { label: "In progress", bg: "#FDF3DE", text: "#8F5D00" },
+  COMPLETED:   { label: "Completed",   bg: "#E6F4EC", text: "#1E7F55" },
+  CANCELLED:   { label: "Cancelled",   bg: "#FCEBEE", text: "#C0354F" },
 };
 
 // ─── API ──────────────────────────────────────────────────────────────────────
