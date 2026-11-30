@@ -14,7 +14,7 @@ jobs:
       run:
         working-directory: app
     env:
-      EXPO_PUBLIC_API_URL: https://celebratehub-1l4s.onrender.com
+      EXPO_PUBLIC_API_URL: http://54.252.247.23:5000
       EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 127642411779-ng754lgtd6qt17dvov7s0bra9iuttglg.apps.googleusercontent.com
       EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: 127642411779-0n421d0trlmpugn0ft5illjauujpump0.apps.googleusercontent.com
       EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: 127642411779-m3k9iv1flk59hpr8i0oms36sh15ada9u.apps.googleusercontent.com

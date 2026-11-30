@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 
 const rawBaseUrl =
   process.env.EXPO_PUBLIC_API_URL ||
-  (__DEV__ ? "http://localhost:5000" : "https://celebratehub-1l4s.onrender.com");
+  (__DEV__ ? "http://localhost:5000" : "http://54.252.247.23:5000");
 // Ensure trailing /api or slashes are stripped so endpoints like /api/auth/login are never duplicated
 export const BASE_URL = rawBaseUrl.replace(/\/api\/?$/, "").replace(/\/+$/, "");
 
