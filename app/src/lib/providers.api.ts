@@ -81,10 +81,10 @@ export const DAYS_OF_WEEK: { key: DayOfWeek; label: string; short: string }[] = 
 ];
 
 export const VERIFICATION_META: Record<VerificationStatus, { label: string; bg: string; text: string }> = {
-  PENDING:   { label: "Pending Verification", bg: "#3D2F0F", text: "#FFC53D" },
-  VERIFIED:  { label: "Verified Partner",    bg: "#123B34", text: "#6EE7B7" },
-  REJECTED:  { label: "Rejected",            bg: "#3F1420", text: "#FF8FA3" },
-  SUSPENDED: { label: "Suspended",           bg: "#2A2460", text: "#B8B3E0" },
+  PENDING:   { label: "In review", bg: "#FDF3DE", text: "#8F5D00" },
+  VERIFIED:  { label: "Verified", bg: "#E6F4EC", text: "#1E7F55" },
+  REJECTED:  { label: "Rejected",            bg: "#FCEBEE", text: "#C0354F" },
+  SUSPENDED: { label: "Suspended",           bg: "#F1EFEB", text: "#5F5C66" },
 };
 
 // ─── API ──────────────────────────────────────────────────────────────────────

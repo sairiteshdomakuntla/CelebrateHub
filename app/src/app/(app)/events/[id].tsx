@@ -50,13 +50,13 @@ function formatDate(iso: string) {
 
 function InfoRow({ icon, label, value }: { icon: string; label: string; value: string }) {
   return (
-    <View className="flex-row items-start gap-3 py-3 border-b border-[#322C63]">
-      <View className="w-8 h-8 rounded-lg bg-[#2A2460] items-center justify-center mt-0.5">
-        <AppIcon name={icon as any} size={14} color="#B8B3E0" />
+    <View className="flex-row items-start gap-3 py-3 border-b border-[#E6E3DD]">
+      <View className="w-8 h-8 rounded-lg bg-[#F1EFEB] items-center justify-center mt-0.5">
+        <AppIcon name={icon as any} size={14} color="#5F5C66" />
       </View>
       <View className="flex-1">
-        <Text className="text-[#B8B3E0] text-[11px] font-semibold uppercase tracking-wide">{label}</Text>
-        <Text className="text-white text-[14px] mt-0.5">{value}</Text>
+        <Text className="text-[#5F5C66] text-[12px] font-semibold">{label}</Text>
+        <Text className="text-ink text-[14px] mt-0.5">{value}</Text>
       </View>
     </View>
   );
@@ -64,13 +64,13 @@ function InfoRow({ icon, label, value }: { icon: string; label: string; value: s
 
 function ServiceChip({ service }: { service: Event["services"][number] }) {
   return (
-    <View className="flex-row items-center gap-1.5 bg-[#2A2460] border border-[#322C63] rounded-full px-3 py-1.5">
+    <View className="flex-row items-center gap-1.5 bg-[#F1EFEB] border border-[#E6E3DD] rounded-full px-3 py-1.5">
       <AppIcon
         name={(service.category.icon as any) || "briefcase"}
         size={12}
-        color="#B8B3E0"
+        color="#5F5C66"
       />
-      <Text className="text-white text-[12px] font-medium">{service.category.name}</Text>
+      <Text className="text-ink text-[12px] font-medium">{service.category.name}</Text>
     </View>
   );
 }
@@ -412,9 +412,9 @@ export default function EventDetailScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-[#F7F7F5] items-center justify-center">
+      <View className="flex-1 bg-[#F6F5F2] items-center justify-center">
         <StatusBar style="dark" />
-        <ActivityIndicator size="large" color="#1C1C1E" />
+        <ActivityIndicator size="large" color="#D23A5F" />
       </View>
     );
   }
@@ -429,25 +429,25 @@ export default function EventDetailScreen() {
   const availableCategories = categories.filter((c) => !addedCategoryIds.has(c.id));
 
   return (
-    <View className="flex-1 bg-[#120F2B]">
-      <StatusBar style="light" />
+    <View className="flex-1 bg-[#F6F5F2]">
+      <StatusBar style="dark" />
       <SafeAreaView className="flex-1">
         {/* Top nav */}
         <View className="flex-row items-center px-5 pt-4 pb-2">
           <TouchableOpacity
             onPress={() => router.back()}
-            className="w-9 h-9 rounded-full bg-[#1E1A3F] border border-[#322C63] items-center justify-center mr-3"
+            className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center mr-3"
           >
-            <AppIcon name="arrow-left" size={16} color="#FFFFFF" />
+            <AppIcon name="arrow-left" size={16} color="#18171C" />
           </TouchableOpacity>
-          <Text className="text-white text-[16px] font-bold flex-1" numberOfLines={1}>
+          <Text className="text-ink text-[16px] font-bold flex-1" numberOfLines={1}>
             {event.title || typeMeta.label}
           </Text>
           <TouchableOpacity
             onPress={confirmDelete}
-            className="w-9 h-9 rounded-full bg-[#1E1A3F] border border-[#322C63] items-center justify-center"
+            className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center"
           >
-            <AppIcon name="trash-2" size={15} color="#FF8FA3" />
+            <AppIcon name="trash-2" size={15} color="#C0354F" />
           </TouchableOpacity>
         </View>
 
@@ -456,16 +456,18 @@ export default function EventDetailScreen() {
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 48 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7C5CFF" />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#D23A5F" />
           }
         >
           {/* Hero card */}
-          <View className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl p-5 mb-4 shadow-sm">
-            <Text className="text-[36px] mb-2">{typeMeta.emoji}</Text>
-            <Text className="text-white text-[22px] font-bold tracking-tight">
+          <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl p-5 mb-4">
+            <View className="w-12 h-12 rounded-xl bg-[#FBE9EE] items-center justify-center mb-3">
+              <AppIcon name={typeMeta.icon} size={22} color="#D23A5F" />
+            </View>
+            <Text className="text-ink text-[22px] font-bold tracking-tight">
               {event.title || typeMeta.label}
             </Text>
-            <Text className="text-[#B8B3E0] text-[13px] mt-0.5">{typeMeta.label}</Text>
+            <Text className="text-[#5F5C66] text-[13px] mt-0.5">{typeMeta.label}</Text>
             <View className="flex-row items-center gap-2 mt-3">
               <View
                 style={{ backgroundColor: statusMeta.bg }}
@@ -475,14 +477,14 @@ export default function EventDetailScreen() {
                   {statusMeta.label}
                 </Text>
               </View>
-              {updatingStatus && <ActivityIndicator size="small" color="#7C5CFF" />}
+              {updatingStatus && <ActivityIndicator size="small" color="#D23A5F" />}
             </View>
           </View>
 
           {/* Status actions */}
-          <View className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl p-4 mb-4">
-            <Text className="text-[#B8B3E0] text-[12px] font-semibold uppercase tracking-widest mb-3">
-              Update Status
+          <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl p-4 mb-4">
+            <Text className="text-[#5F5C66] text-[12px] font-semibold mb-3">
+              Update status
             </Text>
             <View className="flex-row flex-wrap gap-2">
               {STATUSES.filter((s) => s !== event.status).map((s) => {
@@ -505,7 +507,7 @@ export default function EventDetailScreen() {
           </View>
 
           {/* Info */}
-          <View className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl px-4 py-1 mb-4">
+          <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl px-4 py-1 mb-4">
             <InfoRow icon="calendar" label="Date" value={formatDate(event.eventDate)} />
             {event.startTime && (
               <InfoRow icon="clock" label="Start time" value={event.startTime} />
@@ -525,10 +527,10 @@ export default function EventDetailScreen() {
             )}
             {event.requirements && (
               <View className="py-3">
-                <Text className="text-[#B8B3E0] text-[11px] font-semibold uppercase tracking-wide mb-1">
+                <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
                   Requirements
                 </Text>
-                <Text className="text-white text-[14px] leading-[20px]">
+                <Text className="text-ink text-[14px] leading-[20px]">
                   {event.requirements}
                 </Text>
               </View>
@@ -569,9 +571,9 @@ export default function EventDetailScreen() {
           />
 
           {/* Services */}
-          <View className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl p-4 mb-4">
+          <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl p-4 mb-4">
             <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold uppercase tracking-widest">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold">
                 Services ({event.services.length})
               </Text>
               {availableCategories.length > 0 && (
@@ -579,14 +581,14 @@ export default function EventDetailScreen() {
                   onPress={() => setShowServicePicker((v) => !v)}
                   className="flex-row items-center gap-1"
                 >
-                  <AppIcon name="plus-circle" size={14} color="#7C5CFF" />
-                  <Text className="text-[#7C5CFF] text-[12px] font-semibold">Add</Text>
+                  <AppIcon name="plus-circle" size={14} color="#D23A5F" />
+                  <Text className="text-[#D23A5F] text-[12px] font-semibold">Add</Text>
                 </TouchableOpacity>
               )}
             </View>
 
             {event.services.length === 0 ? (
-              <Text className="text-[#7C77A6] text-[13px]">No services added yet.</Text>
+              <Text className="text-[#8E8B95] text-[13px]">No services added yet.</Text>
             ) : (
               <View className="gap-2.5">
                 {event.services.map((svc) => {
@@ -597,33 +599,33 @@ export default function EventDetailScreen() {
                   return (
                     <View
                       key={svc.id}
-                      className="bg-[#2A2460] border border-[#322C63] rounded-xl p-3"
+                      className="bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl p-3"
                     >
                       <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center gap-2 flex-1">
-                          <View className="w-8 h-8 rounded-lg bg-[#1E1A3F] border border-[#322C63] items-center justify-center">
+                          <View className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center">
                             <AppIcon
                               name={(svc.category.icon as any) || "briefcase"}
                               size={14}
-                              color="#7C5CFF"
+                              color="#D23A5F"
                             />
                           </View>
                           <View className="flex-1">
-                            <Text className="text-white text-[14px] font-semibold">
+                            <Text className="text-ink text-[14px] font-semibold">
                               {svc.category.name}
                             </Text>
                             {isBooked ? (
                               <View className="flex-row items-center gap-1.5 mt-0.5">
-                                <View className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
-                                <Text className="text-[#6EE7B7] text-[11px] font-bold">
-                                  Provider Confirmed
+                                <View className="w-1.5 h-1.5 rounded-full bg-[#1E7F55]" />
+                                <Text className="text-[#1E7F55] text-[12px] font-bold">
+                                  Vendor booked
                                 </Text>
                               </View>
                             ) : (
                               <View className="flex-row items-center gap-1.5 mt-0.5">
-                                <View className="w-1.5 h-1.5 rounded-full bg-[#FFC53D]" />
-                                <Text className="text-[#FFC53D] text-[11px] font-medium">
-                                  Searching providers...
+                                <View className="w-1.5 h-1.5 rounded-full bg-[#A86E00]" />
+                                <Text className="text-[#A86E00] text-[12px] font-medium">
+                                  Finding vendors…
                                 </Text>
                               </View>
                             )}
@@ -633,23 +635,23 @@ export default function EventDetailScreen() {
                         {!isBooked && (
                           <TouchableOpacity
                             onPress={() => handleRemoveService(svc.categoryId, svc.category.name)}
-                            className="w-7 h-7 rounded-full bg-[#1E1A3F] items-center justify-center border border-[#322C63]"
+                            className="w-7 h-7 rounded-full bg-[#FFFFFF] items-center justify-center border border-[#E6E3DD]"
                           >
-                            <AppIcon name="x" size={13} color="#FF8FA3" />
+                            <AppIcon name="x" size={13} color="#C0354F" />
                           </TouchableOpacity>
                         )}
                       </View>
 
                       {/* If booked, display the assigned provider card */}
                       {isBooked && provider && (
-                        <View className="mt-2.5 pt-2.5 border-t border-[#322C63] bg-[#1E1A3F] rounded-lg p-2.5">
+                        <View className="mt-2.5 pt-2.5 border-t border-[#E6E3DD] bg-[#FFFFFF] rounded-lg p-2.5">
                           <View className="flex-row items-center justify-between">
                             <View className="flex-1 mr-2">
-                              <Text className="text-[13px] font-bold text-white">
+                              <Text className="text-[13px] font-bold text-ink">
                                 {provider.businessName}
                               </Text>
                               {provider.user.phone && (
-                                <Text className="text-[12px] text-[#B8B3E0] mt-0.5">
+                                <Text className="text-[12px] text-[#5F5C66] mt-0.5">
                                   {provider.user.phone}
                                 </Text>
                               )}
@@ -659,26 +661,26 @@ export default function EventDetailScreen() {
                               {provider.user.phone && (
                                 <TouchableOpacity
                                   onPress={() => Linking.openURL(`tel:${provider.user.phone}`)}
-                                  className="w-8 h-8 rounded-full bg-[#123B34] items-center justify-center border border-[#6EE7B7]/40"
+                                  className="w-8 h-8 rounded-full bg-[#E6F4EC] items-center justify-center border border-[#1E7F55]/40"
                                 >
-                                  <AppIcon name="phone" size={13} color="#6EE7B7" />
+                                  <AppIcon name="phone" size={13} color="#1E7F55" />
                                 </TouchableOpacity>
                               )}
                               {provider.user.email && (
                                 <TouchableOpacity
                                   onPress={() => Linking.openURL(`mailto:${provider.user.email}`)}
-                                  className="w-8 h-8 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63]"
+                                  className="w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]"
                                 >
-                                  <AppIcon name="mail" size={13} color="#FFFFFF" />
+                                  <AppIcon name="mail" size={13} color="#18171C" />
                                 </TouchableOpacity>
                               )}
                             </View>
                           </View>
 
                           {booking.agreedPrice && (
-                            <View className="mt-1.5 pt-1.5 border-t border-[#322C63] flex-row items-center justify-between">
-                              <Text className="text-[11px] text-[#B8B3E0]">Agreed Rate</Text>
-                              <Text className="text-[12px] font-bold text-[#FFC53D]">
+                            <View className="mt-1.5 pt-1.5 border-t border-[#E6E3DD] flex-row items-center justify-between">
+                              <Text className="text-[12px] text-[#5F5C66]">Agreed price</Text>
+                              <Text className="text-[12px] font-bold text-[#A86E00]">
                                 ₹{booking.agreedPrice.toLocaleString("en-IN")}
                               </Text>
                             </View>
@@ -686,7 +688,7 @@ export default function EventDetailScreen() {
 
                           {/* Review Section */}
                           {booking.review ? (
-                            <View className="mt-2.5 pt-2.5 border-t border-[#322C63] bg-[#2A2460] rounded-xl p-2.5">
+                            <View className="mt-2.5 pt-2.5 border-t border-[#E6E3DD] bg-[#F1EFEB] rounded-xl p-2.5">
                               <View className="flex-row items-center justify-between">
                                 <View className="flex-row items-center gap-1">
                                   {[1, 2, 3, 4, 5].map((star) => (
@@ -694,10 +696,10 @@ export default function EventDetailScreen() {
                                       key={star}
                                       name="star"
                                       size={12}
-                                      color={star <= booking.review!.rating ? "#FFC53D" : "#7C77A6"}
+                                      color={star <= booking.review!.rating ? "#A86E00" : "#8E8B95"}
                                     />
                                   ))}
-                                  <Text className="text-[11px] font-bold text-[#FFC53D] ml-1">
+                                  <Text className="text-[12px] font-bold text-[#A86E00] ml-1">
                                     {booking.review.rating}/5
                                   </Text>
                                 </View>
@@ -707,15 +709,15 @@ export default function EventDetailScreen() {
                                       openReviewModal(booking.id, provider.businessName, booking.review)
                                     }
                                   >
-                                    <Text className="text-[11px] font-semibold text-[#7C5CFF]">Edit</Text>
+                                    <Text className="text-[12px] font-semibold text-[#D23A5F]">Edit</Text>
                                   </TouchableOpacity>
                                   <TouchableOpacity onPress={() => handleDeleteReview(booking.review!.id)}>
-                                    <AppIcon name="trash-2" size={12} color="#FF8FA3" />
+                                    <AppIcon name="trash-2" size={12} color="#C0354F" />
                                   </TouchableOpacity>
                                 </View>
                               </View>
                               {booking.review.comment ? (
-                                <Text className="text-[11px] text-[#B8B3E0] italic mt-1 leading-4">
+                                <Text className="text-[12px] text-[#5F5C66] italic mt-1 leading-4">
                                   "{booking.review.comment}"
                                 </Text>
                               ) : null}
@@ -723,11 +725,11 @@ export default function EventDetailScreen() {
                           ) : (
                             <TouchableOpacity
                               onPress={() => openReviewModal(booking.id, provider.businessName)}
-                              className="mt-2.5 pt-2.5 border-t border-[#322C63] flex-row items-center justify-center gap-1.5 py-2 rounded-xl bg-[#2A2460]"
+                              className="mt-2.5 pt-2.5 border-t border-[#E6E3DD] flex-row items-center justify-center gap-1.5 py-2 rounded-xl bg-[#F1EFEB]"
                             >
-                              <AppIcon name="star" size={13} color="#FFC53D" />
-                              <Text className="text-[12px] font-semibold text-white">
-                                Rate & Review Provider
+                              <AppIcon name="star" size={13} color="#A86E00" />
+                              <Text className="text-[12px] font-semibold text-ink">
+                                Rate this vendor
                               </Text>
                             </TouchableOpacity>
                           )}
@@ -741,26 +743,26 @@ export default function EventDetailScreen() {
 
             {/* Inline category picker */}
             {showServicePicker && (
-              <View className="mt-4 pt-4 border-t border-[#322C63]">
-                <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-2.5">
+              <View className="mt-4 pt-4 border-t border-[#E6E3DD]">
+                <Text className="text-[#5F5C66] text-[12px] font-semibold mb-2.5">
                   Add service
                 </Text>
                 {addingService ? (
-                  <ActivityIndicator color="#7C5CFF" />
+                  <ActivityIndicator color="#D23A5F" />
                 ) : (
                   <View className="flex-row flex-wrap gap-2">
                     {availableCategories.map((cat) => (
                       <TouchableOpacity
                         key={cat.id}
                         onPress={() => handleAddService(cat.id)}
-                        className="flex-row items-center gap-1.5 bg-[#2A2460] border border-[#322C63] rounded-full px-3 py-1.5"
+                        className="flex-row items-center gap-1.5 bg-[#F1EFEB] border border-[#E6E3DD] rounded-full px-3 py-1.5"
                       >
                         <AppIcon
                           name={(cat.icon as any) || "briefcase"}
                           size={12}
-                          color="#7C5CFF"
+                          color="#D23A5F"
                         />
-                        <Text className="text-white text-[12px] font-medium">{cat.name}</Text>
+                        <Text className="text-ink text-[12px] font-medium">{cat.name}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -771,70 +773,70 @@ export default function EventDetailScreen() {
 
           {/* Guests & Digital Invitations Section */}
           {/* Guests & Digital Invitations Section */}
-          <View className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl p-5 mb-4 shadow-sm">
+          <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl p-5 mb-4">
             <View className="flex-row items-center justify-between mb-4">
               <View className="flex-row items-center gap-2.5">
-                <View className="w-9 h-9 rounded-xl bg-[#2A2460] items-center justify-center">
-                  <AppIcon name="users" size={17} color="#7C5CFF" />
+                <View className="w-9 h-9 rounded-xl bg-[#F1EFEB] items-center justify-center">
+                  <AppIcon name="users" size={17} color="#D23A5F" />
                 </View>
                 <View>
-                  <Text className="text-white text-[16px] font-bold">Guests & Invitations</Text>
-                  <Text className="text-[#B8B3E0] text-[12px]">
+                  <Text className="text-ink text-[16px] font-bold">Guests</Text>
+                  <Text className="text-[#5F5C66] text-[12px]">
                     {guests.length} {guests.length === 1 ? "guest" : "guests"} total • {guestStats.sent} invited
                   </Text>
                 </View>
               </View>
               <TouchableOpacity
                 onPress={() => setShowInviteCardModal(true)}
-                className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#7C5CFF]"
+                className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D23A5F]"
               >
                 <AppIcon name="mail" size={12} color="#FFFFFF" />
-                <Text className="text-white text-[12px] font-semibold">Invite Card</Text>
+                <Text className="text-white text-[12px] font-semibold">Invitation</Text>
               </TouchableOpacity>
             </View>
 
             {/* Quick Status Chips */}
             <View className="flex-row items-center gap-2 mb-4">
-              <View className="flex-1 bg-[#2A2460] border border-[#322C63] rounded-xl p-2.5 items-center">
-                <Text className="text-[#B8B3E0] text-[11px] font-semibold uppercase">Total</Text>
-                <Text className="text-white text-[16px] font-bold mt-0.5">{guests.length}</Text>
+              <View className="flex-1 bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl p-2.5 items-center">
+                <Text className="text-[#5F5C66] text-[12px] font-semibold">Total</Text>
+                <Text className="text-ink text-[16px] font-bold mt-0.5">{guests.length}</Text>
               </View>
-              <View className="flex-1 bg-[#123B34] border border-[#123B34] rounded-xl p-2.5 items-center">
-                <Text className="text-[#6EE7B7] text-[11px] font-semibold uppercase">Invited</Text>
-                <Text className="text-[#6EE7B7] text-[16px] font-bold mt-0.5">{guestStats.sent}</Text>
+              <View className="flex-1 bg-[#E6F4EC] border border-[#E6F4EC] rounded-xl p-2.5 items-center">
+                <Text className="text-[#1E7F55] text-[12px] font-semibold">Invited</Text>
+                <Text className="text-[#1E7F55] text-[16px] font-bold mt-0.5">{guestStats.sent}</Text>
               </View>
-              <View className="flex-1 bg-[#3D2F0F] border border-[#3D2F0F] rounded-xl p-2.5 items-center">
-                <Text className="text-[#FFC53D] text-[11px] font-semibold uppercase">Pending</Text>
-                <Text className="text-[#FFC53D] text-[16px] font-bold mt-0.5">{guestStats.pending}</Text>
+              <View className="flex-1 bg-[#FDF3DE] border border-[#FDF3DE] rounded-xl p-2.5 items-center">
+                <Text className="text-[#A86E00] text-[12px] font-semibold">Pending</Text>
+                <Text className="text-[#A86E00] text-[16px] font-bold mt-0.5">{guestStats.pending}</Text>
               </View>
             </View>
 
             {/* Guest list or empty */}
             {guests.length === 0 ? (
               <View className="py-6 items-center">
-                <View className="w-12 h-12 rounded-full bg-[#2A2460] items-center justify-center mb-2">
-                  <AppIcon name="user-plus" size={22} color="#7C5CFF" />
+                <View className="w-12 h-12 rounded-full bg-[#F1EFEB] items-center justify-center mb-2">
+                  <AppIcon name="user-plus" size={22} color="#D23A5F" />
                 </View>
-                <Text className="text-white text-[14px] font-semibold">No guests added yet</Text>
-                <Text className="text-[#B8B3E0] text-[12px] text-center mt-1 px-4 leading-4">
+                <Text className="text-ink text-[14px] font-semibold">No guests added yet</Text>
+                <Text className="text-[#5F5C66] text-[12px] text-center mt-1 px-4 leading-4">
                   Add friends and family to send customized digital invitations via WhatsApp or SMS in one tap!
                 </Text>
               </View>
             ) : (
-              <View className="divide-y divide-[#322C63]">
+              <View className="divide-y divide-[#E6E3DD]">
                 {guests.map((guest) => (
                   <View key={guest.id} className="py-3 flex-row items-center justify-between">
                     <View className="flex-row items-center gap-3 flex-1 mr-2">
-                      <View className="w-9 h-9 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63]">
-                        <Text className="text-white text-[13px] font-bold">
+                      <View className="w-9 h-9 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]">
+                        <Text className="text-ink text-[13px] font-bold">
                           {guest.name.charAt(0).toUpperCase()}
                         </Text>
                       </View>
                       <View className="flex-1">
-                        <Text className="text-white text-[14px] font-semibold" numberOfLines={1}>
+                        <Text className="text-ink text-[14px] font-semibold" numberOfLines={1}>
                           {guest.name}
                         </Text>
-                        <Text className="text-[#B8B3E0] text-[12px]" numberOfLines={1}>
+                        <Text className="text-[#5F5C66] text-[12px]" numberOfLines={1}>
                           {guest.phone || guest.email || "No contact number"}
                         </Text>
                       </View>
@@ -845,15 +847,15 @@ export default function EventDetailScreen() {
                       <View
                         className={`px-2 py-0.5 rounded-full ${
                           guest.invitationStatus === "SENT"
-                            ? "bg-[#123B34]"
-                            : "bg-[#3D2F0F]"
+                            ? "bg-[#E6F4EC]"
+                            : "bg-[#FDF3DE]"
                         }`}
                       >
                         <Text
-                          className={`text-[10px] font-bold ${
+                          className={`text-[12px] font-bold ${
                             guest.invitationStatus === "SENT"
-                              ? "text-[#6EE7B7]"
-                              : "text-[#FFC53D]"
+                              ? "text-[#1E7F55]"
+                              : "text-[#A86E00]"
                           }`}
                         >
                           {guest.invitationStatus}
@@ -872,19 +874,19 @@ export default function EventDetailScreen() {
                       {/* SMS invite trigger */}
                       <TouchableOpacity
                         onPress={() => handleSendSms(guest)}
-                        className="w-8 h-8 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63]"
+                        className="w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]"
                         accessibilityLabel="Send SMS"
                       >
-                        <AppIcon name="send" size={13} color="#FFFFFF" />
+                        <AppIcon name="send" size={13} color="#18171C" />
                       </TouchableOpacity>
 
                       {/* Delete button */}
                       <TouchableOpacity
                         onPress={() => handleDeleteGuest(guest.id, guest.name)}
-                        className="w-8 h-8 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63]"
+                        className="w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]"
                         accessibilityLabel="Remove guest"
                       >
-                        <AppIcon name="x" size={14} color="#FF8FA3" />
+                        <AppIcon name="x" size={14} color="#C0354F" />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -895,53 +897,53 @@ export default function EventDetailScreen() {
             {/* Add guest trigger button */}
             <TouchableOpacity
               onPress={() => setShowAddGuestModal(true)}
-              className="mt-3 flex-row items-center justify-center gap-2 py-3 rounded-xl bg-[#7C5CFF]"
+              className="mt-3 flex-row items-center justify-center gap-2 py-3 rounded-xl bg-[#D23A5F]"
             >
               <AppIcon name="plus" size={15} color="#FFFFFF" />
-              <Text className="text-white text-[13px] font-bold">Add Guest</Text>
+              <Text className="text-white text-[13px] font-bold">Add guest</Text>
             </TouchableOpacity>
           </View>
 
           {/* Gift Circle & Registry Section */}
-          <View className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl p-5 mb-4 shadow-sm">
+          <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl p-5 mb-4">
             <View className="flex-row items-center justify-between mb-3">
               <View className="flex-row items-center gap-2.5">
-                <View className="w-10 h-10 rounded-xl bg-[#2A2460] border border-[#322C63] items-center justify-center">
-                  <AppIcon name="gift" size={18} color="#FFC53D" />
+                <View className="w-10 h-10 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center">
+                  <AppIcon name="gift" size={18} color="#A86E00" />
                 </View>
                 <View>
-                  <Text className="text-white text-[16px] font-bold">Gift Circle & Registry</Text>
-                  <Text className="text-[#B8B3E0] text-[12px]">
+                  <Text className="text-ink text-[16px] font-bold">Gift registry</Text>
+                  <Text className="text-[#5F5C66] text-[12px]">
                     {giftStats ? `${giftStats.totalItems} items • ₹${giftStats.totalCollectedAmount.toLocaleString("en-IN")} raised` : "Wishlist, cash funds & guest blessings"}
                   </Text>
                 </View>
               </View>
               <TouchableOpacity
                 onPress={() => router.push({ pathname: "/events/gift-circle", params: { id: event.id } } as any)}
-                className="flex-row items-center gap-1 px-3 py-1.5 rounded-full bg-[#7C5CFF]"
+                className="flex-row items-center gap-1 px-3 py-1.5 rounded-full bg-[#D23A5F]"
                 activeOpacity={0.8}
               >
-                <Text className="text-white text-[12px] font-bold">Open Registry</Text>
+                <Text className="text-white text-[12px] font-bold">Open registry</Text>
                 <AppIcon name="chevron-right" size={13} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
 
-            <Text className="text-[#B8B3E0] text-[13px] leading-[18px]">
+            <Text className="text-[#5F5C66] text-[13px] leading-[18px]">
               Curate your dream celebration wishlist, set up group cash funds, and invite guests to pledge gifts or share warm blessings!
             </Text>
 
-            <View className="flex-row items-center gap-2 mt-3 pt-3 border-t border-[#322C63]">
-              <View className="flex-1 bg-[#2A2460] border border-[#322C63] rounded-xl p-2.5 items-center">
-                <Text className="text-[#B8B3E0] text-[10px] font-bold uppercase">Items</Text>
-                <Text className="text-white text-[15px] font-extrabold mt-0.5">{giftStats?.totalItems ?? 0}</Text>
+            <View className="flex-row items-center gap-2 mt-3 pt-3 border-t border-[#E6E3DD]">
+              <View className="flex-1 bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl p-2.5 items-center">
+                <Text className="text-[#5F5C66] text-[12px] font-bold">Items</Text>
+                <Text className="text-ink text-[15px] font-bold mt-0.5">{giftStats?.totalItems ?? 0}</Text>
               </View>
-              <View className="flex-1 bg-[#123B34] border border-[#123B34] rounded-xl p-2.5 items-center">
-                <Text className="text-[#6EE7B7] text-[10px] font-bold uppercase">Claimed</Text>
-                <Text className="text-[#6EE7B7] text-[15px] font-extrabold mt-0.5">{giftStats?.claimedItems ?? 0}</Text>
+              <View className="flex-1 bg-[#E6F4EC] border border-[#E6F4EC] rounded-xl p-2.5 items-center">
+                <Text className="text-[#1E7F55] text-[12px] font-bold">Claimed</Text>
+                <Text className="text-[#1E7F55] text-[15px] font-bold mt-0.5">{giftStats?.claimedItems ?? 0}</Text>
               </View>
-              <View className="flex-1 bg-[#2A2460] border border-[#322C63] rounded-xl p-2.5 items-center">
-                <Text className="text-[#FFC53D] text-[10px] font-bold uppercase">Raised</Text>
-                <Text className="text-[#FFC53D] text-[15px] font-extrabold mt-0.5">₹{(giftStats?.totalCollectedAmount ?? 0).toLocaleString("en-IN")}</Text>
+              <View className="flex-1 bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl p-2.5 items-center">
+                <Text className="text-[#A86E00] text-[12px] font-bold">Raised</Text>
+                <Text className="text-[#A86E00] text-[15px] font-bold mt-0.5">₹{(giftStats?.totalCollectedAmount ?? 0).toLocaleString("en-IN")}</Text>
               </View>
             </View>
           </View>
@@ -954,30 +956,30 @@ export default function EventDetailScreen() {
           animationType="fade"
           onRequestClose={() => setShowAddGuestModal(false)}
         >
-          <View className="flex-1 bg-black/70 justify-end">
-            <View className="bg-[#1E1A3F] border-t border-[#322C63] rounded-t-3xl p-6">
+          <View className="flex-1 bg-black/45 justify-end">
+            <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl p-6">
               <View className="flex-row items-center justify-between mb-4">
-                <Text className="text-white text-[18px] font-bold">Add New Guest</Text>
+                <Text className="text-ink text-[18px] font-bold">Add a guest</Text>
                 <TouchableOpacity
                   onPress={() => setShowAddGuestModal(false)}
-                  className="w-8 h-8 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63]"
+                  className="w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]"
                 >
-                  <AppIcon name="x" size={16} color="#B8B3E0" />
+                  <AppIcon name="x" size={16} color="#5F5C66" />
                 </TouchableOpacity>
               </View>
 
-              <Text className="text-[#B8B3E0] text-[12px] font-medium mb-1 uppercase tracking-wider">
+              <Text className="text-[#5F5C66] text-[12px] font-medium mb-1">
                 Full Name *
               </Text>
               <TextInput
                 value={newGuestName}
                 onChangeText={setNewGuestName}
                 placeholder="e.g. Ramesh Kumar"
-                placeholderTextColor="#7C77A6"
-                className="bg-[#2A2460] border border-[#322C63] rounded-xl px-4 py-3 text-[14px] text-white mb-3"
+                placeholderTextColor="#A4A1A9"
+                className="bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl px-4 py-3 text-[14px] text-ink mb-3"
               />
 
-              <Text className="text-[#B8B3E0] text-[12px] font-medium mb-1 uppercase tracking-wider">
+              <Text className="text-[#5F5C66] text-[12px] font-medium mb-1">
                 Phone Number (for WhatsApp / SMS)
               </Text>
               <TextInput
@@ -985,11 +987,11 @@ export default function EventDetailScreen() {
                 onChangeText={setNewGuestPhone}
                 placeholder="e.g. 9876543210"
                 keyboardType="phone-pad"
-                placeholderTextColor="#7C77A6"
-                className="bg-[#2A2460] border border-[#322C63] rounded-xl px-4 py-3 text-[14px] text-white mb-3"
+                placeholderTextColor="#A4A1A9"
+                className="bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl px-4 py-3 text-[14px] text-ink mb-3"
               />
 
-              <Text className="text-[#B8B3E0] text-[12px] font-medium mb-1 uppercase tracking-wider">
+              <Text className="text-[#5F5C66] text-[12px] font-medium mb-1">
                 Email Address (optional)
               </Text>
               <TextInput
@@ -998,21 +1000,21 @@ export default function EventDetailScreen() {
                 placeholder="e.g. ramesh@example.com"
                 keyboardType="email-address"
                 autoCapitalize="none"
-                placeholderTextColor="#7C77A6"
-                className="bg-[#2A2460] border border-[#322C63] rounded-xl px-4 py-3 text-[14px] text-white mb-5"
+                placeholderTextColor="#A4A1A9"
+                className="bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl px-4 py-3 text-[14px] text-ink mb-5"
               />
 
               <TouchableOpacity
                 onPress={handleAddGuest}
                 disabled={savingGuest || !newGuestName.trim()}
                 className={`py-3.5 rounded-xl items-center justify-center ${
-                  savingGuest || !newGuestName.trim() ? "bg-[#2A2650]" : "bg-[#7C5CFF]"
+                  savingGuest || !newGuestName.trim() ? "bg-[#ECEAE6]" : "bg-[#D23A5F]"
                 }`}
               >
                 {savingGuest ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <Text className="text-white font-bold text-[14px]">Add to Guest List</Text>
+                  <Text className="text-ink font-bold text-[14px]">Add guest</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -1026,71 +1028,70 @@ export default function EventDetailScreen() {
           animationType="slide"
           onRequestClose={() => setShowInviteCardModal(false)}
         >
-          <View className="flex-1 bg-black/75 justify-center items-center px-4">
-            <View className="w-full max-w-sm bg-[#18181A] border-2 border-[#D4AF37]/40 rounded-3xl p-6 shadow-2xl relative">
+          <View className="flex-1 bg-black/45 justify-center items-center px-4">
+            <View className="w-full max-w-sm bg-[#FFFFFF] border border-[#E6E3DD] rounded-3xl p-6 relative">
               {/* Close Button */}
               <TouchableOpacity
                 onPress={() => setShowInviteCardModal(false)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 items-center justify-center z-10"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center z-10"
               >
-                <AppIcon name="x" size={16} color="#FFFFFF" />
+                <AppIcon name="x" size={16} color="#18171C" />
               </TouchableOpacity>
 
               {/* Card Header & Badge */}
               <View className="items-center mb-4">
-                <View className="px-3 py-1 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 mb-3">
-                  <Text className="text-[#D4AF37] text-[10px] font-bold tracking-widest uppercase">
-                    ✨ CELEBRATEHUB INVITATION ✨
+                <View className="px-3 py-1 rounded-full bg-[#FBE9EE] mb-3">
+                  <Text className="text-[#B42E4F] text-[12px] font-bold">
+                    You’re invited
                   </Text>
                 </View>
-                <Text className="text-[44px] mb-1">{typeMeta.emoji}</Text>
-                <Text className="text-[#D4AF37] text-[11px] font-bold tracking-widest uppercase text-center">
-                  You are cordially invited to
-                </Text>
-                <Text className="text-white text-[20px] font-bold text-center mt-1">
-                  {event.title || `${typeMeta.label} Celebration`}
+                <View className="w-14 h-14 rounded-2xl bg-[#FBE9EE] items-center justify-center mb-3">
+                  <AppIcon name={typeMeta.icon} size={26} color="#D23A5F" />
+                </View>
+                <Text className="text-ink text-[20px] font-bold text-center mt-1">
+                  {event.title || `${typeMeta.label} celebration`}
                 </Text>
               </View>
 
               {/* Card Details */}
-              <View className="bg-white/5 border border-white/10 rounded-2xl p-4 gap-3 mb-5">
+              <View className="bg-[#F6F5F2] rounded-2xl p-4 gap-3 mb-5">
                 <View className="flex-row items-center gap-3">
-                  <View className="w-8 h-8 rounded-lg bg-[#D4AF37]/20 items-center justify-center">
-                    <AppIcon name="calendar" size={14} color="#D4AF37" />
+                  <View className="w-8 h-8 rounded-lg bg-[#FBE9EE] items-center justify-center">
+                    <AppIcon name="calendar" size={14} color="#D23A5F" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-[#8E8E93] text-[10px] uppercase font-bold">Date & Time</Text>
-                    <Text className="text-white text-[13px] font-medium">
+                    <Text className="text-[#8E8B95] text-[12px] font-bold">Date & time</Text>
+                    <Text className="text-ink text-[13px] font-medium">
                       {formatDate(event.eventDate)} {event.startTime ? `at ${event.startTime}` : ""}
                     </Text>
                   </View>
                 </View>
 
                 <View className="flex-row items-center gap-3">
-                  <View className="w-8 h-8 rounded-lg bg-[#D4AF37]/20 items-center justify-center">
-                    <AppIcon name="map-pin" size={14} color="#D4AF37" />
+                  <View className="w-8 h-8 rounded-lg bg-[#FBE9EE] items-center justify-center">
+                    <AppIcon name="map-pin" size={14} color="#D23A5F" />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-[#8E8E93] text-[10px] uppercase font-bold">Venue</Text>
-                    <Text className="text-white text-[13px] font-medium" numberOfLines={2}>
+                    <Text className="text-[#8E8B95] text-[12px] font-bold">Venue</Text>
+                    <Text className="text-ink text-[13px] font-medium" numberOfLines={2}>
                       {event.location}
                     </Text>
                   </View>
                 </View>
               </View>
 
-              <Text className="text-white/60 text-[11px] text-center italic mb-5">
-                "We request the pleasure of your company on this joyful celebration!"
+              <Text className="text-[#5F5C66] text-[12px] text-center italic mb-5">
+                We would love for you to join us.
               </Text>
 
               {/* Action Buttons */}
               <View className="gap-2.5">
                 <TouchableOpacity
                   onPress={handleShareCard}
-                  className="flex-row items-center justify-center gap-2 py-3 rounded-xl bg-[#D4AF37]"
+                  className="flex-row items-center justify-center gap-2 py-3 rounded-xl bg-[#D23A5F]"
                 >
-                  <AppIcon name="share-2" size={16} color="#000000" />
-                  <Text className="text-black text-[13px] font-bold">Share Invitation Card</Text>
+                  <AppIcon name="share-2" size={16} color="#FFFFFF" />
+                  <Text className="text-white text-[14px] font-bold">Share invitation</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -1100,10 +1101,10 @@ export default function EventDetailScreen() {
                     const msg = generateInvitationMessage(event, undefined, undefined, registryUrl);
                     Linking.openURL(`https://wa.me/?text=${encodeURIComponent(msg)}`);
                   }}
-                  className="flex-row items-center justify-center gap-2 py-3 rounded-xl bg-[#25D366]"
+                  className="flex-row items-center justify-center gap-2 py-3 rounded-xl bg-[#1DA851]"
                 >
                   <AppIcon name="message-circle" size={16} color="#FFFFFF" />
-                  <Text className="text-white text-[13px] font-bold">Broadcast on WhatsApp</Text>
+                  <Text className="text-white text-[14px] font-bold">Send on WhatsApp</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1117,27 +1118,27 @@ export default function EventDetailScreen() {
           animationType="fade"
           onRequestClose={() => setShowReviewModal(false)}
         >
-          <View className="flex-1 bg-black/70 justify-end">
-            <View className="bg-[#1E1A3F] border-t border-[#322C63] rounded-t-3xl p-6">
+          <View className="flex-1 bg-black/45 justify-end">
+            <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl p-6">
               <View className="flex-row items-center justify-between mb-4">
                 <View>
-                  <Text className="text-white text-[18px] font-bold">
+                  <Text className="text-ink text-[18px] font-bold">
                     {editingReviewId ? "Edit Your Review" : "Rate & Review"}
                   </Text>
-                  <Text className="text-[#B8B3E0] text-[12px] mt-0.5">
+                  <Text className="text-[#5F5C66] text-[12px] mt-0.5">
                     {reviewProviderName}
                   </Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => setShowReviewModal(false)}
-                  className="w-8 h-8 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63]"
+                  className="w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]"
                 >
-                  <AppIcon name="x" size={16} color="#B8B3E0" />
+                  <AppIcon name="x" size={16} color="#5F5C66" />
                 </TouchableOpacity>
               </View>
 
               {/* Star selector */}
-              <View className="items-center py-4 bg-[#2A2460] border border-[#322C63] rounded-2xl mb-4">
+              <View className="items-center py-4 bg-[#F1EFEB] border border-[#E6E3DD] rounded-2xl mb-4">
                 <View className="flex-row items-center gap-3">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <TouchableOpacity
@@ -1148,44 +1149,44 @@ export default function EventDetailScreen() {
                       <AppIcon
                         name="star"
                         size={32}
-                        color={star <= reviewRating ? "#FFC53D" : "#7C77A6"}
+                        color={star <= reviewRating ? "#A86E00" : "#8E8B95"}
                       />
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text className="text-[#B8B3E0] text-[13px] font-semibold mt-2">
-                  {reviewRating === 5 && "⭐ Exceptional 5/5"}
-                  {reviewRating === 4 && "⭐ Very Good 4/5"}
-                  {reviewRating === 3 && "⭐ Good / Satisfactory 3/5"}
-                  {reviewRating === 2 && "⭐ Could Be Better 2/5"}
-                  {reviewRating === 1 && "⭐ Needs Improvement 1/5"}
+                <Text className="text-[#5F5C66] text-[13px] font-semibold mt-2">
+                  {reviewRating === 5 && "Exceptional"}
+                  {reviewRating === 4 && "Very good"}
+                  {reviewRating === 3 && "Good"}
+                  {reviewRating === 2 && "Could be better"}
+                  {reviewRating === 1 && "Needs improvement"}
                 </Text>
               </View>
 
               {/* Review Comment */}
-              <Text className="text-[#B8B3E0] text-[12px] font-medium mb-1.5 uppercase tracking-wider">
+              <Text className="text-[#5F5C66] text-[12px] font-medium mb-1.5">
                 Feedback & Experience (optional)
               </Text>
               <TextInput
                 value={reviewComment}
                 onChangeText={setReviewComment}
-                placeholder="Share how the provider performed, their punctuality, quality of work, and customer service..."
-                placeholderTextColor="#7C77A6"
+                placeholder="Share how the vendor performed, their punctuality, quality of work, and customer service..."
+                placeholderTextColor="#A4A1A9"
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
-                className="bg-[#2A2460] border border-[#322C63] rounded-xl px-4 py-3 text-[14px] text-white min-h-[90px] mb-5"
+                className="bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl px-4 py-3 text-[14px] text-ink min-h-[90px] mb-5"
               />
 
               <TouchableOpacity
                 onPress={handleSubmitReview}
                 disabled={submittingReview}
-                className="py-3.5 rounded-xl items-center justify-center bg-[#7C5CFF]"
+                className="py-3.5 rounded-xl items-center justify-center bg-[#D23A5F]"
               >
                 {submittingReview ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color="#18171C" />
                 ) : (
-                  <Text className="text-white font-bold text-[14px]">
+                  <Text className="text-ink font-bold text-[14px]">
                     {editingReviewId ? "Update Review" : "Submit Review"}
                   </Text>
                 )}

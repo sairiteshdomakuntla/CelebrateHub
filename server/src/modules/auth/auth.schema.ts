@@ -76,3 +76,30 @@ export const GoogleSignInSchema = z.object({
   idToken: z.string().min(1, "Google ID token is required"),
 });
 export type GoogleSignInDto = z.infer<typeof GoogleSignInSchema>;
+
+// ─── Unified sign-in: identify an account before asking for a password ───────
+
+export const IdentifySchema = z.object({
+  email: z.string().trim().toLowerCase().email("Invalid email address").optional(),
+  phone: z.string().trim().regex(/^\+?[1-9]\d{6,14}$/, "Invalid phone number").optional(),
+}).refine((data) => data.email || data.phone, {
+  message: "Either email or phone is required",
+  path: ["email"],
+});
+export type IdentifyDto = z.infer<typeof IdentifySchema>;
+
+// ─── Existing customer account → provider (used after Google or email signup) ─
+
+export const BecomeProviderSchema = z.object({
+  businessName: z.string().trim().min(2, "Business name must be at least 2 characters").max(200),
+  description: z.string().trim().max(1000).optional(),
+  serviceArea: z.string().trim().min(2, "Service area is required").max(100),
+  serviceRadiusKm: z.coerce.number().int().min(1).max(500).optional(),
+  latitude: z.union([z.coerce.number().min(-90).max(90), z.null()]).optional(),
+  longitude: z.union([z.coerce.number().min(-180).max(180), z.null()]).optional(),
+  pricingMin: z.number().int().nonnegative().optional(),
+  pricingMax: z.number().int().nonnegative().optional(),
+  categoryIds: z.array(z.string()).min(1, "Select at least one service category"),
+  phone: z.string().trim().regex(/^\+?[1-9]\d{6,14}$/, "Invalid phone number").optional(),
+});
+export type BecomeProviderDto = z.infer<typeof BecomeProviderSchema>;

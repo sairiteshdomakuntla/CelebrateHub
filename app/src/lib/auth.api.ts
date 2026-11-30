@@ -11,6 +11,9 @@ export interface AuthUser {
   phoneVerified: boolean;
   createdAt: string;
   lastLoginAt?: string | null;
+  /** Returned by GET /me only */
+  hasPassword?: boolean;
+  hasGoogle?: boolean;
   provider?: {
     id: string;
     businessName: string;
@@ -27,6 +30,28 @@ export interface AuthResponse {
   user: AuthUser;
   accessToken: string;
   refreshToken: string;
+  /** Only set by Google sign-in: true when the account was just created */
+  isNewUser?: boolean;
+}
+
+export interface IdentifyResult {
+  exists: boolean;
+  hasPassword: boolean;
+  hasGoogle: boolean;
+  firstName: string | null;
+}
+
+export interface BecomeProviderPayload {
+  businessName: string;
+  description?: string;
+  serviceArea: string;
+  serviceRadiusKm?: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  pricingMin?: number;
+  pricingMax?: number;
+  categoryIds: string[];
+  phone?: string;
 }
 
 export interface RegisterPayload {
@@ -104,6 +129,16 @@ export const authApi = {
     return data.data;
   },
 
+  identify: async (payload: { email?: string; phone?: string }): Promise<IdentifyResult> => {
+    const { data } = await api.post("/api/auth/identify", payload);
+    return data.data;
+  },
+
+  becomeProvider: async (payload: BecomeProviderPayload): Promise<AuthResponse> => {
+    const { data } = await api.post("/api/auth/become-provider", payload);
+    return data.data;
+  },
+
   logout: async (refreshToken: string): Promise<void> => {
     await api.post("/api/auth/logout", { refreshToken });
   },
@@ -128,7 +163,7 @@ export const authApi = {
     return data.data;
   },
 
-  changePassword: async (currentPassword: string, newPassword: string): Promise<void> => {
+  changePassword: async (currentPassword: string | undefined, newPassword: string): Promise<void> => {
     await api.patch("/api/users/me/password", { currentPassword, newPassword });
   },
 };

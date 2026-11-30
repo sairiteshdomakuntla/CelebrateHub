@@ -38,12 +38,12 @@ export const NOTIF_META: Record<
   NotificationType,
   { icon: string; color: string; bg: string }
 > = {
-  LEAD:         { icon: "inbox",          color: "#8FB4FF", bg: "#1B2A55" },
-  BOOKING:      { icon: "calendar",       color: "#6EE7B7", bg: "#123B34" },
-  EVENT:        { icon: "sparkles",       color: "#FFC53D", bg: "#3D2F0F" },
-  SUBSCRIPTION: { icon: "shield",         color: "#7C5CFF", bg: "#2A2460" },
-  REVIEW:       { icon: "message-circle", color: "#FF8FA3", bg: "#3F1420" },
-  SYSTEM:       { icon: "bell",           color: "#B8B3E0", bg: "#1E1A3F" },
+  LEAD:         { icon: "inbox",          color: "#2D5BBF", bg: "#EAF0FC" },
+  BOOKING:      { icon: "calendar",       color: "#1E7F55", bg: "#E6F4EC" },
+  EVENT:        { icon: "sparkles",       color: "#8F5D00", bg: "#FDF3DE" },
+  SUBSCRIPTION: { icon: "shield",         color: "#D23A5F", bg: "#FBE9EE" },
+  REVIEW:       { icon: "message-circle", color: "#C0354F", bg: "#FCEBEE" },
+  SYSTEM:       { icon: "bell",           color: "#5F5C66", bg: "#F1EFEB" },
 };
 
 // ─── API ──────────────────────────────────────────────────────────────────────

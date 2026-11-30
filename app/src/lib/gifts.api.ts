@@ -96,7 +96,7 @@ export interface CreateContributionPayload {
 }
 
 export const GIFT_CATEGORIES = [
-  { key: "ALL",         label: "All Gifts",           icon: "grid",       color: "#1C1C1E", bg: "#F1EFEC" },
+  { key: "ALL",         label: "All Gifts",           icon: "grid",       color: "#18171C", bg: "#F1EFEB" },
   { key: "CASH_FUND",   label: "Cash Funds",          icon: "credit-card", color: "#1E7A3C", bg: "#EAF6EE" },
   { key: "HOME",        label: "Home & Decor",        icon: "home",       color: "#2F54B8", bg: "#EAF0FB" },
   { key: "KITCHEN",     label: "Kitchen & Dining",    icon: "coffee",     color: "#9C4221", bg: "#FBECE6" },
@@ -104,7 +104,7 @@ export const GIFT_CATEGORIES = [
   { key: "EXPERIENCE",  label: "Travel & Experience", icon: "compass",    color: "#8A5E10", bg: "#FDF3E3" },
   { key: "FASHION",     label: "Style & Jewels",      icon: "star",       color: "#A22C5C", bg: "#FBEAF2" },
   { key: "BABY",        label: "Baby & Kids",         icon: "heart",      color: "#0D7A70", bg: "#E6F5F3" },
-  { key: "GENERAL",     label: "Wishlist",            icon: "gift",       color: "#4F46E5", bg: "#EEF2FF" },
+  { key: "GENERAL",     label: "Wishlist",            icon: "gift",       color: "#B42E4F", bg: "#FBE9EE" },
 ] as const;
 
 export const giftsApi = {

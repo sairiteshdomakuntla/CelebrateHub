@@ -6,10 +6,11 @@ export default function AuthLayout() {
       screenOptions={{
         headerShown: false,
         animation: "slide_from_right",
-        contentStyle: { backgroundColor: "#120F2B" },
+        contentStyle: { backgroundColor: "#F6F5F2" },
       }}
     >
       <Stack.Screen name="welcome" />
+      <Stack.Screen name="sign-in" />
       <Stack.Screen name="login" />
       <Stack.Screen name="register" />
     </Stack>

@@ -2,22 +2,32 @@ export type EventType =
   | 'BIRTHDAY' | 'WEDDING' | 'ENGAGEMENT' | 'BABY_SHOWER'
   | 'ANNIVERSARY' | 'HOUSEWARMING' | 'FESTIVAL' | 'CORPORATE' | 'OTHER';
 
+/**
+ * Per-event accent. Screens stay on the neutral light canvas; only the hero
+ * band, key buttons and highlights pick up the event colour. Every gradient
+ * pair is dark enough to carry white text.
+ */
 export type EventTheme = {
   bg: string;
   surface: string;
   surfaceRaised?: string;
   gradient: readonly [string, string];
   accent: string;
+  /** Tinted background for chips and soft fills */
+  soft: string;
+  label: string;
 };
 
+const base = { bg: '#F6F5F2', surface: '#FFFFFF', surfaceRaised: '#F1EFEB' };
+
 export const eventThemes: Record<EventType, EventTheme> = {
-  BIRTHDAY:     { bg: '#120F2B', surface: '#1E1A3F', surfaceRaised: '#2A2460', gradient: ['#7C5CFF', '#D6307F'], accent: '#FFC53D' },
-  WEDDING:      { bg: '#1F0D14', surface: '#2E1520', surfaceRaised: '#3D1C2B', gradient: ['#B3364A', '#E0A93B'], accent: '#E8B96A' },
-  ENGAGEMENT:   { bg: '#1E0F1A', surface: '#2D1927', surfaceRaised: '#3E2235', gradient: ['#D4577F', '#E8B08A'], accent: '#F0C9A0' },
-  BABY_SHOWER:  { bg: '#0E1F22', surface: '#172E32', surfaceRaised: '#213E44', gradient: ['#3FB6B2', '#F4A6A0'], accent: '#F9D3C2' },
-  ANNIVERSARY:  { bg: '#1B0C14', surface: '#2A1520', surfaceRaised: '#3A1E2C', gradient: ['#8E2F4F', '#D08C7B'], accent: '#E3B3A5' },
-  HOUSEWARMING: { bg: '#1D140E', surface: '#2B2018', surfaceRaised: '#3B2C22', gradient: ['#C4633F', '#8DA58A'], accent: '#E3C28A' },
-  FESTIVAL:     { bg: '#1A0E08', surface: '#2A1810', surfaceRaised: '#3B2317', gradient: ['#E8590C', '#F5B301'], accent: '#FFD36B' },
-  CORPORATE:    { bg: '#0B1626', surface: '#14243A', surfaceRaised: '#1E3352', gradient: ['#2E6FD8', '#2BB3A3'], accent: '#6EE0D2' },
-  OTHER:        { bg: '#120F2B', surface: '#1E1A3F', surfaceRaised: '#2A2460', gradient: ['#7C5CFF', '#D6307F'], accent: '#FFC53D' },
+  BIRTHDAY:     { ...base, gradient: ['#D23A5F', '#A8284A'], accent: '#D23A5F', soft: '#FBE9EE', label: 'Birthday' },
+  WEDDING:      { ...base, gradient: ['#9E2B3E', '#6E1D2B'], accent: '#9E2B3E', soft: '#F7E7EA', label: 'Wedding' },
+  ENGAGEMENT:   { ...base, gradient: ['#B8456B', '#8A2F50'], accent: '#B8456B', soft: '#F9E9EF', label: 'Engagement' },
+  BABY_SHOWER:  { ...base, gradient: ['#2C8C88', '#1E6865'], accent: '#2C8C88', soft: '#E4F3F2', label: 'Baby shower' },
+  ANNIVERSARY:  { ...base, gradient: ['#8E2F4F', '#651F37'], accent: '#8E2F4F', soft: '#F5E7EC', label: 'Anniversary' },
+  HOUSEWARMING: { ...base, gradient: ['#B5542F', '#874022'], accent: '#B5542F', soft: '#F8ECE5', label: 'Housewarming' },
+  FESTIVAL:     { ...base, gradient: ['#C8580E', '#97410A'], accent: '#C8580E', soft: '#FBEDE2', label: 'Festival' },
+  CORPORATE:    { ...base, gradient: ['#2D5BBF', '#1F428F'], accent: '#2D5BBF', soft: '#EAF0FC', label: 'Corporate' },
+  OTHER:        { ...base, gradient: ['#D23A5F', '#A8284A'], accent: '#D23A5F', soft: '#FBE9EE', label: 'Celebration' },
 };

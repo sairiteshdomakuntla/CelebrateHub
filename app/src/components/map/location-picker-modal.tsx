@@ -280,7 +280,7 @@ export function LocationPickerModal({
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
         Alert.alert(
-          "Location Permission",
+          "Location access needed",
           "Enable location access in Settings to find your current location."
         );
         return;
@@ -356,7 +356,7 @@ export function LocationPickerModal({
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         <style>
           * { box-sizing: border-box; }
-          body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #120F2B; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+          body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #F6F5F2; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
           #map { width: 100%; height: 100%; }
           
           /* Custom celebratory marker */
@@ -375,7 +375,7 @@ export function LocationPickerModal({
           .custom-pin {
             width: 30px;
             height: 30px;
-            background: linear-gradient(135deg, #7C5CFF 0%, #D6307F 100%);
+            background: linear-gradient(135deg, #D23A5F 0%, #D23A5F 100%);
             border-radius: 50% 50% 50% 0;
             transform: rotate(-45deg);
             border: 3px solid #FFFFFF;
@@ -407,18 +407,18 @@ export function LocationPickerModal({
             100% { transform: scale(1.6); opacity: 0; }
           }
           .leaflet-bar a {
-            background-color: #1E1A3F !important;
+            background-color: #FFFFFF !important;
             color: #FFFFFF !important;
-            border-color: #322C63 !important;
+            border-color: #E6E3DD !important;
             font-size: 16px !important;
           }
           .leaflet-bar a:hover {
-            background-color: #2A2460 !important;
-            color: #7C5CFF !important;
+            background-color: #F1EFEB !important;
+            color: #D23A5F !important;
           }
           .leaflet-control-attribution {
             background: rgba(18, 15, 43, 0.8) !important;
-            color: #B8B3E0 !important;
+            color: #5F5C66 !important;
             font-size: 9px !important;
           }
         </style>
@@ -468,8 +468,8 @@ export function LocationPickerModal({
           var circle = null;
           if (isRadiusMode) {
             circle = L.circle([lat, lng], {
-              color: '#7C3AED',
-              fillColor: '#8B5CF6',
+              color: '#D23A5F',
+              fillColor: '#D23A5F',
               fillOpacity: 0.16,
               radius: radiusMeters,
               weight: 2.5
@@ -531,7 +531,7 @@ export function LocationPickerModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent>
-      <View className="flex-1 bg-black/75 justify-end">
+      <View className="flex-1 bg-black/45 justify-end">
         {/* Backdrop Dismiss touchable */}
         <TouchableOpacity
           activeOpacity={1}
@@ -542,24 +542,24 @@ export function LocationPickerModal({
         {/* Modal Card with explicit height to prevent flex collapse */}
         <View
           style={{ height: sheetHeight }}
-          className="bg-[#1E1A3F] rounded-t-3xl border-t border-[#322C63] flex-col overflow-hidden shadow-2xl"
+          className="bg-[#FFFFFF] rounded-t-3xl border-t border-[#E6E3DD] flex-col overflow-hidden"
         >
           {/* Top Sheet Drag Indicator */}
           <View className="items-center pt-2.5 pb-1">
-            <View className="w-10 h-1.5 rounded-full bg-[#322C63]" />
+            <View className="w-10 h-1.5 rounded-full bg-[#E6E3DD]" />
           </View>
 
           {/* Header */}
-          <View className="px-5 pt-2 pb-3.5 border-b border-[#322C63] flex-row items-center justify-between bg-[#1E1A3F]">
+          <View className="px-5 pt-2 pb-3.5 border-b border-[#E6E3DD] flex-row items-center justify-between bg-[#FFFFFF]">
             <View className="flex-row items-center gap-3 flex-1 pr-2">
-              <View className="w-10 h-10 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63]">
-                <AppIcon name="map-pin" size={18} color="#7C5CFF" />
+              <View className="w-10 h-10 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]">
+                <AppIcon name="map-pin" size={18} color="#D23A5F" />
               </View>
               <View className="flex-1">
-                <Text className="text-white text-[16px] font-bold" numberOfLines={1}>
+                <Text className="text-ink text-[16px] font-bold" numberOfLines={1}>
                   {title || (mode === "SERVICE_RADIUS" ? "Coverage & Service Radius" : "Select Celebration Venue")}
                 </Text>
-                <Text className="text-[#B8B3E0] text-[12px]" numberOfLines={1}>
+                <Text className="text-[#5F5C66] text-[12px]" numberOfLines={1}>
                   {mode === "SERVICE_RADIUS"
                     ? "Tap map to set hub & customize delivery perimeter"
                     : "Tap map or drag pin to select your venue"}
@@ -569,39 +569,39 @@ export function LocationPickerModal({
 
             <TouchableOpacity
               onPress={onClose}
-              className="w-8 h-8 rounded-full bg-[#2A2460] items-center justify-center border border-[#322C63] active:bg-[#322C63]"
+              className="w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD] active:bg-[#E6E3DD]"
             >
-              <AppIcon name="x" size={16} color="#B8B3E0" />
+              <AppIcon name="x" size={16} color="#5F5C66" />
             </TouchableOpacity>
           </View>
 
           <ScrollView className="flex-1 px-5 pt-3" showsVerticalScrollIndicator={false}>
             {/* Address Search Bar */}
             <View className="mb-3">
-              <Text className="text-[#B8B3E0] text-[12px] font-semibold mb-1">
+              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
                 {mode === "SERVICE_RADIUS" ? "Search Base Hub / Area" : "Search Venue, Landmark, or Address"}
               </Text>
-              <View className="flex-row items-center bg-[#2A2460] rounded-xl px-3 border border-[#322C63] gap-2">
-                <AppIcon name="search" size={15} color="#7C5CFF" />
+              <View className="flex-row items-center bg-[#F1EFEB] rounded-xl px-3 border border-[#E6E3DD] gap-2">
+                <AppIcon name="search" size={15} color="#D23A5F" />
                 <TextInput
                   value={searchQuery}
                   onChangeText={setSearchQuery}
                   onSubmitEditing={handleSearch}
                   placeholder="e.g. Palace Grounds, Indiranagar, or BKC"
-                  placeholderTextColor="#6C6694"
-                  className="flex-1 py-3 text-white text-[14px]"
+                  placeholderTextColor="#A4A1A9"
+                  className="flex-1 py-3 text-ink text-[14px]"
                   returnKeyType="search"
                 />
                 {searchQuery.length > 0 && (
                   <TouchableOpacity onPress={() => setSearchQuery("")} className="p-1">
-                    <AppIcon name="x" size={14} color="#B8B3E0" />
+                    <AppIcon name="x" size={14} color="#5F5C66" />
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity
                   onPress={handleSearch}
                   disabled={isSearching || !searchQuery.trim()}
                   className={`px-3 py-1.5 rounded-lg flex-row items-center gap-1 ${
-                    searchQuery.trim() ? "bg-[#7C5CFF]" : "bg-[#322C63]"
+                    searchQuery.trim() ? "bg-[#D23A5F]" : "bg-[#E6E3DD]"
                   }`}
                 >
                   {isSearching ? (
@@ -609,7 +609,7 @@ export function LocationPickerModal({
                   ) : (
                     <Text
                       className={`text-[12px] font-bold ${
-                        searchQuery.trim() ? "text-white" : "text-[#B8B3E0]"
+                        searchQuery.trim() ? "text-white" : "text-[#5F5C66]"
                       }`}
                     >
                       Search
@@ -620,21 +620,21 @@ export function LocationPickerModal({
 
               {/* Search Suggestions Dropdown */}
               {searchResults.length > 0 && (
-                <View className="mt-1.5 bg-[#1E1A3F] border border-[#322C63] rounded-xl overflow-hidden shadow-lg z-20">
-                  <View className="px-3 py-1.5 bg-[#2A2460] border-b border-[#322C63] flex-row justify-between items-center">
-                    <Text className="text-[#B8B3E0] text-[11px] font-semibold">Matching Places</Text>
+                <View className="mt-1.5 bg-[#FFFFFF] border border-[#E6E3DD] rounded-xl overflow-hidden z-20">
+                  <View className="px-3 py-1.5 bg-[#F1EFEB] border-b border-[#E6E3DD] flex-row justify-between items-center">
+                    <Text className="text-[#5F5C66] text-[12px] font-semibold">Results</Text>
                     <TouchableOpacity onPress={() => setSearchResults([])}>
-                      <Text className="text-[#7C5CFF] text-[11px] font-bold">Close</Text>
+                      <Text className="text-[#D23A5F] text-[12px] font-bold">Close</Text>
                     </TouchableOpacity>
                   </View>
                   {searchResults.map((item) => (
                     <TouchableOpacity
                       key={item.place_id}
                       onPress={() => handleSelectSearchResult(item)}
-                      className="px-3 py-2.5 border-b border-[#322C63] flex-row items-start gap-2 active:bg-[#2A2460]"
+                      className="px-3 py-2.5 border-b border-[#E6E3DD] flex-row items-start gap-2 active:bg-[#F1EFEB]"
                     >
-                      <AppIcon name="map-pin" size={13} color="#7C5CFF" />
-                      <Text className="text-white text-[12px] flex-1 leading-4" numberOfLines={2}>
+                      <AppIcon name="map-pin" size={13} color="#D23A5F" />
+                      <Text className="text-ink text-[12px] flex-1 leading-4" numberOfLines={2}>
                         {item.display_name}
                       </Text>
                     </TouchableOpacity>
@@ -644,25 +644,25 @@ export function LocationPickerModal({
             </View>
 
             {/* Selected Location / Address Card */}
-            <View className="mb-3 bg-[#2A2460] rounded-xl p-3 border border-[#322C63]">
+            <View className="mb-3 bg-[#F1EFEB] rounded-xl p-3 border border-[#E6E3DD]">
               <View className="flex-row items-center justify-between mb-1">
                 <View className="flex-row items-center gap-1.5">
-                  <AppIcon name="check-circle" size={13} color="#6EE7B7" />
-                  <Text className="text-[#6EE7B7] text-[11px] font-bold uppercase tracking-wider">
-                    Selected Location
+                  <AppIcon name="check-circle" size={13} color="#1E7F55" />
+                  <Text className="text-[#1E7F55] text-[12px] font-bold">
+                    Selected location
                   </Text>
                 </View>
                 <TouchableOpacity
                   onPress={handleLocateMe}
                   disabled={isLocating}
-                  className="bg-[#7C5CFF]/20 px-2.5 py-1 rounded-lg border border-[#7C5CFF]/30 flex-row items-center gap-1 active:opacity-80"
+                  className="bg-[#D23A5F]/20 px-2.5 py-1 rounded-lg border border-[#D23A5F]/30 flex-row items-center gap-1 active:opacity-80"
                 >
                   {isLocating ? (
-                    <ActivityIndicator size="small" color="#7C5CFF" />
+                    <ActivityIndicator size="small" color="#D23A5F" />
                   ) : (
                     <>
-                      <AppIcon name="crosshair" size={12} color="#7C5CFF" />
-                      <Text className="text-[#7C5CFF] text-[11px] font-bold">Use Current GPS</Text>
+                      <AppIcon name="crosshair" size={12} color="#D23A5F" />
+                      <Text className="text-[#D23A5F] text-[12px] font-bold">Use my location</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -671,30 +671,30 @@ export function LocationPickerModal({
               <View className="mt-1">
                 {isGeocoding ? (
                   <View className="flex-row items-center gap-2 py-1">
-                    <ActivityIndicator size="small" color="#7C5CFF" />
-                    <Text className="text-[#B8B3E0] text-[12px] italic">Finding address from pin...</Text>
+                    <ActivityIndicator size="small" color="#D23A5F" />
+                    <Text className="text-[#5F5C66] text-[12px] italic">Finding address from pin...</Text>
                   </View>
                 ) : (
                   <TextInput
                     value={address}
                     onChangeText={setAddress}
                     placeholder="Address name..."
-                    placeholderTextColor="#6C6694"
+                    placeholderTextColor="#A4A1A9"
                     multiline
-                    className="text-white text-[13px] font-medium leading-5 py-1"
+                    className="text-ink text-[13px] font-medium leading-5 py-1"
                   />
                 )}
               </View>
             </View>
 
             {/* Interactive Map Visualizer */}
-            <View className="mb-3 rounded-2xl overflow-hidden border border-[#322C63] bg-[#120F2B] shadow-sm">
-              <View className="w-full h-64 relative bg-[#120F2B]">
+            <View className="mb-3 rounded-2xl overflow-hidden border border-[#E6E3DD] bg-[#F6F5F2]">
+              <View className="w-full h-64 relative bg-[#F6F5F2]">
                 {Platform.OS === "web" ? (
                   <iframe
                     ref={iframeRef}
                     srcDoc={mapHtml}
-                    title="Interactive Map"
+                    title="Map"
                     style={{ width: "100%", height: "100%", border: "none" }}
                   />
                 ) : (
@@ -711,19 +711,19 @@ export function LocationPickerModal({
                 )}
 
                 {/* Floating Action Badge */}
-                <View className="absolute top-2.5 left-2.5 bg-[#1E1A3F]/95 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#322C63] flex-row items-center gap-1.5 shadow-sm">
-                  <View className="w-2 h-2 rounded-full bg-[#6EE7B7]" />
-                  <Text className="text-white text-[11px] font-semibold">
+                <View className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-3 py-1.5 rounded-full border border-[#E6E3DD] flex-row items-center gap-1.5">
+                  <View className="w-2 h-2 rounded-full bg-[#1E7F55]" />
+                  <Text className="text-ink text-[12px] font-semibold">
                     Tap map or drag pin to select
                   </Text>
                 </View>
               </View>
 
               {/* Coordinates & Google Maps Preview Bar */}
-              <View className="flex-row items-center justify-between px-3.5 py-2.5 bg-[#1E1A3F] border-t border-[#322C63]">
+              <View className="flex-row items-center justify-between px-3.5 py-2.5 bg-[#FFFFFF] border-t border-[#E6E3DD]">
                 <View className="flex-row items-center gap-1.5">
-                  <AppIcon name="compass" size={13} color="#6EE7B7" />
-                  <Text className="text-[#B8B3E0] text-[11px] font-mono">
+                  <AppIcon name="compass" size={13} color="#1E7F55" />
+                  <Text className="text-[#5F5C66] text-[12px] font-mono">
                     {latitude.toFixed(4)}, {longitude.toFixed(4)}
                   </Text>
                 </View>
@@ -731,24 +731,24 @@ export function LocationPickerModal({
                   onPress={handleOpenGoogleMapsPreview}
                   className="flex-row items-center gap-1"
                 >
-                  <Text className="text-[#8FB4FF] text-[11px] font-semibold">Preview in Google Maps</Text>
-                  <AppIcon name="external-link" size={12} color="#8FB4FF" />
+                  <Text className="text-[#2D5BBF] text-[12px] font-semibold">Open in Google Maps</Text>
+                  <AppIcon name="external-link" size={12} color="#2D5BBF" />
                 </TouchableOpacity>
               </View>
             </View>
 
             {/* Service Radius Slider (Only in SERVICE_RADIUS mode) */}
             {mode === "SERVICE_RADIUS" && (
-              <View className="mb-4 bg-[#2A2460] p-3.5 rounded-2xl border border-[#322C63]">
+              <View className="mb-4 bg-[#F1EFEB] p-3.5 rounded-2xl border border-[#E6E3DD]">
                 <View className="flex-row items-center justify-between mb-2">
                   <View>
-                    <Text className="text-white text-[13px] font-bold">Service Coverage Perimeter</Text>
-                    <Text className="text-[#B8B3E0] text-[11px]">
+                    <Text className="text-ink text-[13px] font-bold">Travel radius</Text>
+                    <Text className="text-[#5F5C66] text-[12px]">
                       Max distance you travel for celebrations
                     </Text>
                   </View>
-                  <View className="bg-[#7C5CFF]/20 px-3 py-1 rounded-full border border-[#7C5CFF]/30">
-                    <Text className="text-[#FFC53D] text-[13px] font-extrabold">{radiusKm} km</Text>
+                  <View className="bg-[#D23A5F]/20 px-3 py-1 rounded-full border border-[#D23A5F]/30">
+                    <Text className="text-[#A86E00] text-[13px] font-bold">{radiusKm} km</Text>
                   </View>
                 </View>
 
@@ -760,13 +760,13 @@ export function LocationPickerModal({
                       onPress={() => handleRadiusChange(r)}
                       className={`flex-1 py-2 rounded-xl items-center justify-center border ${
                         radiusKm === r
-                          ? "bg-[#7C5CFF] border-[#7C5CFF]"
-                          : "bg-[#1E1A3F] border-[#322C63]"
+                          ? "bg-[#18171C] border-[#18171C]"
+                          : "bg-[#FFFFFF] border-[#E6E3DD]"
                       }`}
                     >
                       <Text
                         className={`text-[12px] font-bold ${
-                          radiusKm === r ? "text-white" : "text-[#B8B3E0]"
+                          radiusKm === r ? "text-white" : "text-[#5F5C66]"
                         }`}
                       >
                         {r} km
@@ -775,7 +775,7 @@ export function LocationPickerModal({
                   ))}
                 </View>
 
-                <Text className="text-[#B8B3E0] text-[11px] mt-2 italic">
+                <Text className="text-[#5F5C66] text-[12px] mt-2 italic">
                   Live circle on the map visualizes ~
                   {Math.round(Math.PI * radiusKm * radiusKm).toLocaleString("en-IN")} km² coverage
                   area around your hub.
@@ -786,8 +786,8 @@ export function LocationPickerModal({
             {/* Quick Hub Selector */}
             <View className="mb-4">
               <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-white text-[13px] font-bold">Popular Indian Celebration Hubs</Text>
-                <Text className="text-[#B8B3E0] text-[11px]">One-tap pin drop</Text>
+                <Text className="text-ink text-[13px] font-bold">Popular cities</Text>
+                <Text className="text-[#5F5C66] text-[12px]">One-tap pin drop</Text>
               </View>
 
               {/* City Filter Pills */}
@@ -799,13 +799,13 @@ export function LocationPickerModal({
                       onPress={() => setFilterCity(city)}
                       className={`px-3 py-1 rounded-full border ${
                         filterCity === city
-                          ? "bg-[#7C5CFF] border-[#7C5CFF]"
-                          : "bg-[#2A2460] border-[#322C63]"
+                          ? "bg-[#18171C] border-[#18171C]"
+                          : "bg-[#F1EFEB] border-[#E6E3DD]"
                       }`}
                     >
                       <Text
-                        className={`text-[11px] font-medium ${
-                          filterCity === city ? "text-white" : "text-[#B8B3E0]"
+                        className={`text-[12px] font-medium ${
+                          filterCity === city ? "text-white" : "text-[#5F5C66]"
                         }`}
                       >
                         {city}
@@ -821,21 +821,21 @@ export function LocationPickerModal({
                   <TouchableOpacity
                     key={hub.name}
                     onPress={() => handleSelectHub(hub)}
-                    className="p-2.5 rounded-xl bg-[#2A2460] border border-[#322C63] flex-row items-center justify-between active:bg-[#322C63]"
+                    className="p-2.5 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD] flex-row items-center justify-between active:bg-[#E6E3DD]"
                   >
                     <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-                      <View className="w-7 h-7 rounded-full bg-[#1E1A3F] items-center justify-center border border-[#322C63]">
-                        <AppIcon name="map-pin" size={12} color="#7C5CFF" />
+                      <View className="w-7 h-7 rounded-full bg-[#FFFFFF] items-center justify-center border border-[#E6E3DD]">
+                        <AppIcon name="map-pin" size={12} color="#D23A5F" />
                       </View>
                       <View className="flex-1">
-                        <Text className="text-white text-[12px] font-semibold" numberOfLines={1}>
+                        <Text className="text-ink text-[12px] font-semibold" numberOfLines={1}>
                           {hub.name}
                         </Text>
-                        <Text className="text-[#B8B3E0] text-[10px]">{hub.city}</Text>
+                        <Text className="text-[#5F5C66] text-[12px]">{hub.city}</Text>
                       </View>
                     </View>
-                    <View className="bg-[#7C5CFF]/20 px-2.5 py-1 rounded-lg">
-                      <Text className="text-[#7C5CFF] text-[10px] font-semibold">Select</Text>
+                    <View className="bg-[#D23A5F]/20 px-2.5 py-1 rounded-lg">
+                      <Text className="text-[#D23A5F] text-[12px] font-semibold">Select</Text>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -844,20 +844,20 @@ export function LocationPickerModal({
           </ScrollView>
 
           {/* Bottom Confirmation Bar */}
-          <View className="border-t border-[#322C63] bg-[#1E1A3F] px-4 pt-3 pb-6 flex-row gap-3">
+          <View className="border-t border-[#E6E3DD] bg-[#FFFFFF] px-4 pt-3 pb-6 flex-row gap-3">
             <TouchableOpacity
               onPress={onClose}
-              className="flex-1 py-3.5 rounded-xl bg-[#2A2460] items-center justify-center border border-[#322C63] active:bg-[#322C63]"
+              className="flex-1 py-3.5 rounded-xl bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD] active:bg-[#E6E3DD]"
             >
-              <Text className="text-[#B8B3E0] text-[13px] font-semibold">Cancel</Text>
+              <Text className="text-[#5F5C66] text-[13px] font-semibold">Cancel</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={handleConfirm}
-              className="flex-[2] py-3.5 rounded-xl bg-[#7C5CFF] items-center justify-center shadow-lg shadow-purple-500/20 active:bg-[#6848e0]"
+              className="flex-[2] py-3.5 rounded-xl bg-[#D23A5F] items-center justify-center active:bg-[#B42E4F]"
             >
               <Text className="text-white text-[13px] font-bold">
-                {mode === "SERVICE_RADIUS" ? "Confirm Coverage Zone" : "Set Venue Location"}
+                {mode === "SERVICE_RADIUS" ? "Confirm service area" : "Use this location"}
               </Text>
             </TouchableOpacity>
           </View>

@@ -1,7 +1,6 @@
 /**
  * Below are the colors that are used in the app.
- * Dark birthday theme: deep indigo background, violet-to-pink gradient,
- * yellow accent highlights.
+ * Mirrors src/theme/colors.ts (light, warm-neutral).
  */
 
 import '@/global.css';
@@ -10,18 +9,18 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#FFFFFF',
-    background: '#120F2B',
-    backgroundElement: '#1E1A3F',
-    backgroundSelected: '#2A2460',
-    textSecondary: '#B8B3E0',
+    text: '#18171C',
+    background: '#F6F5F2',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#F1EFEB',
+    textSecondary: '#5F5C66',
   },
   dark: {
-    text: '#FFFFFF',
-    background: '#120F2B',
-    backgroundElement: '#1E1A3F',
-    backgroundSelected: '#2A2460',
-    textSecondary: '#B8B3E0',
+    text: '#18171C',
+    background: '#F6F5F2',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#F1EFEB',
+    textSecondary: '#5F5C66',
   },
 } as const;
 

@@ -1,7 +1,14 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../../lib/prisma.js";
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from "../../lib/jwt.js";
-import type { RegisterDto, RegisterProviderDto, LoginDto, CreateUserDto } from "./auth.schema.js";
+import type {
+  RegisterDto,
+  RegisterProviderDto,
+  LoginDto,
+  CreateUserDto,
+  IdentifyDto,
+  BecomeProviderDto,
+} from "./auth.schema.js";
 
 const SALT_ROUNDS = 12;
 const REFRESH_TOKEN_EXPIRY_DAYS = 7;
@@ -140,53 +147,7 @@ export async function registerProvider(
       },
     });
 
-    const provider = await tx.provider.create({
-      data: {
-        userId: user.id,
-        businessName: dto.businessName.trim(),
-        description: dto.description?.trim() || null,
-        serviceArea: dto.serviceArea.trim(),
-        serviceRadiusKm: dto.serviceRadiusKm || 25,
-        latitude: dto.latitude != null ? String(dto.latitude) : null,
-        longitude: dto.longitude != null ? String(dto.longitude) : null,
-        pricingMin: dto.pricingMin || null,
-        pricingMax: dto.pricingMax || null,
-        verificationStatus: "PENDING",
-      },
-    });
-
-    // Link initial service categories
-    if (dto.categoryIds && dto.categoryIds.length > 0) {
-      await tx.providerCategory.createMany({
-        data: dto.categoryIds.map((categoryId) => ({
-          providerId: provider.id,
-          categoryId,
-        })),
-        skipDuplicates: true,
-      });
-    }
-
-    // Seed default availability (all 7 days, 09:00 - 21:00)
-    const days = [
-      "MONDAY",
-      "TUESDAY",
-      "WEDNESDAY",
-      "THURSDAY",
-      "FRIDAY",
-      "SATURDAY",
-      "SUNDAY",
-    ] as const;
-
-    await tx.providerAvailability.createMany({
-      data: days.map((dayOfWeek) => ({
-        providerId: provider.id,
-        dayOfWeek,
-        startTime: "09:00",
-        endTime: "21:00",
-        isAvailable: true,
-      })),
-      skipDuplicates: true,
-    });
+    const provider = await createProviderRecords(tx, user.id, dto);
 
     await assignDefaultFreePlan(user.id, "PROVIDER", tx);
 
@@ -358,4 +319,150 @@ export function sanitizeUser(user: {
     phoneVerified: user.phoneVerified,
     createdAt: user.createdAt,
   };
+}
+
+// ─── Unified sign-in: does an account exist for this email / phone? ─────────
+// Lets the app show one entry screen and branch to "enter password",
+// "continue with Google" or "create account" without asking the user to pick.
+
+export async function identify(dto: IdentifyDto) {
+  const user = dto.email
+    ? await prisma.user.findUnique({ where: { email: dto.email } })
+    : await prisma.user.findUnique({ where: { phone: dto.phone } });
+
+  if (!user) {
+    return { exists: false, hasPassword: false, hasGoogle: false, firstName: null };
+  }
+
+  return {
+    exists: true,
+    hasPassword: !!user.passwordHash,
+    hasGoogle: !!user.googleId,
+    firstName: user.name.split(" ")[0] ?? null,
+  };
+}
+
+// ─── Shared provider onboarding writes ───────────────────────────────────────
+
+const ALL_DAYS = [
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
+] as const;
+
+async function createProviderRecords(
+  tx: any,
+  userId: string,
+  dto: Pick<
+    BecomeProviderDto,
+    | "businessName"
+    | "description"
+    | "serviceArea"
+    | "serviceRadiusKm"
+    | "latitude"
+    | "longitude"
+    | "pricingMin"
+    | "pricingMax"
+  > & { categoryIds?: string[] }
+) {
+  const provider = await tx.provider.create({
+    data: {
+      userId,
+      businessName: dto.businessName.trim(),
+      description: dto.description?.trim() || null,
+      serviceArea: dto.serviceArea.trim(),
+      serviceRadiusKm: dto.serviceRadiusKm || 25,
+      latitude: dto.latitude != null ? String(dto.latitude) : null,
+      longitude: dto.longitude != null ? String(dto.longitude) : null,
+      pricingMin: dto.pricingMin || null,
+      pricingMax: dto.pricingMax || null,
+      verificationStatus: "PENDING",
+    },
+  });
+
+  if (dto.categoryIds && dto.categoryIds.length > 0) {
+    await tx.providerCategory.createMany({
+      data: dto.categoryIds.map((categoryId) => ({ providerId: provider.id, categoryId })),
+      skipDuplicates: true,
+    });
+  }
+
+  await tx.providerAvailability.createMany({
+    data: ALL_DAYS.map((dayOfWeek) => ({
+      providerId: provider.id,
+      dayOfWeek,
+      startTime: "09:00",
+      endTime: "21:00",
+      isAvailable: true,
+    })),
+    skipDuplicates: true,
+  });
+
+  return provider;
+}
+
+// ─── Authenticated: convert a customer account into a provider account ───────
+
+export async function becomeProvider(
+  userId: string,
+  dto: BecomeProviderDto,
+  meta?: { ipAddress?: string; userAgent?: string }
+) {
+  const existing = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { provider: true },
+  });
+  if (!existing) throw new Error("User not found");
+  if (existing.status !== "ACTIVE") {
+    throw new Error("Your account has been suspended or deactivated");
+  }
+  if (existing.role === "ADMIN") throw new Error("Admin accounts cannot become providers");
+  if (existing.role === "PROVIDER" || existing.provider) {
+    throw new Error("This account is already registered as a provider");
+  }
+
+  if (dto.phone && dto.phone !== existing.phone) {
+    const taken = await prisma.user.findUnique({ where: { phone: dto.phone } });
+    if (taken && taken.id !== userId) {
+      throw new Error("An account with this phone number already exists");
+    }
+  }
+  if (!existing.phone && !dto.phone) {
+    throw new Error("A phone number is required so customers can reach you");
+  }
+
+  const user = await prisma.$transaction(async (tx) => {
+    const updated = await tx.user.update({
+      where: { id: userId },
+      data: {
+        role: "PROVIDER",
+        ...(dto.phone && !existing.phone ? { phone: dto.phone } : {}),
+      },
+    });
+
+    await createProviderRecords(tx, userId, dto);
+
+    // Swap the customer plan for the provider starter plan
+    await tx.subscription.updateMany({
+      where: { userId, status: "ACTIVE" },
+      data: { status: "CANCELLED" },
+    });
+    await assignDefaultFreePlan(userId, "PROVIDER", tx);
+
+    return updated;
+  });
+
+  // The role lives inside the JWT, so old tokens must be replaced
+  await prisma.userSession.updateMany({
+    where: { userId, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+  const { accessToken, refreshToken } = buildTokenPair(user.id, user.role);
+  await persistSession(user.id, refreshToken, meta?.ipAddress, meta?.userAgent);
+
+  return { user: sanitizeUser(user), accessToken, refreshToken };
 }

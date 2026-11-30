@@ -1,5 +1,13 @@
 import { create } from "zustand";
-import { authApi, type AuthUser, type LoginPayload, type RegisterPayload, type RegisterProviderPayload } from "../lib/auth.api";
+import {
+  authApi,
+  type AuthResponse,
+  type AuthUser,
+  type BecomeProviderPayload,
+  type LoginPayload,
+  type RegisterPayload,
+  type RegisterProviderPayload,
+} from "../lib/auth.api";
 import {
   storeTokens,
   clearTokens,
@@ -10,6 +18,8 @@ import {
   clearStoredUserProfile,
 } from "../lib/api";
 
+export type OnboardingIntent = "customer" | "provider" | null;
+
 interface AuthState {
   user: AuthUser | null;
   accessToken: string | null;
@@ -17,125 +27,137 @@ interface AuthState {
   isLoading: boolean;
   isInitialized: boolean;
 
+  /**
+   * True right after a brand-new account is created (email, phone or Google).
+   * The root guard sends the user to the onboarding screen to choose between
+   * planning events and offering services before they reach the dashboard.
+   */
+  needsOnboarding: boolean;
+  /** What the user said they wanted before signing up (e.g. "List your business") */
+  onboardingIntent: OnboardingIntent;
+
   initialize: () => Promise<void>;
-  login: (payload: LoginPayload) => Promise<void>;
-  googleSignIn: (idToken: string) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
-  registerProvider: (payload: RegisterProviderPayload) => Promise<void>;
+  setOnboardingIntent: (intent: OnboardingIntent) => void;
+  completeOnboarding: () => void;
+  login: (payload: LoginPayload) => Promise<AuthUser>;
+  googleSignIn: (idToken: string) => Promise<{ user: AuthUser; isNewUser: boolean }>;
+  register: (payload: RegisterPayload) => Promise<AuthUser>;
+  registerProvider: (payload: RegisterProviderPayload) => Promise<AuthUser>;
+  becomeProvider: (payload: BecomeProviderPayload) => Promise<AuthUser>;
   logout: () => Promise<void>;
   setUser: (user: AuthUser | null) => void;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
-  user: null,
-  accessToken: null,
-  refreshToken: null,
-  isLoading: false,
-  isInitialized: false,
+export const useAuthStore = create<AuthState>((set, get) => {
+  async function applySession(result: AuthResponse, extra: Partial<AuthState> = {}) {
+    await storeTokens(result.accessToken, result.refreshToken);
+    await storeUserProfile(result.user);
+    set({
+      user: result.user,
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      isLoading: false,
+      ...extra,
+    });
+  }
 
-  // Called once on app boot — restores tokens AND the last known user
-  // profile from secure storage, so the correct role renders on first frame
-  // instead of flashing a default dashboard while /me resolves.
-  initialize: async () => {
+  async function run<T>(fn: () => Promise<T>): Promise<T> {
+    set({ isLoading: true });
     try {
-      const accessToken = await getAccessToken();
-      const refreshToken = await getRefreshToken();
-      if (accessToken && refreshToken) {
-        const user = await getStoredUserProfile<AuthUser>();
-        set({ accessToken, refreshToken, user, isInitialized: true });
-      } else {
-        set({ user: null, isInitialized: true });
+      return await fn();
+    } catch (err) {
+      set({ isLoading: false });
+      throw err;
+    }
+  }
+
+  return {
+    user: null,
+    accessToken: null,
+    refreshToken: null,
+    isLoading: false,
+    isInitialized: false,
+    needsOnboarding: false,
+    onboardingIntent: null,
+
+    // Called once on app boot: restores tokens AND the last known profile so
+    // the right role renders on the first frame.
+    initialize: async () => {
+      try {
+        const accessToken = await getAccessToken();
+        const refreshToken = await getRefreshToken();
+        if (accessToken && refreshToken) {
+          const user = await getStoredUserProfile<AuthUser>();
+          set({ accessToken, refreshToken, user, isInitialized: true });
+        } else {
+          set({ user: null, isInitialized: true });
+        }
+      } catch {
+        set({ isInitialized: true });
       }
-    } catch {
-      set({ isInitialized: true });
-    }
-  },
+    },
 
-  login: async (payload) => {
-    set({ isLoading: true });
-    try {
-      const result = await authApi.login(payload);
-      await storeTokens(result.accessToken, result.refreshToken);
-      await storeUserProfile(result.user);
-      set({
-        user: result.user,
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
-        isLoading: false,
-      });
-    } catch (err) {
-      set({ isLoading: false });
-      throw err;
-    }
-  },
+    setOnboardingIntent: (intent) => set({ onboardingIntent: intent }),
+    completeOnboarding: () => set({ needsOnboarding: false, onboardingIntent: null }),
 
-  googleSignIn: async (idToken: string) => {
-    set({ isLoading: true });
-    try {
-      const result = await authApi.googleSignIn(idToken);
-      await storeTokens(result.accessToken, result.refreshToken);
-      await storeUserProfile(result.user);
-      set({
-        user: result.user,
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
-        isLoading: false,
-      });
-    } catch (err) {
-      set({ isLoading: false });
-      throw err;
-    }
-  },
+    login: (payload) =>
+      run(async () => {
+        const result = await authApi.login(payload);
+        await applySession(result, { needsOnboarding: false });
+        return result.user;
+      }),
 
-  register: async (payload) => {
-    set({ isLoading: true });
-    try {
-      const result = await authApi.register(payload);
-      await storeTokens(result.accessToken, result.refreshToken);
-      await storeUserProfile(result.user);
-      set({
-        user: result.user,
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
-        isLoading: false,
-      });
-    } catch (err) {
-      set({ isLoading: false });
-      throw err;
-    }
-  },
+    googleSignIn: (idToken) =>
+      run(async () => {
+        const result = await authApi.googleSignIn(idToken);
+        const isNewUser = !!result.isNewUser;
+        await applySession(result, { needsOnboarding: isNewUser });
+        return { user: result.user, isNewUser };
+      }),
 
-  registerProvider: async (payload) => {
-    set({ isLoading: true });
-    try {
-      const result = await authApi.registerProvider(payload);
-      await storeTokens(result.accessToken, result.refreshToken);
-      await storeUserProfile(result.user);
-      set({
-        user: result.user,
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
-        isLoading: false,
-      });
-    } catch (err) {
-      set({ isLoading: false });
-      throw err;
-    }
-  },
+    register: (payload) =>
+      run(async () => {
+        const result = await authApi.register(payload);
+        await applySession(result, { needsOnboarding: true });
+        return result.user;
+      }),
 
-  logout: async () => {
-    const rt = get().refreshToken;
-    try {
-      if (rt) await authApi.logout(rt);
-    } finally {
-      await clearTokens();
-      await clearStoredUserProfile();
-      set({ user: null, accessToken: null, refreshToken: null });
-    }
-  },
+    registerProvider: (payload) =>
+      run(async () => {
+        const result = await authApi.registerProvider(payload);
+        await applySession(result, { needsOnboarding: false });
+        return result.user;
+      }),
 
-  setUser: (user) => {
-    set({ user });
-    if (user) void storeUserProfile(user);
-  },
-}));
+    becomeProvider: (payload) =>
+      run(async () => {
+        const result = await authApi.becomeProvider(payload);
+        await applySession(result);
+        return result.user;
+      }),
+
+    logout: async () => {
+      const rt = get().refreshToken;
+      try {
+        if (rt) await authApi.logout(rt);
+      } catch {
+        // Server-side revoke is best effort; always clear locally.
+      } finally {
+        await clearTokens();
+        await clearStoredUserProfile();
+        set({
+          user: null,
+          accessToken: null,
+          refreshToken: null,
+          needsOnboarding: false,
+          onboardingIntent: null,
+        });
+      }
+    },
+
+    setUser: (user) => {
+      set({ user });
+      if (user) void storeUserProfile(user);
+    },
+  };
+});

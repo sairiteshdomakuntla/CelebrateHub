@@ -40,10 +40,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <View className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl p-4 mb-4">
+    <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl p-4 mb-4">
       <View className="flex-row items-center gap-2 mb-4">
-        <AppIcon name={icon as any} size={14} color="#7C5CFF" />
-        <Text className="text-[#B8B3E0] text-[12px] font-semibold uppercase tracking-widest">
+        <AppIcon name={icon as any} size={14} color="#D23A5F" />
+        <Text className="text-[#5F5C66] text-[12px] font-semibold">
           {title}
         </Text>
       </View>
@@ -108,20 +108,20 @@ function BusinessSection({
   return (
     <Section title="Business Profile" icon="briefcase">
       {/* Availability toggle */}
-      <View className="flex-row items-center justify-between bg-[#2A2460] border border-[#322C63] rounded-xl px-4 py-3.5 mb-4">
+      <View className="flex-row items-center justify-between bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl px-4 py-3.5 mb-4">
         <View className="flex-row items-center gap-2">
           <View
-            className={`w-2 h-2 rounded-full ${isAvailable ? "bg-[#6EE7B7]" : "bg-[#B8B3E0]"}`}
+            className={`w-2 h-2 rounded-full ${isAvailable ? "bg-[#1E7F55]" : "bg-[#5F5C66]"}`}
           />
-          <Text className="text-white text-[14px] font-medium">
-            {isAvailable ? "Open for new celebration leads" : "Currently Unavailable"}
+          <Text className="text-ink text-[14px] font-medium">
+            {isAvailable ? "Accepting new enquiries" : "Currently Unavailable"}
           </Text>
         </View>
         <Switch
           value={isAvailable}
           onValueChange={setIsAvailable}
-          trackColor={{ false: "#322C63", true: "#7C5CFF" }}
-          thumbColor="#FFFFFF"
+          trackColor={{ false: "#E6E3DD", true: "#D23A5F" }}
+          thumbColor="#18171C"
         />
       </View>
 
@@ -140,34 +140,34 @@ function BusinessSection({
       />
 
       {/* Interactive Service Area & Radius Selector Card */}
-      <View className="mb-4 bg-[#2A2460] rounded-xl p-3.5 border border-[#322C63]">
+      <View className="mb-4 bg-[#F1EFEB] rounded-xl p-3.5 border border-[#E6E3DD]">
         <View className="flex-row items-center justify-between mb-1.5">
           <View className="flex-row items-center gap-1.5">
-            <AppIcon name="map-pin" size={14} color="#7C5CFF" />
-            <Text className="text-white text-[13px] font-semibold">Service Area & Radius</Text>
+            <AppIcon name="map-pin" size={14} color="#D23A5F" />
+            <Text className="text-ink text-[13px] font-semibold">Service Area & Radius</Text>
           </View>
           <TouchableOpacity
             onPress={() => setShowLocationPicker(true)}
-            className="px-2.5 py-1.5 rounded-lg bg-[#7C5CFF] flex-row items-center gap-1 active:bg-[#6848e0]"
+            className="px-2.5 py-1.5 rounded-lg bg-[#D23A5F] flex-row items-center gap-1 active:bg-[#B42E4F]"
           >
             <AppIcon name="crosshair" size={11} color="#FFFFFF" />
-            <Text className="text-white text-[11px] font-bold">Pick on Map</Text>
+            <Text className="text-white text-[12px] font-bold">Pick on Map</Text>
           </TouchableOpacity>
         </View>
-        <Text className="text-[#B8B3E0] text-[12px] leading-4">
+        <Text className="text-[#5F5C66] text-[12px] leading-4">
           {serviceArea
             ? `${serviceArea} • ${serviceRadiusKm} km coverage perimeter`
-            : "Set your central hub and coverage perimeter to match with nearby event leads."}
+            : "Set where you are based and how far you travel. We use this to match you with nearby events."}
         </Text>
         {latitude && longitude && (
           <View className="mt-2 flex-row items-center gap-2">
-            <View className="bg-[#7C5CFF]/20 px-2 py-0.5 rounded-md border border-[#7C5CFF]/30">
-              <Text className="text-[#7C5CFF] text-[10px] font-mono font-bold">
+            <View className="bg-[#D23A5F]/20 px-2 py-0.5 rounded-md border border-[#D23A5F]/30">
+              <Text className="text-[#D23A5F] text-[12px] font-mono font-bold">
                 GPS: {latitude.toFixed(4)}, {longitude.toFixed(4)}
               </Text>
             </View>
-            <View className="bg-[#123B34] px-2 py-0.5 rounded-md border border-[#6EE7B7]/30">
-              <Text className="text-[#6EE7B7] text-[10px] font-bold">{serviceRadiusKm} km radius</Text>
+            <View className="bg-[#E6F4EC] px-2 py-0.5 rounded-md border border-[#1E7F55]/30">
+              <Text className="text-[#1E7F55] text-[12px] font-bold">{serviceRadiusKm} km radius</Text>
             </View>
           </View>
         )}
@@ -258,7 +258,7 @@ function CategoriesSection({
 
   return (
     <Section title="Service Categories" icon="tag">
-      <Text className="text-[#B8B3E0] text-[13px] mb-3">
+      <Text className="text-[#5F5C66] text-[13px] mb-3">
         Select all service types you offer to be matched with customer requests.
       </Text>
       <View className="flex-row flex-wrap gap-2 mb-4">
@@ -270,17 +270,17 @@ function CategoriesSection({
               onPress={() => toggle(cat.id)}
               activeOpacity={0.75}
               className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border ${
-                active ? "bg-[#7C5CFF] border-[#7C5CFF]" : "bg-[#2A2460] border-[#322C63]"
+                active ? "bg-[#18171C] border-[#18171C]" : "bg-[#F1EFEB] border-[#E6E3DD]"
               }`}
             >
               <AppIcon
                 name={(cat.icon as any) || "briefcase"}
                 size={13}
-                color={active ? "#FFFFFF" : "#B8B3E0"}
+                color={active ? "#FFFFFF" : "#5F5C66"}
               />
               <Text
                 className={`text-[12px] font-medium ${
-                  active ? "text-white font-bold" : "text-[#B8B3E0]"
+                  active ? "text-white font-bold" : "text-[#5F5C66]"
                 }`}
               >
                 {cat.name}
@@ -362,24 +362,24 @@ function AvailabilitySection({
 
   return (
     <Section title="Weekly Availability" icon="clock">
-      <Text className="text-[#B8B3E0] text-[13px] mb-4">
-        Set the days and hours you're available for celebration bookings.
+      <Text className="text-[#5F5C66] text-[13px] mb-4">
+        Set the days and hours you’re available for celebration bookings.
       </Text>
       {DAYS_OF_WEEK.map((day) => {
         const slot = slots[day.key];
         return (
-          <View key={day.key} className="mb-3 bg-[#2A2460] p-3 rounded-xl border border-[#322C63]">
+          <View key={day.key} className="mb-3 bg-[#F1EFEB] p-3 rounded-xl border border-[#E6E3DD]">
             <View className="flex-row items-center justify-between">
-              <Text className="text-white text-[14px] font-semibold w-24">{day.label}</Text>
+              <Text className="text-ink text-[14px] font-semibold w-24">{day.label}</Text>
               <Switch
                 value={slot.enabled}
                 onValueChange={() => toggle(day.key)}
-                trackColor={{ false: "#322C63", true: "#7C5CFF" }}
-                thumbColor="#FFFFFF"
+                trackColor={{ false: "#E6E3DD", true: "#D23A5F" }}
+                thumbColor="#18171C"
               />
             </View>
             {slot.enabled && (
-              <View className="flex-row gap-3 mt-3 pt-2 border-t border-[#322C63]">
+              <View className="flex-row gap-3 mt-3 pt-2 border-t border-[#E6E3DD]">
                 <View className="flex-1">
                   <FormInput
                     label="Start Time"
@@ -425,7 +425,7 @@ function ReviewsSection({ providerId }: { providerId: string }) {
   if (loading) {
     return (
       <Section title="Client Reviews & Ratings" icon="star">
-        <ActivityIndicator color="#7C5CFF" className="py-4" />
+        <ActivityIndicator color="#D23A5F" className="py-4" />
       </Section>
     );
   }
@@ -436,9 +436,9 @@ function ReviewsSection({ providerId }: { providerId: string }) {
   return (
     <Section title="Client Reviews & Ratings" icon="star">
       {/* Metric summary */}
-      <View className="flex-row items-center bg-[#2A2460] border border-[#322C63] rounded-xl p-3.5 mb-3 gap-4">
-        <View className="items-center justify-center pr-3 border-r border-[#322C63]">
-          <Text className="text-[26px] font-bold text-white">
+      <View className="flex-row items-center bg-[#F1EFEB] border border-[#E6E3DD] rounded-xl p-3.5 mb-3 gap-4">
+        <View className="items-center justify-center pr-3 border-r border-[#E6E3DD]">
+          <Text className="text-[26px] font-bold text-ink">
             {stats?.total ? (stats.averageRating || 0).toFixed(1) : "—"}
           </Text>
           <View className="flex-row items-center gap-0.5 mt-0.5">
@@ -447,11 +447,11 @@ function ReviewsSection({ providerId }: { providerId: string }) {
                 key={s}
                 name="star"
                 size={11}
-                color={s <= Math.round(stats?.averageRating || 0) ? "#FFC53D" : "#322C63"}
+                color={s <= Math.round(stats?.averageRating || 0) ? "#A86E00" : "#E6E3DD"}
               />
             ))}
           </View>
-          <Text className="text-[11px] text-[#B8B3E0] mt-1 font-medium">
+          <Text className="text-[12px] text-[#5F5C66] mt-1 font-medium">
             {stats?.total || 0} {stats?.total === 1 ? "review" : "reviews"}
           </Text>
         </View>
@@ -463,14 +463,14 @@ function ReviewsSection({ providerId }: { providerId: string }) {
             const pct = stats?.total ? (count / stats.total) * 100 : 0;
             return (
               <View key={star} className="flex-row items-center gap-2">
-                <Text className="text-[10px] font-bold text-[#B8B3E0] w-3">{star}★</Text>
-                <View className="flex-1 h-1.5 bg-[#1E1A3F] rounded-full overflow-hidden">
+                <Text className="text-[12px] font-bold text-[#5F5C66] w-3">{star}★</Text>
+                <View className="flex-1 h-1.5 bg-[#FFFFFF] rounded-full overflow-hidden">
                   <View
                     style={{ width: `${pct}%` }}
-                    className="h-full bg-[#FFC53D] rounded-full"
+                    className="h-full bg-[#A86E00] rounded-full"
                   />
                 </View>
-                <Text className="text-[10px] text-[#B8B3E0] w-4 text-right">{count}</Text>
+                <Text className="text-[12px] text-[#5F5C66] w-4 text-right">{count}</Text>
               </View>
             );
           })}
@@ -480,22 +480,22 @@ function ReviewsSection({ providerId }: { providerId: string }) {
       {/* Review list */}
       {reviews.length === 0 ? (
         <View className="py-4 items-center">
-          <Text className="text-[#B8B3E0] text-[13px] text-center">
+          <Text className="text-[#5F5C66] text-[13px] text-center">
             No customer reviews yet. As you fulfill event bookings, client ratings will appear here.
           </Text>
         </View>
       ) : (
-        <View className="divide-y divide-[#322C63]">
+        <View className="divide-y divide-[#E6E3DD]">
           {reviews.map((r) => (
             <View key={r.id} className="py-3">
               <View className="flex-row items-center justify-between mb-1">
                 <View className="flex-row items-center gap-2">
-                  <View className="w-7 h-7 rounded-full bg-[#2A2460] border border-[#322C63] items-center justify-center">
-                    <Text className="text-white text-[11px] font-bold">
+                  <View className="w-7 h-7 rounded-full bg-[#F1EFEB] border border-[#E6E3DD] items-center justify-center">
+                    <Text className="text-ink text-[12px] font-bold">
                       {r.author?.name ? r.author.name[0].toUpperCase() : "C"}
                     </Text>
                   </View>
-                  <Text className="text-white text-[13px] font-semibold">
+                  <Text className="text-ink text-[13px] font-semibold">
                     {r.author?.name || "Customer"}
                   </Text>
                 </View>
@@ -505,25 +505,25 @@ function ReviewsSection({ providerId }: { providerId: string }) {
                       key={s}
                       name="star"
                       size={10}
-                      color={s <= r.rating ? "#FFC53D" : "#322C63"}
+                      color={s <= r.rating ? "#A86E00" : "#E6E3DD"}
                     />
                   ))}
                 </View>
               </View>
 
               {r.booking?.lead?.eventService?.category?.name && (
-                <Text className="text-[10px] font-semibold uppercase tracking-wider text-[#FFC53D] mb-1">
+                <Text className="text-[12px] font-semibold text-[#A86E00] mb-1">
                   Service: {r.booking.lead.eventService.category.name}
                 </Text>
               )}
 
               {r.comment && (
-                <Text className="text-[#B8B3E0] text-[12px] leading-4">
-                  "{r.comment}"
+                <Text className="text-[#5F5C66] text-[12px] leading-4">
+                  “{r.comment}”
                 </Text>
               )}
 
-              <Text className="text-[#6C6694] text-[10px] mt-1">
+              <Text className="text-[#8E8B95] text-[12px] mt-1">
                 {new Date(r.createdAt).toLocaleDateString("en-IN", {
                   day: "numeric",
                   month: "short",
@@ -558,7 +558,7 @@ export default function ProviderProfileScreen() {
     } catch (err: any) {
       Alert.alert(
         "Error",
-        err?.response?.data?.message ?? "Could not load provider profile."
+        err?.response?.data?.message ?? "Couldn't load your business profile."
       );
     }
   }, []);
@@ -575,9 +575,9 @@ export default function ProviderProfileScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-[#120F2B] items-center justify-center">
-        <StatusBar style="light" />
-        <ActivityIndicator size="large" color="#7C5CFF" />
+      <View className="flex-1 bg-[#F6F5F2] items-center justify-center">
+        <StatusBar style="dark" />
+        <ActivityIndicator size="large" color="#D23A5F" />
       </View>
     );
   }
@@ -587,18 +587,18 @@ export default function ProviderProfileScreen() {
   const verMeta = VERIFICATION_META[profile.verificationStatus];
 
   return (
-    <View className="flex-1 bg-[#120F2B]">
-      <StatusBar style="light" />
+    <View className="flex-1 bg-[#F6F5F2]">
+      <StatusBar style="dark" />
       <SafeAreaView className="flex-1">
         {/* Nav */}
-        <View className="flex-row items-center px-5 pt-4 pb-3 border-b border-[#322C63]">
+        <View className="flex-row items-center px-5 pt-4 pb-3 border-b border-[#E6E3DD]">
           <TouchableOpacity
             onPress={() => router.back()}
-            className="w-9 h-9 rounded-full bg-[#1E1A3F] border border-[#322C63] items-center justify-center mr-3 active:bg-[#2A2460]"
+            className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E6E3DD] items-center justify-center mr-3 active:bg-[#F1EFEB]"
           >
-            <AppIcon name="arrow-left" size={16} color="#FFFFFF" />
+            <AppIcon name="arrow-left" size={16} color="#18171C" />
           </TouchableOpacity>
-          <Text className="text-white text-[18px] font-bold flex-1">Business Profile</Text>
+          <Text className="text-ink text-[18px] font-bold flex-1">Business Profile</Text>
         </View>
 
         <ScrollView
@@ -606,23 +606,23 @@ export default function ProviderProfileScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7C5CFF" />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#D23A5F" />
           }
         >
           {/* Summary card */}
-          <View className="bg-[#1E1A3F] border border-[#322C63] rounded-2xl p-5 mb-4 shadow-sm">
-            <View className="w-14 h-14 rounded-2xl bg-[#7C5CFF]/20 border border-[#7C5CFF]/30 items-center justify-center mb-3">
-              <Text className="text-[#FFC53D] text-[20px] font-bold">
+          <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl p-5 mb-4">
+            <View className="w-14 h-14 rounded-2xl bg-[#D23A5F]/20 border border-[#D23A5F]/30 items-center justify-center mb-3">
+              <Text className="text-[#A86E00] text-[20px] font-bold">
                 {profile.businessName[0].toUpperCase()}
               </Text>
             </View>
-            <Text className="text-white text-[20px] font-bold tracking-tight">
+            <Text className="text-ink text-[20px] font-bold tracking-tight">
               {profile.businessName}
             </Text>
             {profile.serviceArea && (
               <View className="flex-row items-center gap-1.5 mt-1">
-                <AppIcon name="map-pin" size={12} color="#7C5CFF" />
-                <Text className="text-[#B8B3E0] text-[13px]">{profile.serviceArea}</Text>
+                <AppIcon name="map-pin" size={12} color="#D23A5F" />
+                <Text className="text-[#5F5C66] text-[13px]">{profile.serviceArea}</Text>
               </View>
             )}
             <View className="flex-row items-center gap-2 mt-3">
@@ -631,9 +631,9 @@ export default function ProviderProfileScreen() {
                   {verMeta.label}
                 </Text>
               </View>
-              <View className="flex-row items-center gap-1 bg-[#2A2460] px-2.5 py-1 rounded-full border border-[#322C63]">
-                <AppIcon name="star" size={12} color="#FFC53D" />
-                <Text className="text-[#FFC53D] text-[12px] font-bold">
+              <View className="flex-row items-center gap-1 bg-[#F1EFEB] px-2.5 py-1 rounded-full border border-[#E6E3DD]">
+                <AppIcon name="star" size={12} color="#A86E00" />
+                <Text className="text-[#A86E00] text-[12px] font-bold">
                   {Number(profile.ratingAvg).toFixed(1)} ({profile.ratingCount})
                 </Text>
               </View>
@@ -642,10 +642,10 @@ export default function ProviderProfileScreen() {
 
           {/* Verification notice if pending */}
           {profile.verificationStatus === "PENDING" && (
-            <View className="flex-row items-start gap-3 bg-[#3D2F0F] border border-[#FFC53D]/30 rounded-2xl p-4 mb-4">
-              <AppIcon name="info" size={16} color="#FFC53D" />
-              <Text className="text-[#FFC53D] text-[13px] flex-1 leading-[19px]">
-                Your profile is under review by CelebrateHub moderation. You'll receive live leads once verification is complete.
+            <View className="flex-row items-start gap-3 bg-[#FDF3DE] border border-[#A86E00]/30 rounded-2xl p-4 mb-4">
+              <AppIcon name="info" size={16} color="#A86E00" />
+              <Text className="text-[#A86E00] text-[13px] flex-1 leading-[19px]">
+                Your business is in review. You’ll start receiving enquiries once it’s verified (usually 1–2 working days).
               </Text>
             </View>
           )}
