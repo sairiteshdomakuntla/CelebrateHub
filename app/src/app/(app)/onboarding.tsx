@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeInRight } from "react-native-reanimated";
-import { Screen, ScreenScroll, ScreenHeader, Notice, Chip } from "@/components/ui/layout";
+import { Screen, ScreenScroll, ScreenHeader, Notice, Chip, Tappable } from "@/components/ui/layout";
 import { FormInput } from "@/components/ui/FormInput";
 import { Button } from "@/components/ui/Button";
 import { AppIcon, IconTile } from "@/components/ui/pro-icon";
@@ -40,11 +40,11 @@ function RoleOption({
   body: string;
 }) {
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: "row",
         alignItems: "flex-start",
         gap: 14,
@@ -52,9 +52,10 @@ function RoleOption({
         borderRadius: 16,
         borderWidth: selected ? 2 : 1,
         borderColor: selected ? "#18171C" : "#E6E3DD",
-        backgroundColor: pressed ? "#FAF9F7" : "#FFFFFF",
+        backgroundColor: "#FFFFFF",
         marginBottom: 12,
-      })}
+      }}
+      pressedStyle={{ backgroundColor: "#FAF9F7" }}
     >
       <IconTile name={icon} tone={selected ? "brand" : "neutral"} size={44} />
       <View style={{ flex: 1 }}>
@@ -71,7 +72,7 @@ function RoleOption({
           marginTop: 2,
         }}
       />
-    </Pressable>
+    </Tappable>
   );
 }
 

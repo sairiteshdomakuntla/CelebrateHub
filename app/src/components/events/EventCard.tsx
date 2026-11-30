@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
+import { Tappable } from "@/components/ui/Tappable";
 import { AppIcon } from "@/components/ui/pro-icon";
 import { StatusTag, type StatusType } from "@/components/ui/StatusTag";
 import { eventThemes } from "@/theme";
@@ -78,17 +79,18 @@ export function EventCard({
   const booked = event.services.filter((s) => s.lead?.booking).length;
 
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => ({
-        backgroundColor: pressed ? "#FAF9F7" : "#FFFFFF",
+      style={{
+        backgroundColor: "#FFFFFF",
         borderRadius: 16,
         borderWidth: 1,
         borderColor: "#E6E3DD",
         padding: 14,
         marginBottom: 12,
-      })}
+      }}
+      pressedStyle={{ backgroundColor: "#FAF9F7" }}
     >
       <View style={{ flexDirection: "row", gap: 14 }}>
         <DateBlock iso={event.eventDate} type={event.type} />
@@ -142,6 +144,6 @@ export function EventCard({
           </View>
         ) : null}
       </View>
-    </Pressable>
+    </Tappable>
   );
 }

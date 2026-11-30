@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { View, Text, Pressable, RefreshControl, Alert, ActivityIndicator } from "react-native";
+import { View, Text, RefreshControl, Alert, ActivityIndicator } from "react-native";
 import {
   Screen,
   ScreenHeader,
@@ -8,6 +8,7 @@ import {
   EmptyState,
   LoadingState,
   Notice,
+  Tappable,
 } from "@/components/ui/layout";
 import { Button } from "@/components/ui/Button";
 import { AppIcon } from "@/components/ui/pro-icon";
@@ -43,19 +44,20 @@ function NotificationRow({
 }) {
   const meta = NOTIF_META[item.type as NotificationType] ?? NOTIF_META.SYSTEM;
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={350}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: "row",
         gap: 12,
         paddingHorizontal: 16,
         paddingVertical: 14,
-        backgroundColor: pressed ? "#FAF9F7" : item.isRead ? "#FFFFFF" : "#FFF9FA",
+        backgroundColor: item.isRead ? "#FFFFFF" : "#FFF9FA",
         borderBottomWidth: last ? 0 : 1,
         borderBottomColor: "#EFEDE8",
-      })}
+      }}
+      pressedStyle={{ backgroundColor: "#FAF9F7" }}
     >
       <View
         style={{
@@ -86,7 +88,7 @@ function NotificationRow({
       {!item.isRead ? (
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#D23A5F", marginTop: 6 }} />
       ) : null}
-    </Pressable>
+    </Tappable>
   );
 }
 

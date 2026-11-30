@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Pressable, Text, ActivityIndicator, Image, View } from "react-native";
+import { Text, ActivityIndicator, Image, View } from "react-native";
+import { Tappable } from "@/components/ui/Tappable";
 import { useGoogleAuth, GoogleAuthCancelled } from "@/hooks/use-google-auth";
 import { useAuthStore } from "@/store/auth.store";
 import { getErrorMessage } from "@/lib/errors";
@@ -42,24 +43,25 @@ export function GoogleButton({
   }
 
   return (
-    <Pressable
+    <Tappable
       onPress={handlePress}
       disabled={disabled || busy}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ busy }}
-      style={({ pressed }) => ({
+      style={{
         height: 54,
         borderRadius: 14,
         borderWidth: 1,
         borderColor: "#D6D2CA",
-        backgroundColor: pressed ? "#F1EFEB" : "#FFFFFF",
+        backgroundColor: "#FFFFFF",
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         paddingHorizontal: 20,
         opacity: disabled ? 0.5 : 1,
-      })}
+      }}
+      pressedStyle={{ backgroundColor: "#F1EFEB" }}
     >
       {busy ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -78,6 +80,6 @@ export function GoogleButton({
           <Text style={{ fontSize: 16, fontWeight: "600", color: "#18171C" }}>{label}</Text>
         </>
       )}
-    </Pressable>
+    </Tappable>
   );
 }

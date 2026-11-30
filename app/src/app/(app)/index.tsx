@@ -12,6 +12,7 @@ import {
   ListRow,
   Notice,
   LoadingState,
+  Tappable,
 } from "@/components/ui/layout";
 import { Button } from "@/components/ui/Button";
 import { AppIcon } from "@/components/ui/pro-icon";
@@ -163,14 +164,15 @@ function ProviderHome({
         />
       ) : null}
 
-      <Pressable
+      <Tappable
         onPress={() => router.push("/leads" as any)}
-        style={({ pressed }) => ({
-          backgroundColor: pressed ? "#000000" : "#18171C",
+        style={{
+          backgroundColor: "#18171C",
           borderRadius: 20,
           padding: 20,
           marginBottom: 20,
-        })}
+        }}
+        pressedStyle={{ backgroundColor: "#000000" }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <Text style={{ color: "#C9C6CF", fontSize: 14, fontWeight: "500" }}>New enquiries</Text>
@@ -184,7 +186,7 @@ function ProviderHome({
             ? "Respond quickly. Customers usually book the first vendors who reply."
             : "We'll notify you as soon as a customer near you needs your services."}
         </Text>
-      </Pressable>
+      </Tappable>
 
       <View style={{ flexDirection: "row", gap: 10 }}>
         <StatTile label="Bookings" value={leadStats ? leadStats.acceptedCount : "–"} />
@@ -241,17 +243,18 @@ function AdminHome({ stats, loading }: { stats: AdminDashboardStats | null; load
   return (
     <>
       {pending > 0 ? (
-        <Pressable
+        <Tappable
           onPress={() => router.push("/admin-providers" as any)}
-          style={({ pressed }) => ({
+          style={{
             flexDirection: "row",
             alignItems: "center",
             gap: 12,
-            backgroundColor: pressed ? "#FBEFD2" : "#FDF3DE",
+            backgroundColor: "#FDF3DE",
             borderRadius: 14,
             padding: 14,
             marginBottom: 16,
-          })}
+          }}
+          pressedStyle={{ backgroundColor: "#FBEFD2" }}
         >
           <AppIcon name="alert-circle" size={18} color="#8F5D00" />
           <Text style={{ flex: 1, fontSize: 14, color: "#18171C" }}>
@@ -259,7 +262,7 @@ function AdminHome({ stats, loading }: { stats: AdminDashboardStats | null; load
             waiting for verification
           </Text>
           <AppIcon name="chevron-right" size={18} color="#8F5D00" />
-        </Pressable>
+        </Tappable>
       ) : null}
 
       <View style={{ flexDirection: "row", gap: 10, marginBottom: 10 }}>

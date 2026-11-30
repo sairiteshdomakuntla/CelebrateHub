@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
-import { Screen, ScreenScroll, ScreenHeader, Divider, Notice } from "@/components/ui/layout";
+import { Screen, ScreenScroll, ScreenHeader, Divider, Notice, Tappable } from "@/components/ui/layout";
 import { FormInput, type FormInputRef } from "@/components/ui/FormInput";
 import { Button } from "@/components/ui/Button";
 import { AppIcon } from "@/components/ui/pro-icon";
@@ -159,31 +159,32 @@ export default function SignInScreen() {
   const identifierLabel = parsed?.email ?? parsed?.phone ?? identifier;
 
   const IdentityChip = (
-    <Pressable
+    <Tappable
       onPress={handleBack}
       accessibilityRole="button"
       accessibilityLabel="Change email or phone"
-      style={({ pressed }) => ({
+      style={{
         flexDirection: "row",
         alignItems: "center",
         alignSelf: "flex-start",
         gap: 8,
         borderWidth: 1,
         borderColor: "#E6E3DD",
-        backgroundColor: pressed ? "#F1EFEB" : "#FFFFFF",
+        backgroundColor: "#FFFFFF",
         borderRadius: 20,
         paddingLeft: 12,
         paddingRight: 10,
         height: 36,
         marginBottom: 20,
-      })}
+      }}
+      pressedStyle={{ backgroundColor: "#F1EFEB" }}
     >
       <AppIcon name={parsed?.email ? "mail" : "phone"} size={14} color="#5F5C66" />
       <Text style={{ fontSize: 14, color: "#18171C", maxWidth: 220 }} numberOfLines={1}>
         {identifierLabel}
       </Text>
       <Text style={{ fontSize: 14, color: "#D23A5F", fontWeight: "600" }}>Change</Text>
-    </Pressable>
+    </Tappable>
   );
 
   const titles: Record<Step, { title: string; subtitle: string }> = {

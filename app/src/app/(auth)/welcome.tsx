@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Text, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
-import { Screen, Notice } from "@/components/ui/layout";
+import { Screen, Notice, Tappable } from "@/components/ui/layout";
 import { BrandLockup, AppIcon } from "@/components/ui/pro-icon";
 import { Button } from "@/components/ui/Button";
 import { GoogleButton } from "@/components/auth/GoogleButton";
@@ -90,20 +90,20 @@ export default function WelcomeScreen() {
             }}
           />
 
-          <Pressable
+          <Tappable
             onPress={() => {
               setError(null);
               setOnboardingIntent("provider");
               router.push("/(auth)/sign-in?intent=provider" as any);
             }}
-            style={({ pressed }) => ({
+            style={{
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",
               gap: 6,
               paddingVertical: 12,
-              opacity: pressed ? 0.6 : 1,
-            })}
+            }}
+            pressedStyle={{ opacity: 0.6 }}
             accessibilityRole="button"
           >
             <AppIcon name="briefcase" size={15} color="#5F5C66" />
@@ -111,7 +111,7 @@ export default function WelcomeScreen() {
               Run an event business?{" "}
               <Text style={{ color: "#D23A5F", fontWeight: "600" }}>List it here</Text>
             </Text>
-          </Pressable>
+          </Tappable>
 
           <Text style={{ fontSize: 12, lineHeight: 18, color: "#8E8B95", textAlign: "center" }}>
             By continuing you agree to CelebrateHub’s Terms of Service and Privacy Policy.

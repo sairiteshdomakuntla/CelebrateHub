@@ -21,6 +21,9 @@ import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { AppIcon, IconTile, type IconTone } from "./pro-icon";
 import { Button } from "./Button";
+import { Tappable } from "./Tappable";
+
+export { Tappable };
 
 // ─── Page shell ──────────────────────────────────────────────────────────────
 
@@ -84,21 +87,22 @@ export function IconButton({
   variant?: "plain" | "outlined";
 }) {
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => ({
+      style={{
         width: 40,
         height: 40,
         borderRadius: 20,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: pressed ? "#ECEAE6" : variant === "outlined" ? "#FFFFFF" : "transparent",
+        backgroundColor: variant === "outlined" ? "#FFFFFF" : "transparent",
         borderWidth: variant === "outlined" ? 1 : 0,
         borderColor: "#E6E3DD",
-      })}
+      }}
+      pressedStyle={{ backgroundColor: "#ECEAE6" }}
     >
       <AppIcon name={icon} size={20} color="#18171C" />
       {badge && badge > 0 ? (
@@ -123,7 +127,7 @@ export function IconButton({
           </Text>
         </View>
       ) : null}
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -248,12 +252,13 @@ export function Card({
   };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
-      style={({ pressed }) => [base, pressed && { backgroundColor: "#FAF9F7" }, style]}
+      style={[base, style]}
+      pressedStyle={{ backgroundColor: "#FAF9F7" }}
     >
       {children}
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -282,20 +287,21 @@ export function ListRow({
   right?: React.ReactNode;
 }) {
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : undefined}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: "row",
         alignItems: "center",
         paddingHorizontal: 16,
         paddingVertical: 14,
         gap: 14,
-        backgroundColor: pressed ? "#FAF9F7" : "transparent",
+        backgroundColor: "transparent",
         borderBottomWidth: last ? 0 : 1,
         borderBottomColor: "#EFEDE8",
-      })}
+      }}
+      pressedStyle={{ backgroundColor: "#FAF9F7" }}
     >
       {icon ? <IconTile name={icon} tone={destructive ? "danger" : tone} size={36} /> : null}
       <View style={{ flex: 1 }}>
@@ -312,7 +318,7 @@ export function ListRow({
       {value ? <Text style={{ fontSize: 14, color: "#8E8B95" }}>{value}</Text> : null}
       {right}
       {onPress && !destructive ? <AppIcon name="chevron-right" size={18} color="#B4B1B9" /> : null}
-    </Pressable>
+    </Tappable>
   );
 }
 
@@ -529,11 +535,11 @@ export function Chip({
   icon?: string;
 }) {
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
@@ -542,11 +548,12 @@ export function Chip({
         borderRadius: 19,
         borderWidth: 1,
         borderColor: selected ? "#18171C" : "#D6D2CA",
-        backgroundColor: selected ? "#18171C" : pressed ? "#F1EFEB" : "#FFFFFF",
-      })}
+        backgroundColor: selected ? "#18171C" : "#FFFFFF",
+      }}
+      pressedStyle={!selected ? { backgroundColor: "#F1EFEB" } : undefined}
     >
       {icon ? <AppIcon name={icon} size={14} color={selected ? "#FFFFFF" : "#5F5C66"} /> : null}
       <Text style={{ fontSize: 14, fontWeight: "500", color: selected ? "#FFFFFF" : "#18171C" }}>{label}</Text>
-    </Pressable>
+    </Tappable>
   );
 }

@@ -1,6 +1,7 @@
 import React from "react";
-import { Pressable, Text, ActivityIndicator, View, StyleProp, ViewStyle } from "react-native";
+import { Text, ActivityIndicator, View, StyleProp, ViewStyle } from "react-native";
 import { AppIcon } from "./pro-icon";
+import { Tappable } from "./Tappable";
 
 export type ButtonVariant = "primary" | "secondary" | "ink" | "soft" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -55,18 +56,18 @@ export function Button({
   const fg = isDisabled && solid ? "#A4A1A9" : v.fg;
 
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
-      style={({ pressed }) => [
+      style={[
         {
           height: s.h,
           paddingHorizontal: s.px,
           borderRadius: s.radius,
-          backgroundColor: isDisabled && solid ? "#ECEAE6" : pressed ? v.pressed : v.bg,
+          backgroundColor: isDisabled && solid ? "#ECEAE6" : v.bg,
           borderWidth: v.border ? 1 : 0,
           borderColor: v.border,
           alignItems: "center",
@@ -77,6 +78,7 @@ export function Button({
         },
         style,
       ]}
+      pressedStyle={!isDisabled ? { backgroundColor: v.pressed } : undefined}
     >
       {loading ? (
         <ActivityIndicator size="small" color={solid ? "#8E8B95" : v.fg} />
@@ -92,6 +94,6 @@ export function Button({
           {iconRight ? <AppIcon name={iconRight} size={s.icon} color={fg} /> : null}
         </View>
       )}
-    </Pressable>
+    </Tappable>
   );
 }
