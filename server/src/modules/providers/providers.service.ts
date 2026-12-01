@@ -1,4 +1,6 @@
 import { prisma } from "../../lib/prisma.js";
+import { hasPaidPlan } from "../subscriptions/entitlements.js";
+import { offerOpenLeadsToProvider, withdrawOpenLeadsForProvider } from "../leads/leads.service.js";
 import type {
   UpdateProviderDto,
   SetCategoriesDto,
@@ -70,7 +72,9 @@ export async function getProviderById(providerId: string) {
     },
   });
   if (!provider) throw notFound();
-  return provider;
+  // Admin verification notes are internal and never shown to other users
+  const { verificationNotes: _internal, ...publicProfile } = provider;
+  return { ...publicProfile, isPro: await hasPaidPlan(provider.userId) };
 }
 
 // ─── Update provider profile ──────────────────────────────────────────────────
@@ -218,7 +222,7 @@ export async function updateVerificationStatus(
   const provider = await prisma.provider.findUnique({ where: { id: providerId } });
   if (!provider) throw notFound();
 
-  return prisma.provider.update({
+  const updated = await prisma.provider.update({
     where: { id: providerId },
     data: {
       verificationStatus: status,
@@ -229,4 +233,47 @@ export async function updateVerificationStatus(
       user: { select: { id: true, name: true, email: true } },
     },
   });
+
+  const previous = provider.verificationStatus;
+  if (previous !== status) {
+    // Keep lead matching in step with the vendor's verification status
+    try {
+      if (status === "VERIFIED") {
+        await offerOpenLeadsToProvider(providerId);
+      } else {
+        await withdrawOpenLeadsForProvider(providerId);
+      }
+    } catch (err) {
+      console.warn("Could not update leads after verification change:", err);
+    }
+
+    // Let the vendor know about the decision
+    const message: Record<typeof status, { title: string; body: string }> = {
+      VERIFIED: {
+        title: "Your business is verified",
+        body: "You'll now receive enquiries from customers. Open Enquiries to see what's available.",
+      },
+      REJECTED: {
+        title: "Verification unsuccessful",
+        body: "Your business couldn't be verified. Update your business profile or contact support.",
+      },
+      SUSPENDED: {
+        title: "Your business has been suspended",
+        body: "You won't receive new enquiries for now. Please contact support.",
+      },
+      PENDING: {
+        title: "Your business is back in review",
+        body: "We're reviewing your business again. You'll receive enquiries once it's verified.",
+      },
+    };
+    try {
+      await prisma.notification.create({
+        data: { userId: provider.userId, type: "SYSTEM", ...message[status] },
+      });
+    } catch (err) {
+      console.warn("Could not create verification notification:", err);
+    }
+  }
+
+  return updated;
 }

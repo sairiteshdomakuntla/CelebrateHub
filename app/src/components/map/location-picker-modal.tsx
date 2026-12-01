@@ -2,19 +2,21 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   View,
   Text,
-  Modal,
   TouchableOpacity,
+  Modal,
   TextInput,
-  ScrollView,
-  Platform,
-  Linking,
   ActivityIndicator,
   Alert,
+  ScrollView,
+  Platform,
   Dimensions,
+  Keyboard,
+  KeyboardAvoidingView,
 } from "react-native";
-import { WebView } from "react-native-webview";
 import * as Location from "expo-location";
 import { AppIcon } from "@/components/ui/pro-icon";
+import { MapView, Marker, Circle, PROVIDER_GOOGLE, MAPS_SUPPORTED, type Region } from "./native-map";
+import { placesApi, newPlacesSession, type PlaceSuggestion } from "@/lib/places.api";
 
 export interface LocationPickerResult {
   address: string;
@@ -35,834 +37,443 @@ interface LocationPickerModalProps {
   title?: string;
 }
 
-interface SearchResultItem {
-  place_id: number | string;
-  display_name: string;
-  lat: string;
-  lon: string;
+const RADIUS_OPTIONS = [5, 10, 15, 25, 50, 100];
+
+// Whole-of-India view used until the user picks a place
+const INDIA_REGION: Region = { latitude: 21.5, longitude: 78.9, latitudeDelta: 22, longitudeDelta: 22 };
+
+function regionFor(lat: number, lng: number, radiusKm?: number): Region {
+  // Fit the service circle (with some margin) or zoom to street level for a venue
+  const spanKm = radiusKm ? radiusKm * 2.6 : 1.6;
+  const latDelta = spanKm / 111;
+  const lngDelta = spanKm / (111 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+  return { latitude: lat, longitude: lng, latitudeDelta: latDelta, longitudeDelta: lngDelta };
 }
 
-// Curated list of popular celebration hotspots across major Indian metropolitan hubs
-const POPULAR_HUBS = [
-  { name: "Indiranagar / Koramangala", city: "Bengaluru", lat: 12.9716, lng: 77.6412 },
-  { name: "Palace Grounds, Bellary Rd", city: "Bengaluru", lat: 13.0067, lng: 77.5813 },
-  { name: "Whitefield / ITPL", city: "Bengaluru", lat: 12.9698, lng: 77.7499 },
-  { name: "Bandra Kurla Complex (BKC)", city: "Mumbai", lat: 19.0657, lng: 72.8687 },
-  { name: "Juhu / Andheri West", city: "Mumbai", lat: 19.1075, lng: 72.8263 },
-  { name: "Marine Drive / Nariman Point", city: "Mumbai", lat: 18.9438, lng: 72.8234 },
-  { name: "Aerocity / Chhatarpur Farmhouses", city: "New Delhi", lat: 28.5028, lng: 77.1738 },
-  { name: "Connaught Place / Central", city: "New Delhi", lat: 28.6315, lng: 77.2167 },
-  { name: "Cyber City / Sector 29", city: "Gurugram", lat: 28.4949, lng: 77.0895 },
-  { name: "HITEC City / Gachibowli", city: "Hyderabad", lat: 17.4435, lng: 78.3772 },
-  { name: "Banjara Hills / Jubilee Hills", city: "Hyderabad", lat: 17.4265, lng: 78.4357 },
-  { name: "ECR / Neelankarai Beachside", city: "Chennai", lat: 12.9492, lng: 80.2548 },
-  { name: "Anna Nagar / Kilpauk", city: "Chennai", lat: 13.085, lng: 80.2101 },
-  { name: "Koregaon Park / Kalyani Nagar", city: "Pune", lat: 18.5362, lng: 73.894 },
-  { name: "C-Scheme / Mansarovar", city: "Jaipur", lat: 26.9075, lng: 75.8056 },
-  { name: "Candolim / Calangute Coast", city: "Goa", lat: 15.5173, lng: 73.7628 },
-];
-
-const RADIUS_OPTIONS = [5, 10, 15, 25, 50, 100];
+function round6(n: number) {
+  return Math.round(n * 1e6) / 1e6;
+}
 
 export function LocationPickerModal({
   visible,
   onClose,
   onSelect,
   initialAddress = "",
-  initialLatitude = 12.9716, // Default Bangalore
-  initialLongitude = 77.5946,
+  initialLatitude = null,
+  initialLongitude = null,
   initialRadiusKm = 25,
   mode = "VENUE_PIN",
   title,
 }: LocationPickerModalProps) {
+  const isRadius = mode === "SERVICE_RADIUS";
+
   const [address, setAddress] = useState(initialAddress);
-  const [latitude, setLatitude] = useState(initialLatitude || 12.9716);
-  const [longitude, setLongitude] = useState(initialLongitude || 77.5946);
+  const [pin, setPin] = useState<{ latitude: number; longitude: number } | null>(
+    initialLatitude != null && initialLongitude != null
+      ? { latitude: Number(initialLatitude), longitude: Number(initialLongitude) }
+      : null
+  );
   const [radiusKm, setRadiusKm] = useState(initialRadiusKm || 25);
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState<SearchResultItem[]>([]);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [isGeocoding, setIsGeocoding] = useState(false);
-  const [filterCity, setFilterCity] = useState("ALL");
 
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const webViewRef = useRef<WebView | null>(null);
+  const mapRef = useRef<any>(null);
+  const sessionRef = useRef<string>(newPlacesSession());
+  const searchSeq = useRef(0);
 
   const screenHeight = Dimensions.get("window").height;
-  const sheetHeight = Math.min(Math.max(screenHeight * 0.86, 560), 760);
+  const sheetHeight = Math.min(Math.max(screenHeight * 0.9, 560), 800);
 
-  // Sync state when modal becomes visible
-  useEffect(() => {
-    if (visible) {
-      setAddress(initialAddress || "");
-      const newLat = initialLatitude || 12.9716;
-      const newLng = initialLongitude || 77.5946;
-      const newRad = initialRadiusKm || 25;
-      setLatitude(newLat);
-      setLongitude(newLng);
-      setRadiusKm(newRad);
-      setSearchResults([]);
-      setSearchQuery("");
-    }
-  }, [visible, initialAddress, initialLatitude, initialLongitude, initialRadiusKm]);
+  // Reset each time the sheet opens
+  const resetFromProps = useCallback(() => {
+    const hasInitial =
+      initialLatitude != null && initialLongitude != null && !isNaN(Number(initialLatitude)) && !isNaN(Number(initialLongitude));
+    setAddress(initialAddress || "");
+    setPin(hasInitial ? { latitude: Number(initialLatitude), longitude: Number(initialLongitude) } : null);
+    setRadiusKm(initialRadiusKm || 25);
+    setQuery("");
+    setSuggestions([]);
+    setSearchError(null);
+    sessionRef.current = newPlacesSession();
+  }, [initialAddress, initialLatitude, initialLongitude, initialRadiusKm]);
 
-  // Reverse geocoding helper (OpenStreetMap Nominatim)
-  const reverseGeocode = useCallback(async (lat: number, lng: number) => {
+  const moveCamera = useCallback(
+    (lat: number, lng: number, r?: number) => {
+      mapRef.current?.animateToRegion?.(regionFor(lat, lng, isRadius ? r ?? radiusKm : undefined), 450);
+    },
+    [isRadius, radiusKm]
+  );
+
+  // Address label for a dropped/dragged pin
+  const lookupAddress = useCallback(async (lat: number, lng: number) => {
     setIsGeocoding(true);
     try {
-      const resp = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
-        {
-          headers: {
-            "User-Agent": "CelebrateHubApp/1.0",
-            Accept: "application/json",
-          },
-        }
-      );
-      if (resp.ok) {
-        const data = await resp.json();
-        if (data?.display_name) {
-          setAddress(data.display_name);
-        } else {
-          setAddress(`Pinned Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-        }
-      } else {
-        setAddress(`Pinned Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-      }
+      const res = await placesApi.reverse(lat, lng);
+      setAddress(res.address);
     } catch {
-      setAddress(`Pinned Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+      setAddress((prev) => prev || `Pinned location (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
     } finally {
       setIsGeocoding(false);
     }
   }, []);
 
-  // Send message to map iframe (Web) or webview (Native)
-  const postToMap = useCallback((msg: object) => {
-    if (Platform.OS === "web" && iframeRef.current?.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(msg, "*");
-    } else if (webViewRef.current) {
-      const jsCode = `if (window.handleParentMessage) { window.handleParentMessage(${JSON.stringify(
-        msg
-      )}); } true;`;
-      webViewRef.current.injectJavaScript(jsCode);
-    }
-  }, []);
+  const placePin = useCallback(
+    (lat: number, lng: number, opts: { lookup?: boolean; label?: string } = {}) => {
+      const p = { latitude: round6(lat), longitude: round6(lng) };
+      setPin(p);
+      if (opts.label) setAddress(opts.label);
+      if (opts.lookup) void lookupAddress(p.latitude, p.longitude);
+    },
+    [lookupAddress]
+  );
 
-  // Web window message listener
+  // Debounced autocomplete
   useEffect(() => {
-    if (Platform.OS !== "web" || !visible) return;
-
-    const handleWindowMessage = (event: MessageEvent) => {
-      let data = event.data;
-      if (typeof data === "string") {
-        try {
-          data = JSON.parse(data);
-        } catch {
-          return;
-        }
-      }
-      if (data?.type === "PIN_MOVED") {
-        const rawLat = parseFloat(data.lat);
-        const rawLng = parseFloat(data.lng);
-        if (!isNaN(rawLat) && !isNaN(rawLng)) {
-          const lat = parseFloat(rawLat.toFixed(6));
-          const lng = parseFloat(rawLng.toFixed(6));
-          setLatitude(lat);
-          setLongitude(lng);
-          reverseGeocode(lat, lng);
-        }
-      }
-    };
-
-    window.addEventListener("message", handleWindowMessage);
-    return () => {
-      window.removeEventListener("message", handleWindowMessage);
-    };
-  }, [visible, reverseGeocode]);
-
-  // Native WebView message handler
-  const handleWebViewMessage = (event: any) => {
-    try {
-      const data = JSON.parse(event.nativeEvent.data);
-      if (data?.type === "PIN_MOVED") {
-        const rawLat = parseFloat(data.lat);
-        const rawLng = parseFloat(data.lng);
-        if (!isNaN(rawLat) && !isNaN(rawLng)) {
-          const lat = parseFloat(rawLat.toFixed(6));
-          const lng = parseFloat(rawLng.toFixed(6));
-          setLatitude(lat);
-          setLongitude(lng);
-          reverseGeocode(lat, lng);
-        }
-      }
-    } catch (err) {
-      console.warn("Could not parse map message:", err);
-    }
-  };
-
-  // Handle address search
-  const handleSearch = async () => {
-    const q = searchQuery.trim();
-    if (!q) return;
-    setIsSearching(true);
-    setSearchResults([]);
-    try {
-      const resp = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-          q
-        )}&limit=5&countrycodes=in`,
-        {
-          headers: {
-            "User-Agent": "CelebrateHubApp/1.0",
-            Accept: "application/json",
-          },
-        }
-      );
-      if (resp.ok) {
-        const list = await resp.json();
-        if (list && list.length > 0) {
-          setSearchResults(list);
-          if (list.length === 1) {
-            handleSelectSearchResult(list[0]);
-          }
-        } else {
-          Alert.alert("No Results", `No places found matching "${q}". Try city or landmark name.`);
-        }
-      } else {
-        Alert.alert("Search Error", "Could not complete search. You can select directly on the map.");
-      }
-    } catch {
-      Alert.alert("Search Error", "Network error during address search.");
-    } finally {
-      setIsSearching(false);
-    }
-  };
-
-  const handleSelectSearchResult = (item: SearchResultItem) => {
-    const lat = parseFloat(parseFloat(item.lat).toFixed(6));
-    const lng = parseFloat(parseFloat(item.lon).toFixed(6));
-    setLatitude(lat);
-    setLongitude(lng);
-    setAddress(item.display_name);
-    setSearchResults([]);
-    setSearchQuery("");
-    postToMap({ type: "SET_CENTER", lat, lng, radiusKm, zoom: 15 });
-  };
-
-  // Handle GPS Locate Me
-  const handleLocateMe = async () => {
-    setIsLocating(true);
-
-    if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = parseFloat(pos.coords.latitude.toFixed(6));
-          const lng = parseFloat(pos.coords.longitude.toFixed(6));
-          setLatitude(lat);
-          setLongitude(lng);
-          setIsLocating(false);
-          postToMap({ type: "SET_CENTER", lat, lng, radiusKm, zoom: 15 });
-          reverseGeocode(lat, lng);
-        },
-        () => {
-          setIsLocating(false);
-          Alert.alert("Location", "Could not read GPS coordinates. Please select from venues below.");
-        },
-        { enableHighAccuracy: true, timeout: 9000 }
-      );
+    const q = query.trim();
+    if (q.length < 3) {
+      setSuggestions([]);
+      setSearchError(null);
       return;
     }
+    const seq = ++searchSeq.current;
+    const t = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const list = await placesApi.autocomplete(q, sessionRef.current);
+        if (seq !== searchSeq.current) return;
+        setSuggestions(list);
+        setSearchError(list.length === 0 ? "No places found. Try a nearby landmark or area name." : null);
+      } catch (err: any) {
+        if (seq !== searchSeq.current) return;
+        setSuggestions([]);
+        setSearchError(err?.response?.data?.message ?? "Search is unavailable. You can tap the map instead.");
+      } finally {
+        if (seq === searchSeq.current) setIsSearching(false);
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [query]);
 
-    // Native platform (Android / iOS)
+  async function handleSelectSuggestion(s: PlaceSuggestion) {
+    Keyboard.dismiss();
+    setSuggestions([]);
+    setQuery("");
+    try {
+      let lat = s.latitude;
+      let lng = s.longitude;
+      let label = [s.title, s.subtitle].filter(Boolean).join(", ");
+      if (lat == null || lng == null) {
+        setIsGeocoding(true);
+        const d = await placesApi.details(s.placeId, sessionRef.current);
+        lat = d.latitude;
+        lng = d.longitude;
+        label = d.address || label;
+      }
+      placePin(lat, lng, { label });
+      moveCamera(lat, lng);
+    } catch (err: any) {
+      Alert.alert("Couldn't load place", err?.response?.data?.message ?? "Please try another result or tap the map.");
+    } finally {
+      setIsGeocoding(false);
+      sessionRef.current = newPlacesSession(); // a selection ends the billing session
+    }
+  }
+
+  async function handleLocateMe() {
+    setIsLocating(true);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert(
-          "Location access needed",
-          "Enable location access in Settings to find your current location."
-        );
+        Alert.alert("Location access needed", "Allow location access in Settings, or search for the place instead.");
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const lat = parseFloat(pos.coords.latitude.toFixed(6));
-      const lng = parseFloat(pos.coords.longitude.toFixed(6));
-      setLatitude(lat);
-      setLongitude(lng);
-      postToMap({ type: "SET_CENTER", lat, lng, radiusKm, zoom: 15 });
-      reverseGeocode(lat, lng);
+      placePin(pos.coords.latitude, pos.coords.longitude, { lookup: true });
+      moveCamera(pos.coords.latitude, pos.coords.longitude);
     } catch {
-      Alert.alert("Location", "Could not read your GPS position.");
+      Alert.alert("Location", "Couldn't read your current location. Please search or tap the map.");
     } finally {
       setIsLocating(false);
     }
-  };
+  }
 
-  // Select Popular Hub
-  const handleSelectHub = (hub: (typeof POPULAR_HUBS)[0]) => {
-    setLatitude(hub.lat);
-    setLongitude(hub.lng);
-    setAddress(`${hub.name}, ${hub.city}`);
-    setSearchResults([]);
-    postToMap({ type: "SET_CENTER", lat: hub.lat, lng: hub.lng, radiusKm, zoom: 14 });
-  };
+  function handleRadiusChange(r: number) {
+    setRadiusKm(r);
+    if (pin) moveCamera(pin.latitude, pin.longitude, r);
+  }
 
-  // Change Radius
-  const handleRadiusChange = (newRadius: number) => {
-    setRadiusKm(newRadius);
-    postToMap({ type: "SET_RADIUS", radiusKm: newRadius });
-  };
-
-  const handleOpenGoogleMapsPreview = () => {
-    const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
-    Linking.openURL(url);
-  };
-
-  const handleConfirm = () => {
+  function handleConfirm() {
+    if (!pin) {
+      Alert.alert(
+        "Pin the location",
+        isRadius
+          ? "Search for your business area or tap the map to set where you're based."
+          : "Search for the venue or tap the map to pin its exact location."
+      );
+      return;
+    }
     if (!address.trim()) {
-      Alert.alert("Address Required", "Please select a location on the map or enter a venue name.");
+      Alert.alert("Address needed", "Please enter a name or address for this location.");
       return;
     }
     onSelect({
       address: address.trim(),
-      latitude,
-      longitude,
-      ...(mode === "SERVICE_RADIUS" && { radiusKm }),
+      latitude: pin.latitude,
+      longitude: pin.longitude,
+      ...(isRadius && { radiusKm }),
     });
     onClose();
-  };
+  }
 
-  // Filtered hubs based on search/city
-  const filteredHubs = POPULAR_HUBS.filter((h) => {
-    const matchesSearch =
-      searchQuery.trim() === "" ||
-      h.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      h.city.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCity = filterCity === "ALL" || h.city === filterCity;
-    return matchesSearch && matchesCity;
-  });
-
-  const cities = ["ALL", "Bengaluru", "Mumbai", "New Delhi", "Gurugram", "Hyderabad", "Chennai", "Pune", "Goa"];
-
-  // HTML map embed with interactive Leaflet map & CartoDB tiles
-  const mapHtml = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-        <style>
-          * { box-sizing: border-box; }
-          body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #F6F5F2; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-          #map { width: 100%; height: 100%; }
-          
-          /* Custom celebratory marker */
-          .custom-pin-wrapper {
-            background: transparent;
-            border: none;
-          }
-          .custom-pin-container {
-            position: relative;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-          .custom-pin {
-            width: 30px;
-            height: 30px;
-            background: linear-gradient(135deg, #D23A5F 0%, #D23A5F 100%);
-            border-radius: 50% 50% 50% 0;
-            transform: rotate(-45deg);
-            border: 3px solid #FFFFFF;
-            box-shadow: 0 4px 14px rgba(124, 92, 255, 0.65);
-            cursor: grab;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-          .custom-pin::after {
-            content: '';
-            width: 10px;
-            height: 10px;
-            background: #FFFFFF;
-            border-radius: 50%;
-            transform: rotate(45deg);
-          }
-          .pin-pulse {
-            position: absolute;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: rgba(124, 92, 255, 0.4);
-            animation: pulse-ring 2s infinite ease-out;
-            pointer-events: none;
-          }
-          @keyframes pulse-ring {
-            0% { transform: scale(0.6); opacity: 0.9; }
-            100% { transform: scale(1.6); opacity: 0; }
-          }
-          .leaflet-bar a {
-            background-color: #FFFFFF !important;
-            color: #FFFFFF !important;
-            border-color: #E6E3DD !important;
-            font-size: 16px !important;
-          }
-          .leaflet-bar a:hover {
-            background-color: #F1EFEB !important;
-            color: #D23A5F !important;
-          }
-          .leaflet-control-attribution {
-            background: rgba(18, 15, 43, 0.8) !important;
-            color: #5F5C66 !important;
-            font-size: 9px !important;
-          }
-        </style>
-      </head>
-      <body>
-        <div id="map"></div>
-        <script>
-          var lat = ${latitude};
-          var lng = ${longitude};
-          var isRadiusMode = ${mode === "SERVICE_RADIUS"};
-          var radiusMeters = ${radiusKm * 1000};
-
-          var map = L.map('map', { 
-            zoomControl: true,
-            attributionControl: true 
-          }).setView([lat, lng], 13);
-          
-          var primaryTiles = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-            maxZoom: 20,
-            subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-            attribution: '© Google Maps'
-          }).addTo(map);
-
-          var backupTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '© OpenStreetMap contributors'
-          });
-
-          primaryTiles.on('tileerror', function() {
-            if (!map.hasLayer(backupTiles)) {
-              backupTiles.addTo(map);
-            }
-          });
-
-          var pinIcon = L.divIcon({
-            className: 'custom-pin-wrapper',
-            html: '<div class="custom-pin-container"><div class="pin-pulse"></div><div class="custom-pin"></div></div>',
-            iconSize: [32, 32],
-            iconAnchor: [16, 32]
-          });
-
-          var marker = L.marker([lat, lng], { 
-            icon: pinIcon, 
-            draggable: true 
-          }).addTo(map);
-
-          var circle = null;
-          if (isRadiusMode) {
-            circle = L.circle([lat, lng], {
-              color: '#D23A5F',
-              fillColor: '#D23A5F',
-              fillOpacity: 0.16,
-              radius: radiusMeters,
-              weight: 2.5
-            }).addTo(map);
-          }
-
-          function notifyParent(lat, lng) {
-            var payload = JSON.stringify({ type: 'PIN_MOVED', lat: lat, lng: lng });
-            if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
-              window.ReactNativeWebView.postMessage(payload);
-            }
-            if (window.parent && window.parent.postMessage) {
-              window.parent.postMessage(payload, '*');
-            }
-          }
-
-          marker.on('dragend', function(e) {
-            var pos = marker.getLatLng();
-            if (circle) circle.setLatLng(pos);
-            notifyParent(pos.lat, pos.lng);
-          });
-
-          map.on('click', function(e) {
-            marker.setLatLng(e.latlng);
-            if (circle) circle.setLatLng(e.latlng);
-            notifyParent(e.latlng.lat, e.latlng.lng);
-          });
-
-          // Handle incoming messages from React/React Native
-          window.handleParentMessage = function(data) {
-            if (!data) return;
-            if (data.type === 'SET_CENTER') {
-              var newLat = data.lat;
-              var newLng = data.lng;
-              marker.setLatLng([newLat, newLng]);
-              if (circle) {
-                circle.setLatLng([newLat, newLng]);
-                if (data.radiusKm) circle.setRadius(data.radiusKm * 1000);
-              }
-              map.flyTo([newLat, newLng], data.zoom || 14, { animate: true, duration: 0.8 });
-            } else if (data.type === 'SET_RADIUS') {
-              if (circle && data.radiusKm) {
-                circle.setRadius(data.radiusKm * 1000);
-              }
-            }
-          };
-
-          window.addEventListener('message', function(ev) {
-            var data = ev.data;
-            if (typeof data === 'string') {
-              try { data = JSON.parse(data); } catch(e) { return; }
-            }
-            window.handleParentMessage(data);
-          });
-        </script>
-      </body>
-    </html>
-  `;
+  const initialRegion = pin ? regionFor(pin.latitude, pin.longitude, isRadius ? radiusKm : undefined) : INDIA_REGION;
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <View className="flex-1 bg-black/45 justify-end">
-        {/* Backdrop Dismiss touchable */}
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={onClose}
-          className="flex-1"
-        />
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      statusBarTranslucent
+      onRequestClose={onClose}
+      onShow={resetFromProps}
+    >
+      <KeyboardAvoidingView behavior="padding" className="flex-1 bg-black/45 justify-end">
+        <TouchableOpacity activeOpacity={1} onPress={onClose} className="flex-1" />
 
-        {/* Modal Card with explicit height to prevent flex collapse */}
         <View
           style={{ height: sheetHeight }}
           className="bg-[#FFFFFF] rounded-t-3xl border-t border-[#E6E3DD] flex-col overflow-hidden"
         >
-          {/* Top Sheet Drag Indicator */}
           <View className="items-center pt-2.5 pb-1">
             <View className="w-10 h-1.5 rounded-full bg-[#E6E3DD]" />
           </View>
 
           {/* Header */}
-          <View className="px-5 pt-2 pb-3.5 border-b border-[#E6E3DD] flex-row items-center justify-between bg-[#FFFFFF]">
+          <View className="px-5 pt-2 pb-3.5 border-b border-[#E6E3DD] flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 pr-2">
               <View className="w-10 h-10 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]">
                 <AppIcon name="map-pin" size={18} color="#D23A5F" />
               </View>
               <View className="flex-1">
                 <Text className="text-ink text-[16px] font-bold" numberOfLines={1}>
-                  {title || (mode === "SERVICE_RADIUS" ? "Coverage & Service Radius" : "Select Celebration Venue")}
+                  {title || (isRadius ? "Your service area" : "Event venue")}
                 </Text>
                 <Text className="text-[#5F5C66] text-[12px]" numberOfLines={1}>
-                  {mode === "SERVICE_RADIUS"
-                    ? "Tap map to set hub & customize delivery perimeter"
-                    : "Tap map or drag pin to select your venue"}
+                  {isRadius ? "Where you're based and how far you travel" : "Search, then fine-tune by dragging the pin"}
                 </Text>
               </View>
             </View>
-
             <TouchableOpacity
               onPress={onClose}
-              className="w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD] active:bg-[#E6E3DD]"
+              accessibilityLabel="Close"
+              className="w-8 h-8 rounded-full bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]"
             >
               <AppIcon name="x" size={16} color="#5F5C66" />
             </TouchableOpacity>
           </View>
 
-          <ScrollView className="flex-1 px-5 pt-3" showsVerticalScrollIndicator={false}>
-            {/* Address Search Bar */}
+          <ScrollView className="flex-1 px-5 pt-3" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            {/* Search */}
             <View className="mb-3">
-              <Text className="text-[#5F5C66] text-[12px] font-semibold mb-1">
-                {mode === "SERVICE_RADIUS" ? "Search Base Hub / Area" : "Search Venue, Landmark, or Address"}
-              </Text>
               <View className="flex-row items-center bg-[#F1EFEB] rounded-xl px-3 border border-[#E6E3DD] gap-2">
                 <AppIcon name="search" size={15} color="#D23A5F" />
                 <TextInput
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                  onSubmitEditing={handleSearch}
-                  placeholder="e.g. Palace Grounds, Indiranagar, or BKC"
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder={isRadius ? "Search your area, e.g. Kukatpally" : "Search venue, landmark or address"}
                   placeholderTextColor="#A4A1A9"
                   className="flex-1 py-3 text-ink text-[14px]"
                   returnKeyType="search"
+                  autoCorrect={false}
                 />
-                {searchQuery.length > 0 && (
-                  <TouchableOpacity onPress={() => setSearchQuery("")} className="p-1">
+                {isSearching ? (
+                  <ActivityIndicator size="small" color="#D23A5F" />
+                ) : query.length > 0 ? (
+                  <TouchableOpacity onPress={() => setQuery("")} className="p-1" accessibilityLabel="Clear search">
                     <AppIcon name="x" size={14} color="#5F5C66" />
                   </TouchableOpacity>
-                )}
-                <TouchableOpacity
-                  onPress={handleSearch}
-                  disabled={isSearching || !searchQuery.trim()}
-                  className={`px-3 py-1.5 rounded-lg flex-row items-center gap-1 ${
-                    searchQuery.trim() ? "bg-[#D23A5F]" : "bg-[#E6E3DD]"
-                  }`}
-                >
-                  {isSearching ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
-                  ) : (
-                    <Text
-                      className={`text-[12px] font-bold ${
-                        searchQuery.trim() ? "text-white" : "text-[#5F5C66]"
-                      }`}
-                    >
-                      Search
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                ) : null}
               </View>
 
-              {/* Search Suggestions Dropdown */}
-              {searchResults.length > 0 && (
-                <View className="mt-1.5 bg-[#FFFFFF] border border-[#E6E3DD] rounded-xl overflow-hidden z-20">
-                  <View className="px-3 py-1.5 bg-[#F1EFEB] border-b border-[#E6E3DD] flex-row justify-between items-center">
-                    <Text className="text-[#5F5C66] text-[12px] font-semibold">Results</Text>
-                    <TouchableOpacity onPress={() => setSearchResults([])}>
-                      <Text className="text-[#D23A5F] text-[12px] font-bold">Close</Text>
-                    </TouchableOpacity>
-                  </View>
-                  {searchResults.map((item) => (
+              {suggestions.length > 0 && (
+                <View className="mt-1.5 bg-[#FFFFFF] border border-[#E6E3DD] rounded-xl overflow-hidden">
+                  {suggestions.map((s) => (
                     <TouchableOpacity
-                      key={item.place_id}
-                      onPress={() => handleSelectSearchResult(item)}
+                      key={s.placeId}
+                      onPress={() => handleSelectSuggestion(s)}
                       className="px-3 py-2.5 border-b border-[#E6E3DD] flex-row items-start gap-2 active:bg-[#F1EFEB]"
                     >
-                      <AppIcon name="map-pin" size={13} color="#D23A5F" />
-                      <Text className="text-ink text-[12px] flex-1 leading-4" numberOfLines={2}>
-                        {item.display_name}
-                      </Text>
+                      <View className="pt-0.5">
+                        <AppIcon name="map-pin" size={13} color="#D23A5F" />
+                      </View>
+                      <View className="flex-1">
+                        <Text className="text-ink text-[13px] font-semibold" numberOfLines={1}>
+                          {s.title}
+                        </Text>
+                        {!!s.subtitle && (
+                          <Text className="text-[#5F5C66] text-[12px]" numberOfLines={1}>
+                            {s.subtitle}
+                          </Text>
+                        )}
+                      </View>
                     </TouchableOpacity>
                   ))}
                 </View>
               )}
+              {!!searchError && suggestions.length === 0 && (
+                <Text className="text-[#5F5C66] text-[12px] mt-1.5">{searchError}</Text>
+              )}
             </View>
 
-            {/* Selected Location / Address Card */}
-            <View className="mb-3 bg-[#F1EFEB] rounded-xl p-3 border border-[#E6E3DD]">
-              <View className="flex-row items-center justify-between mb-1">
-                <View className="flex-row items-center gap-1.5">
-                  <AppIcon name="check-circle" size={13} color="#1E7F55" />
-                  <Text className="text-[#1E7F55] text-[12px] font-bold">
-                    Selected location
-                  </Text>
-                </View>
+            {/* Map */}
+            <View className="mb-3 rounded-2xl overflow-hidden border border-[#E6E3DD]">
+              <View style={{ height: 280 }}>
+                <MapView
+                  ref={mapRef}
+                  style={{ flex: 1 }}
+                  provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
+                  initialRegion={initialRegion}
+                  onPress={(e: any) => {
+                    const c = e.nativeEvent.coordinate;
+                    placePin(c.latitude, c.longitude, { lookup: true });
+                  }}
+                  toolbarEnabled={false}
+                  showsUserLocation={false}
+                >
+                  {pin && (
+                    <Marker
+                      coordinate={pin}
+                      draggable
+                      pinColor="#D23A5F"
+                      onDragEnd={(e: any) => {
+                        const c = e.nativeEvent.coordinate;
+                        placePin(c.latitude, c.longitude, { lookup: true });
+                      }}
+                    />
+                  )}
+                  {pin && isRadius && (
+                    <Circle
+                      center={pin}
+                      radius={radiusKm * 1000}
+                      strokeColor="rgba(210,58,95,0.8)"
+                      fillColor="rgba(210,58,95,0.12)"
+                      strokeWidth={2}
+                    />
+                  )}
+                </MapView>
+
+                {MAPS_SUPPORTED && (
+                  <View className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-3 py-1.5 rounded-full border border-[#E6E3DD] flex-row items-center gap-1.5">
+                    <View className={`w-2 h-2 rounded-full ${pin ? "bg-[#1E7F55]" : "bg-[#A86E00]"}`} />
+                    <Text className="text-ink text-[12px] font-semibold">
+                      {pin ? "Drag the pin to adjust" : "Tap the map to drop a pin"}
+                    </Text>
+                  </View>
+                )}
+
                 <TouchableOpacity
                   onPress={handleLocateMe}
                   disabled={isLocating}
-                  className="bg-[#D23A5F]/20 px-2.5 py-1 rounded-lg border border-[#D23A5F]/30 flex-row items-center gap-1 active:opacity-80"
+                  accessibilityLabel="Use my current location"
+                  className="absolute bottom-2.5 right-2.5 bg-[#FFFFFF] px-3 py-2 rounded-full border border-[#E6E3DD] flex-row items-center gap-1.5"
                 >
                   {isLocating ? (
                     <ActivityIndicator size="small" color="#D23A5F" />
                   ) : (
-                    <>
-                      <AppIcon name="crosshair" size={12} color="#D23A5F" />
-                      <Text className="text-[#D23A5F] text-[12px] font-bold">Use my location</Text>
-                    </>
+                    <AppIcon name="crosshair" size={13} color="#D23A5F" />
                   )}
-                </TouchableOpacity>
-              </View>
-
-              <View className="mt-1">
-                {isGeocoding ? (
-                  <View className="flex-row items-center gap-2 py-1">
-                    <ActivityIndicator size="small" color="#D23A5F" />
-                    <Text className="text-[#5F5C66] text-[12px] italic">Finding address from pin...</Text>
-                  </View>
-                ) : (
-                  <TextInput
-                    value={address}
-                    onChangeText={setAddress}
-                    placeholder="Address name..."
-                    placeholderTextColor="#A4A1A9"
-                    multiline
-                    className="text-ink text-[13px] font-medium leading-5 py-1"
-                  />
-                )}
-              </View>
-            </View>
-
-            {/* Interactive Map Visualizer */}
-            <View className="mb-3 rounded-2xl overflow-hidden border border-[#E6E3DD] bg-[#F6F5F2]">
-              <View className="w-full h-64 relative bg-[#F6F5F2]">
-                {Platform.OS === "web" ? (
-                  <iframe
-                    ref={iframeRef}
-                    srcDoc={mapHtml}
-                    title="Map"
-                    style={{ width: "100%", height: "100%", border: "none" }}
-                  />
-                ) : (
-                  <WebView
-                    ref={webViewRef}
-                    source={{ html: mapHtml }}
-                    style={{ width: "100%", height: "100%", backgroundColor: "transparent" }}
-                    onMessage={handleWebViewMessage}
-                    javaScriptEnabled={true}
-                    domStorageEnabled={true}
-                    geolocationEnabled={true}
-                    scrollEnabled={false}
-                  />
-                )}
-
-                {/* Floating Action Badge */}
-                <View className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-3 py-1.5 rounded-full border border-[#E6E3DD] flex-row items-center gap-1.5">
-                  <View className="w-2 h-2 rounded-full bg-[#1E7F55]" />
-                  <Text className="text-ink text-[12px] font-semibold">
-                    Tap map or drag pin to select
-                  </Text>
-                </View>
-              </View>
-
-              {/* Coordinates & Google Maps Preview Bar */}
-              <View className="flex-row items-center justify-between px-3.5 py-2.5 bg-[#FFFFFF] border-t border-[#E6E3DD]">
-                <View className="flex-row items-center gap-1.5">
-                  <AppIcon name="compass" size={13} color="#1E7F55" />
-                  <Text className="text-[#5F5C66] text-[12px] font-mono">
-                    {latitude.toFixed(4)}, {longitude.toFixed(4)}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  onPress={handleOpenGoogleMapsPreview}
-                  className="flex-row items-center gap-1"
-                >
-                  <Text className="text-[#2D5BBF] text-[12px] font-semibold">Open in Google Maps</Text>
-                  <AppIcon name="external-link" size={12} color="#2D5BBF" />
+                  <Text className="text-[#D23A5F] text-[12px] font-bold">My location</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
-            {/* Service Radius Slider (Only in SERVICE_RADIUS mode) */}
-            {mode === "SERVICE_RADIUS" && (
+            {/* Address label */}
+            <View className="mb-3 bg-[#F1EFEB] rounded-xl p-3 border border-[#E6E3DD]">
+              <View className="flex-row items-center gap-1.5 mb-1">
+                <AppIcon name={pin ? "check-circle" : "alert-circle"} size={13} color={pin ? "#1E7F55" : "#A86E00"} />
+                <Text className={`text-[12px] font-bold ${pin ? "text-[#1E7F55]" : "text-[#A86E00]"}`}>
+                  {pin ? (isRadius ? "Business location" : "Venue address") : "No location pinned yet"}
+                </Text>
+              </View>
+              {isGeocoding ? (
+                <View className="flex-row items-center gap-2 py-1">
+                  <ActivityIndicator size="small" color="#D23A5F" />
+                  <Text className="text-[#5F5C66] text-[12px] italic">Finding the address…</Text>
+                </View>
+              ) : (
+                <TextInput
+                  value={address}
+                  onChangeText={setAddress}
+                  placeholder={pin ? "Add a name or address for this place" : "Search or tap the map above"}
+                  placeholderTextColor="#A4A1A9"
+                  multiline
+                  editable={!!pin}
+                  className="text-ink text-[13px] font-medium leading-5 py-1"
+                />
+              )}
+              {pin && (
+                <Text className="text-[#8E8B95] text-[11px] mt-1">
+                  You can edit the name above (e.g. add the hall or floor). The pin sets the exact location.
+                </Text>
+              )}
+            </View>
+
+            {/* Travel radius (vendors) */}
+            {isRadius && (
               <View className="mb-4 bg-[#F1EFEB] p-3.5 rounded-2xl border border-[#E6E3DD]">
                 <View className="flex-row items-center justify-between mb-2">
-                  <View>
+                  <View className="flex-1 pr-2">
                     <Text className="text-ink text-[13px] font-bold">Travel radius</Text>
                     <Text className="text-[#5F5C66] text-[12px]">
-                      Max distance you travel for celebrations
+                      {"You'll only get enquiries for venues within this distance"}
                     </Text>
                   </View>
-                  <View className="bg-[#D23A5F]/20 px-3 py-1 rounded-full border border-[#D23A5F]/30">
-                    <Text className="text-[#A86E00] text-[13px] font-bold">{radiusKm} km</Text>
+                  <View className="bg-[#FFFFFF] px-3 py-1 rounded-full border border-[#E6E3DD]">
+                    <Text className="text-ink text-[13px] font-bold">{radiusKm} km</Text>
                   </View>
                 </View>
-
-                {/* Preset Radius Pills */}
-                <View className="flex-row gap-2 mt-2">
+                <View className="flex-row gap-2 mt-1">
                   {RADIUS_OPTIONS.map((r) => (
                     <TouchableOpacity
                       key={r}
                       onPress={() => handleRadiusChange(r)}
                       className={`flex-1 py-2 rounded-xl items-center justify-center border ${
-                        radiusKm === r
-                          ? "bg-[#18171C] border-[#18171C]"
-                          : "bg-[#FFFFFF] border-[#E6E3DD]"
+                        radiusKm === r ? "bg-[#18171C] border-[#18171C]" : "bg-[#FFFFFF] border-[#E6E3DD]"
                       }`}
                     >
-                      <Text
-                        className={`text-[12px] font-bold ${
-                          radiusKm === r ? "text-white" : "text-[#5F5C66]"
-                        }`}
-                      >
-                        {r} km
+                      <Text className={`text-[12px] font-bold ${radiusKm === r ? "text-white" : "text-[#5F5C66]"}`}>
+                        {r}
                       </Text>
                     </TouchableOpacity>
                   ))}
                 </View>
-
-                <Text className="text-[#5F5C66] text-[12px] mt-2 italic">
-                  Live circle on the map visualizes ~
-                  {Math.round(Math.PI * radiusKm * radiusKm).toLocaleString("en-IN")} km² coverage
-                  area around your hub.
-                </Text>
               </View>
             )}
-
-            {/* Quick Hub Selector */}
-            <View className="mb-4">
-              <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-ink text-[13px] font-bold">Popular cities</Text>
-                <Text className="text-[#5F5C66] text-[12px]">One-tap pin drop</Text>
-              </View>
-
-              {/* City Filter Pills */}
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-2">
-                <View className="flex-row gap-1.5">
-                  {cities.map((city) => (
-                    <TouchableOpacity
-                      key={city}
-                      onPress={() => setFilterCity(city)}
-                      className={`px-3 py-1 rounded-full border ${
-                        filterCity === city
-                          ? "bg-[#18171C] border-[#18171C]"
-                          : "bg-[#F1EFEB] border-[#E6E3DD]"
-                      }`}
-                    >
-                      <Text
-                        className={`text-[12px] font-medium ${
-                          filterCity === city ? "text-white" : "text-[#5F5C66]"
-                        }`}
-                      >
-                        {city}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </ScrollView>
-
-              {/* Venue Hub List */}
-              <View className="gap-1.5 max-h-52">
-                {filteredHubs.slice(0, 6).map((hub) => (
-                  <TouchableOpacity
-                    key={hub.name}
-                    onPress={() => handleSelectHub(hub)}
-                    className="p-2.5 rounded-xl bg-[#F1EFEB] border border-[#E6E3DD] flex-row items-center justify-between active:bg-[#E6E3DD]"
-                  >
-                    <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-                      <View className="w-7 h-7 rounded-full bg-[#FFFFFF] items-center justify-center border border-[#E6E3DD]">
-                        <AppIcon name="map-pin" size={12} color="#D23A5F" />
-                      </View>
-                      <View className="flex-1">
-                        <Text className="text-ink text-[12px] font-semibold" numberOfLines={1}>
-                          {hub.name}
-                        </Text>
-                        <Text className="text-[#5F5C66] text-[12px]">{hub.city}</Text>
-                      </View>
-                    </View>
-                    <View className="bg-[#D23A5F]/20 px-2.5 py-1 rounded-lg">
-                      <Text className="text-[#D23A5F] text-[12px] font-semibold">Select</Text>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
           </ScrollView>
 
-          {/* Bottom Confirmation Bar */}
+          {/* Footer */}
           <View className="border-t border-[#E6E3DD] bg-[#FFFFFF] px-4 pt-3 pb-6 flex-row gap-3">
             <TouchableOpacity
               onPress={onClose}
-              className="flex-1 py-3.5 rounded-xl bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD] active:bg-[#E6E3DD]"
+              className="flex-1 py-3.5 rounded-xl bg-[#F1EFEB] items-center justify-center border border-[#E6E3DD]"
             >
               <Text className="text-[#5F5C66] text-[13px] font-semibold">Cancel</Text>
             </TouchableOpacity>
-
             <TouchableOpacity
               onPress={handleConfirm}
-              className="flex-[2] py-3.5 rounded-xl bg-[#D23A5F] items-center justify-center active:bg-[#B42E4F]"
+              className={`flex-[2] py-3.5 rounded-xl items-center justify-center ${pin ? "bg-[#D23A5F]" : "bg-[#E6E3DD]"}`}
             >
-              <Text className="text-white text-[13px] font-bold">
-                {mode === "SERVICE_RADIUS" ? "Confirm service area" : "Use this location"}
+              <Text className={`text-[13px] font-bold ${pin ? "text-white" : "text-[#5F5C66]"}`}>
+                {isRadius ? "Confirm service area" : "Use this location"}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

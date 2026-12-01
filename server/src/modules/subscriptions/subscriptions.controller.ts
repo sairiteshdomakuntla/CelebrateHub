@@ -79,15 +79,18 @@ export async function adminListSubscriptions(req: Request, res: Response): Promi
 
 export async function getCheckoutPage(req: Request, res: Response): Promise<void> {
   try {
-    const { orderId, planId, userId } = req.query as { orderId: string; planId: string; userId: string };
-    if (!orderId || !planId || !userId) {
-      res.status(400).send("Missing orderId, planId, or userId parameters");
+    const orderId = typeof req.query.orderId === "string" ? req.query.orderId : "";
+    if (!/^order_[A-Za-z0-9]+$/.test(orderId)) {
+      res.status(400).send("Invalid checkout link");
       return;
     }
-    const html = await svc.getCheckoutHtml(orderId, planId, userId);
+    const html = await svc.getCheckoutHtml(orderId);
     res.setHeader("Content-Type", "text/html");
     res.send(html);
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).send(err.message ?? "Failed to render Razorpay checkout");
+    res
+      .status(err.statusCode ?? 500)
+      .type("text/plain")
+      .send(err.statusCode ? err.message : "Couldn't open checkout. Please try again from the app.");
   }
 }

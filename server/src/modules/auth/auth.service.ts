@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../../lib/prisma.js";
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from "../../lib/jwt.js";
+import { getActivePaidSubscription } from "../subscriptions/entitlements.js";
 import type {
   RegisterDto,
   RegisterProviderDto,
@@ -225,6 +226,14 @@ export async function refreshToken(
     throw new Error("Token mismatch");
   }
 
+  if (session.user.status !== "ACTIVE") {
+    await prisma.userSession.updateMany({
+      where: { userId: session.userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    throw new Error("Your account has been suspended or deactivated");
+  }
+
   // Revoke old session
   await prisma.userSession.update({
     where: { id: session.id },
@@ -433,6 +442,20 @@ export async function becomeProvider(
   }
   if (!existing.phone && !dto.phone) {
     throw new Error("A phone number is required so customers can reach you");
+  }
+
+  // A paid customer plan doesn't carry over to a vendor account: make sure the
+  // user has explicitly confirmed before it's ended.
+  if (!dto.acknowledgePlanLoss) {
+    const paid = await getActivePaidSubscription(userId);
+    if (paid) {
+      throw Object.assign(
+        new Error(
+          `Your ${paid.plan.name} membership (valid until ${paid.endDate ? new Date(paid.endDate).toLocaleDateString("en-IN") : "—"}) will end when you switch to a business account, and it isn't refundable.`
+        ),
+        { statusCode: 409, code: "PAID_PLAN_ACTIVE" }
+      );
+    }
   }
 
   const user = await prisma.$transaction(async (tx) => {

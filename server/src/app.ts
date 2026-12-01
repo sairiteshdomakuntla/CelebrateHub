@@ -14,6 +14,8 @@ import guestsRoutes from "./modules/guests/guests.routes.js";
 import reviewsRoutes from "./modules/reviews/reviews.routes.js";
 import notificationsRoutes from "./modules/notifications/notifications.routes.js";
 import giftsRoutes from "./modules/gifts/gifts.routes.js";
+import placesRoutes from "./modules/places/places.routes.js";
+import configRoutes from "./modules/config/config.routes.js";
 import { renderPublicRegistryPage } from "./modules/gifts/gifts.controller.js";
 
 const app = express();
@@ -43,6 +45,8 @@ app.use("/api/guests", guestsRoutes);
 app.use("/api/reviews", reviewsRoutes);
 app.use("/api/notifications", notificationsRoutes);
 app.use("/api/gifts", giftsRoutes);
+app.use("/api/places", placesRoutes);
+app.use("/api/config", configRoutes);
 
 // ─── 404 ────────────────────────────────────────────────────────────────────
 

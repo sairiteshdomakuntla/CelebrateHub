@@ -26,6 +26,8 @@ export interface GuestListResponse {
   };
   eventTitle: string | null;
   eventType: string;
+  /** Max guests per event on the free plan; null = unlimited (Celebrate Club) */
+  guestLimit?: number | null;
 }
 
 export interface PublicInvitationCard {

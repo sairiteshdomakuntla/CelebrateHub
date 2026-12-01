@@ -19,6 +19,8 @@ import {
   NOTIF_META,
 } from "@/lib/notifications.api";
 import { getErrorMessage } from "@/lib/errors";
+import { useRouter } from "expo-router";
+import { useAuthStore } from "@/store/auth.store";
 
 function formatRelative(dateString: string): string {
   const mins = Math.floor((Date.now() - new Date(dateString).getTime()) / 60_000);
@@ -95,6 +97,8 @@ function NotificationRow({
 type Filter = "ALL" | "UNREAD";
 
 export default function NotificationsScreen() {
+  const router = useRouter();
+  const role = useAuthStore((s) => s.user?.role);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -166,6 +170,31 @@ export default function NotificationsScreen() {
       setUnreadCount((c) => Math.max(0, c - 1));
     } catch {
       // non-critical
+    }
+  }
+
+  // Mark as read and take the user to the screen the notification is about
+  function openNotification(item: AppNotification) {
+    void markRead(item);
+    const isVendor = role === "PROVIDER";
+    switch (item.type) {
+      case "SUBSCRIPTION":
+        router.push("/subscriptions" as any);
+        break;
+      case "LEAD":
+        if (isVendor) router.push("/leads" as any);
+        break;
+      case "BOOKING":
+        router.push((isVendor ? "/leads?tab=accepted" : "/events") as any);
+        break;
+      case "REVIEW":
+        if (isVendor) router.push("/provider-profile" as any);
+        break;
+      case "EVENT":
+        if (!isVendor) router.push("/events" as any);
+        break;
+      default:
+        break;
     }
   }
 
@@ -275,7 +304,7 @@ export default function NotificationsScreen() {
                   key={n.id}
                   item={n}
                   last={i === notifications.length - 1}
-                  onPress={() => markRead(n)}
+                  onPress={() => openNotification(n)}
                   onLongPress={() => itemActions(n)}
                 />
               ))}

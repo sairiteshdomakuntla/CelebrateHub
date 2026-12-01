@@ -10,7 +10,6 @@ import {
   RefreshControl,
   Modal,
   KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -110,15 +109,12 @@ function CreateUserSheet({
       statusBarTranslucent
       onRequestClose={handleClose}
     >
-      <View
+      <KeyboardAvoidingView
+        behavior="padding"
         style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.75)" }}
       >
         <View style={{ maxHeight: "92%" }}>
-          <KeyboardAvoidingView
-            enabled={Platform.OS === "ios"}
-            behavior="padding"
-          >
-            <View className="bg-[#FFFFFF] rounded-t-3xl border-t border-[#E6E3DD]">
+            <View className="bg-[#FFFFFF] rounded-t-3xl border-t border-[#E6E3DD]" style={{ flexShrink: 1 }}>
               <View className="items-center pt-3 pb-2">
                 <View className="w-10 h-1 rounded-full bg-[#E6E3DD]" />
               </View>
@@ -206,9 +202,8 @@ function CreateUserSheet({
                 />
               </ScrollView>
             </View>
-          </KeyboardAvoidingView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

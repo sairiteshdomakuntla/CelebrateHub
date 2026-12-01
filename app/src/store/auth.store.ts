@@ -16,6 +16,7 @@ import {
   storeUserProfile,
   getStoredUserProfile,
   clearStoredUserProfile,
+  setSessionExpiredHandler,
 } from "../lib/api";
 
 export type OnboardingIntent = "customer" | "provider" | null;
@@ -49,6 +50,18 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set, get) => {
+  // Session can no longer be refreshed → send the user back to sign-in
+  setSessionExpiredHandler(() => {
+    void clearStoredUserProfile();
+    set({
+      user: null,
+      accessToken: null,
+      refreshToken: null,
+      needsOnboarding: false,
+      onboardingIntent: null,
+    });
+  });
+
   async function applySession(result: AuthResponse, extra: Partial<AuthState> = {}) {
     await storeTokens(result.accessToken, result.refreshToken);
     await storeUserProfile(result.user);

@@ -1,5 +1,9 @@
 # CelebrateHub — Feature Test Plan
 
+> **Testing on a phone (Expo Go or APK)?** Use [MOBILE_TESTING_GUIDE.md](MOBILE_TESTING_GUIDE.md): the complete,
+> up-to-date step-by-step checklist (maps, plan limits, renewals, verification rules). This file is the
+> developer/API-level reference.
+
 Manual test plan for every feature in the app. Use it to verify changes end-to-end:
 run a case → note the result (pass/fail) → fix → re-run the same case.
 
@@ -34,6 +38,8 @@ Environment (`server/.env`, git-ignored):
 | `DATABASE_URL` | PostgreSQL connection string |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | token signing (currently placeholders — works locally) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | **optional** — required only for paid subscription checkout (see G5) |
+| `GOOGLE_MAPS_API_KEY` | optional — Google Places/Geocoding for location search (falls back to OpenStreetMap) |
+| `SUPPORT_WHATSAPP`, `SUPPORT_PHONE`, `SUPPORT_EMAIL` | optional — Celebrate Club concierge contact |
 
 Smoke test:
 
@@ -338,9 +344,9 @@ are candidates for the next iteration):
 | **G1** | `AUTO_APPROVE_VERIFIED_PROVIDERS` setting exists but is never read — there are no KYC/GSTIN/ID fields on `Provider` to base it on. | `admin.controller.ts` DEFAULT_SETTINGS |
 | **G2** | No SMS/WhatsApp/email provider is integrated. Invitations are **recorded** (`invitationStatus = SENT`) after the user sends them manually via the OS share/WhatsApp/SMS composer; delivery receipts (`DELIVERED`) are never produced by the server. | `guests.service.ts`, no twilio/sendgrid/nodemailer anywhere |
 | **G3** | Gift contributions are stored with `paymentStatus = PAID` without a payment gateway — pledges are recorded, not charged. | `gifts.service.ts` |
-| **G4** | Booking status never transitions past `CONFIRMED` → admin `completedBookings` stays `0`, and completion-based GMV/commission reporting has no trigger. | `leads.acceptLead`, admin stats |
+| **G4** | ~~Bookings never complete~~ **Fixed:** marking an event Completed completes its bookings; Cancelled cancels them and notifies vendors. | `leads.service.ts` event lifecycle |
 | **G5** | Paid subscription checkout needs `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET`; without them only the free-plan path is testable. | `subscriptions.service.ts` |
-| **G6** | Free-plan lead quota ("up to 5 leads/month" copy) is **not enforced** server-side. | `leads.service.ts` |
+| **G6** | ~~Free-plan quota not enforced~~ **Fixed:** enforced in `subscriptions/entitlements.ts` (vendors 5 accepted/month, customers 50 guests/event; tunable via `PlatformSetting`). | `entitlements.ts` |
 | **G7** | No migrations directory — schema changes use `npm run prisma:push`. Never edit `server/src/generated/prisma` by hand; run `npm run prisma:generate`. | `server/prisma` |
 | **G8** | `JWT_SECRET` / `JWT_REFRESH_SECRET` are placeholders in `.env`. | `server/.env` |
 | **G9** | Event types (Wedding/Birthday/…) are a closed client-side enum; `/api/events/categories` returns service categories only. Intentional — not fake data. | `events.api.ts` |

@@ -294,37 +294,36 @@ function DetailsStep({
 
       {/* Location Input with Map Pin Drop CTA */}
       <View className="mb-4">
-        <View className="flex-row items-center justify-between mb-1.5">
-          <Text className="text-[#5F5C66] text-[13px] font-semibold">Location / Venue *</Text>
-          <TouchableOpacity
-            onPress={() => setShowLocationPicker(true)}
-            className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-[#D23A5F]/20 border border-[#D23A5F]/40"
-          >
-            <AppIcon name="map-pin" size={12} color="#A86E00" />
-            <Text className="text-[#A86E00] text-[12px] font-bold">Pin on map</Text>
-          </TouchableOpacity>
-        </View>
-        <TextInput
-          value={details.location}
-          onChangeText={(v) => onChange("location", v)}
-          placeholder="e.g. Palace Grounds, Bellary Rd, Bengaluru"
-          placeholderTextColor="#A4A1A9"
-          className={`bg-[#FFFFFF] border rounded-xl px-4 py-3 text-[15px] text-ink ${
+        <Text className="text-[#5F5C66] text-[13px] font-semibold mb-1.5">Venue *</Text>
+        <TouchableOpacity
+          onPress={() => setShowLocationPicker(true)}
+          accessibilityRole="button"
+          accessibilityLabel={hasCoords ? `Venue: ${details.location}. Tap to change` : "Choose the venue on the map"}
+          className={`bg-[#FFFFFF] border rounded-xl px-4 py-3 flex-row items-center gap-3 ${
             errors.location ? "border-[#C0354F]" : "border-[#E6E3DD]"
           }`}
-        />
+        >
+          <AppIcon name="map-pin" size={16} color={hasCoords ? "#D23A5F" : "#8E8B95"} />
+          <View className="flex-1">
+            {hasCoords ? (
+              <>
+                <Text className="text-ink text-[15px]" numberOfLines={2}>
+                  {details.location}
+                </Text>
+                <Text className="text-[#1E7F55] text-[12px] mt-0.5">Pinned on map · tap to change</Text>
+              </>
+            ) : (
+              <Text className="text-[#A4A1A9] text-[15px]">Search for the venue or pin it on the map</Text>
+            )}
+          </View>
+          <AppIcon name="chevron-right" size={16} color="#8E8B95" />
+        </TouchableOpacity>
         {errors.location && (
           <Text className="text-[#C0354F] text-[12px] mt-1">{errors.location}</Text>
         )}
-        {hasCoords && (
-          <View className="mt-1.5 flex-row items-center gap-1.5">
-            <AppIcon name="compass" size={11} color="#1E7F55" />
-            <Text className="text-[#1E7F55] text-[12px] font-mono font-medium">
-              Coordinates pinned: {Number(details.latitude).toFixed(4)},{" "}
-              {Number(details.longitude).toFixed(4)}
-            </Text>
-          </View>
-        )}
+        <Text className="text-[#8E8B95] text-[12px] mt-1">
+          The exact pin lets us match you with vendors who serve that area.
+        </Text>
       </View>
 
       <LocationPickerModal
@@ -579,7 +578,13 @@ export default function CreateEventScreen() {
     if (!details.eventDate) {
       errs.eventDate = "Date is required";
     }
-    if (!details.location.trim()) errs.location = "Location is required";
+    if (
+      !details.location.trim() ||
+      typeof details.latitude !== "number" ||
+      typeof details.longitude !== "number"
+    ) {
+      errs.location = "Please choose the venue on the map";
+    }
     setDetailErrors(errs);
     return Object.keys(errs).length === 0;
   }
@@ -595,6 +600,12 @@ export default function CreateEventScreen() {
       if (!validateDetails()) return;
       setStep("services");
     } else if (step === "services") {
+      const min = parseOptionalInt(details.budgetMin);
+      const max = parseOptionalInt(details.budgetMax);
+      if (min !== undefined && max !== undefined && min > max) {
+        Alert.alert("Check your budget", "The minimum budget can't be more than the maximum budget.");
+        return;
+      }
       setStep("review");
     }
   }
@@ -619,7 +630,8 @@ export default function CreateEventScreen() {
       const budgetMin = parseOptionalInt(details.budgetMin);
       const budgetMax = parseOptionalInt(details.budgetMax);
       if (budgetMin !== undefined && budgetMax !== undefined && budgetMin > budgetMax) {
-        setDetailErrors((p) => ({ ...p, budgetMax: "Max must be ≥ min" }));
+        Alert.alert("Check your budget", "The minimum budget can't be more than the maximum budget.");
+        setStep("services");
         return;
       }
       const payload = {

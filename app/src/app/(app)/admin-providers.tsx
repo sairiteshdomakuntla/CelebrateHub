@@ -212,7 +212,7 @@ function ProviderDetailSheet({
                         size={11}
                         color="#5F5C66"
                       />
-                      <Text className="text-[#FBE9EE] text-[12px] font-medium">{c.category.name}</Text>
+                      <Text className="text-ink text-[12px] font-medium">{c.category.name}</Text>
                     </View>
                   ))}
                 </View>
@@ -225,7 +225,7 @@ function ProviderDetailSheet({
                 <Text className="text-[#5F5C66] text-[12px] font-semibold mb-2">
                   About
                 </Text>
-                <Text className="text-[#FBE9EE] text-[13px] leading-[20px]">{provider.description}</Text>
+                <Text className="text-ink text-[13px] leading-[20px]">{provider.description}</Text>
               </View>
             )}
 

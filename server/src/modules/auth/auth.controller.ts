@@ -131,7 +131,8 @@ function handleError(err: unknown, res: Response) {
     return;
   }
   if (err instanceof Error) {
-    res.status(400).json({ success: false, message: err.message });
+    const e = err as Error & { statusCode?: number; code?: string };
+    res.status(e.statusCode ?? 400).json({ success: false, message: e.message, code: e.code });
     return;
   }
   res.status(500).json({ success: false, message: "Internal server error" });

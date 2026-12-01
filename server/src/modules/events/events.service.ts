@@ -1,6 +1,19 @@
 import { prisma } from "../../lib/prisma.js";
 import type { CreateEventDto, UpdateEventDto, AddServiceDto } from "./events.schema.js";
-import { distributeLeadsForEvent, distributeLeadsForService, isInstantLeadMatchingEnabled } from "../leads/leads.service.js";
+import {
+  distributeLeadsForEvent,
+  distributeLeadsForService,
+  isInstantLeadMatchingEnabled,
+  cancelLeadsForEvent,
+  completeLeadsForEvent,
+  reopenLeadsForEvent,
+} from "../leads/leads.service.js";
+
+import { paidUserIds } from "../subscriptions/entitlements.js";
+
+function conflict(message: string) {
+  return Object.assign(new Error(message), { statusCode: 409 });
+}
 
 // ─── List customer's own events ───────────────────────────────────────────────
 
@@ -43,6 +56,7 @@ export async function getEvent(eventId: string, callerId: string, callerRole: st
                   provider: {
                     select: {
                       id: true,
+                      userId: true,
                       businessName: true,
                       serviceArea: true,
                       pricingMin: true,
@@ -73,7 +87,28 @@ export async function getEvent(eventId: string, callerId: string, callerRole: st
     throw Object.assign(new Error("Forbidden"), { statusCode: 403 });
   }
 
-  return event;
+  // Pro badge for booked vendors
+  const vendorUserIds = event.services
+    .map((s) => s.lead?.booking?.provider.userId)
+    .filter((id): id is string => !!id);
+  const pro = await paidUserIds(vendorUserIds);
+  return {
+    ...event,
+    services: event.services.map((s) =>
+      s.lead?.booking
+        ? {
+            ...s,
+            lead: {
+              ...s.lead,
+              booking: {
+                ...s.lead.booking,
+                provider: { ...s.lead.booking.provider, isPro: pro.has(s.lead.booking.provider.userId) },
+              },
+            },
+          }
+        : s
+    ),
+  };
 }
 
 // ─── Create event ─────────────────────────────────────────────────────────────
@@ -172,6 +207,21 @@ export async function updateEvent(
     },
   });
 
+  // Keep enquiries and bookings in step with the event's status
+  if (fields.status && fields.status !== existing.status) {
+    try {
+      if (fields.status === "CANCELLED") {
+        await cancelLeadsForEvent(eventId);
+      } else if (fields.status === "COMPLETED") {
+        await completeLeadsForEvent(eventId);
+      } else if (existing.status === "CANCELLED" || existing.status === "COMPLETED") {
+        await reopenLeadsForEvent(eventId);
+      }
+    } catch (err) {
+      console.warn("Could not update enquiries after status change:", err);
+    }
+  }
+
   return updated;
 }
 
@@ -183,7 +233,23 @@ export async function deleteEvent(eventId: string, callerId: string, callerRole:
   if (callerRole !== "ADMIN" && existing.customerId !== callerId) {
     throw Object.assign(new Error("Forbidden"), { statusCode: 403 });
   }
-  await prisma.event.delete({ where: { id: eventId } });
+
+  const bookings = await prisma.booking.findMany({
+    where: { lead: { eventService: { eventId } } },
+    select: { id: true, status: true },
+  });
+  if (bookings.some((b) => b.status !== "CANCELLED")) {
+    throw conflict(
+      "This event has confirmed vendor bookings, so it can't be deleted. Change its status to Cancelled instead so the vendors are informed."
+    );
+  }
+
+  // Only cancelled bookings remain: remove them (and any reviews) so the event can be deleted
+  await prisma.$transaction([
+    prisma.review.deleteMany({ where: { bookingId: { in: bookings.map((b) => b.id) } } }),
+    prisma.booking.deleteMany({ where: { id: { in: bookings.map((b) => b.id) } } }),
+    prisma.event.delete({ where: { id: eventId } }),
+  ]);
 }
 
 // ─── Add service to event ─────────────────────────────────────────────────────
@@ -255,7 +321,25 @@ export async function removeService(
   });
   if (!svc) throw Object.assign(new Error("Service not found on this event"), { statusCode: 404 });
 
-  await prisma.eventService.delete({ where: { id: svc.id } });
+  const booking = await prisma.booking.findFirst({
+    where: { lead: { eventServiceId: svc.id } },
+    select: { id: true, status: true },
+  });
+  if (booking && booking.status !== "CANCELLED") {
+    throw conflict(
+      "A vendor has already been booked for this service, so it can't be removed. Please contact the vendor to cancel."
+    );
+  }
+
+  await prisma.$transaction([
+    ...(booking
+      ? [
+          prisma.review.deleteMany({ where: { bookingId: booking.id } }),
+          prisma.booking.delete({ where: { id: booking.id } }),
+        ]
+      : []),
+    prisma.eventService.delete({ where: { id: svc.id } }),
+  ]);
 }
 
 // ─── List all service categories (public, for picker) ─────────────────────────

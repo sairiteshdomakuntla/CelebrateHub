@@ -8,6 +8,25 @@ const rawBaseUrl =
 // Ensure trailing /api or slashes are stripped so endpoints like /api/auth/login are never duplicated
 export const BASE_URL = rawBaseUrl.replace(/\/api\/?$/, "").replace(/\/+$/, "");
 
+/**
+ * Base URL used for links shared with guests (WhatsApp, SMS, etc.).
+ * Messaging apps such as WhatsApp don't turn bare-IP URLs (http://1.2.3.4:5000/...)
+ * into tappable links, so when the API host is a raw IPv4 address we map it to the
+ * equivalent sslip.io hostname (1-2-3-4.sslip.io resolves to 1.2.3.4).
+ * Set EXPO_PUBLIC_WEB_URL once the server has a real domain.
+ */
+function toShareableUrl(url: string): string {
+  return url.replace(
+    /^(https?:\/\/)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?=[:/]|$)/,
+    "$1$2-$3-$4-$5.sslip.io"
+  );
+}
+
+export const PUBLIC_WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL || toShareableUrl(BASE_URL)).replace(
+  /\/+$/,
+  ""
+);
+
 // ─── Token storage (secure on device, localStorage fallback on web) ──────────
 
 const TOKEN_KEY = "ch_access_token";
@@ -97,20 +116,30 @@ api.interceptors.request.use(async (config) => {
 
 // Auto-refresh on 401
 let isRefreshing = false;
-let waitQueue: Array<(token: string) => void> = [];
+let waitQueue: { resolve: (token: string) => void; reject: (err: unknown) => void }[] = [];
+
+// The auth store registers here so it can sign the user out when the session
+// can no longer be refreshed (expired, revoked or account suspended).
+let onSessionExpired: (() => void) | null = null;
+export function setSessionExpiredHandler(handler: (() => void) | null) {
+  onSessionExpired = handler;
+}
 
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
-    if (error.response?.status === 401 && !original._retry) {
+    if (error.response?.status === 401 && original && !original._retry) {
       original._retry = true;
 
       if (isRefreshing) {
-        return new Promise((resolve) => {
-          waitQueue.push((token) => {
-            original.headers.Authorization = `Bearer ${token}`;
-            resolve(api(original));
+        return new Promise((resolve, reject) => {
+          waitQueue.push({
+            resolve: (token) => {
+              original.headers.Authorization = `Bearer ${token}`;
+              resolve(api(original));
+            },
+            reject,
           });
         });
       }
@@ -118,24 +147,36 @@ api.interceptors.response.use(
       isRefreshing = true;
       try {
         const rt = await getRefreshToken();
-        if (!rt) throw new Error("No refresh token");
+        if (!rt) throw Object.assign(new Error("No refresh token"), { sessionEnded: true });
 
-        const { data } = await axios.post(`${BASE_URL}/api/auth/refresh`, {
-          refreshToken: rt,
-        });
+        let data;
+        try {
+          ({ data } = await axios.post(`${BASE_URL}/api/auth/refresh`, { refreshToken: rt }, { timeout: 30_000 }));
+        } catch (refreshErr: any) {
+          const status = refreshErr?.response?.status;
+          // 400/401/403 = the server rejected the session. Anything else (offline,
+          // timeout, 5xx, rate limit) is temporary — keep the user signed in.
+          if (status === 400 || status === 401 || status === 403) {
+            refreshErr.sessionEnded = true;
+          }
+          throw refreshErr;
+        }
 
         const { accessToken, refreshToken } = data.data;
         await storeTokens(accessToken, refreshToken);
 
-        waitQueue.forEach((cb) => cb(accessToken));
+        waitQueue.forEach((p) => p.resolve(accessToken));
         waitQueue = [];
 
         original.headers.Authorization = `Bearer ${accessToken}`;
         return api(original);
-      } catch {
-        await clearTokens();
+      } catch (refreshErr: any) {
+        waitQueue.forEach((p) => p.reject(error));
         waitQueue = [];
-        // Signal to Zustand store to clear user (handled by store subscription)
+        if (refreshErr?.sessionEnded) {
+          await clearTokens();
+          onSessionExpired?.();
+        }
         return Promise.reject(error);
       } finally {
         isRefreshing = false;

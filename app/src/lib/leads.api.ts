@@ -5,6 +5,8 @@ export type LeadStatus = "PENDING" | "ACCEPTED" | "EXPIRED" | "CANCELLED";
 export type LeadProviderStatus = "PENDING" | "VIEWED" | "ACCEPTED" | "DECLINED" | "EXPIRED";
 
 export interface LeadItem {
+  /** Customer is a Celebrate Club member */
+  priority?: boolean;
   leadProviderId: string;
   leadId: string;
   leadStatus: LeadStatus;
@@ -53,9 +55,19 @@ export interface LeadItem {
   } | null;
 }
 
+export interface VendorPlanStatus {
+  isPro: boolean;
+  monthlyAccepted: number;
+  /** null = unlimited (Pro) */
+  monthlyLimit: number | null;
+  limitReached: boolean;
+}
+
 export interface LeadStats {
   availableCount: number;
   acceptedCount: number;
+  plan?: VendorPlanStatus;
+  hasLocation?: boolean;
 }
 
 export interface CustomerEventServiceLead {

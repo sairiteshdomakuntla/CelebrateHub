@@ -297,12 +297,29 @@ Scan the QR code with Expo Go, or press `a` (Android) / `i` (iOS).
 | `DATABASE_URL` | PostgreSQL connection string |
 | `JWT_SECRET` | Access token signing secret |
 | `JWT_REFRESH_SECRET` | Refresh token signing secret |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay API credentials for plan payments |
+| `GOOGLE_MAPS_API_KEY` | Google key for location search. Enable **Places API (New)** and **Geocoding API**; restrict to the server's IP. Without it, search falls back to rate-limited OpenStreetMap. |
+| `SUPPORT_WHATSAPP` | Concierge/support WhatsApp number, digits with country code (e.g. `919876543210`) |
+| `SUPPORT_PHONE` / `SUPPORT_EMAIL` | Optional fallbacks for the concierge button |
 
 ### `app/.env`
 
 | Variable | Description |
 |----------|-------------|
 | `EXPO_PUBLIC_API_URL` | Backend base URL (e.g. `http://192.168.1.x:5000`) |
+| `EXPO_PUBLIC_WEB_URL` | Optional public domain for links shared with guests (defaults to an sslip.io hostname for the API IP) |
+| `GOOGLE_MAPS_ANDROID_API_KEY` | Build-time key for the in-app map (Maps SDK for Android). Restrict to package `com.celebratehub.app` + release SHA-1. Set as a GitHub Actions secret for APK builds. |
+
+### Plan rules (tunable without a deploy)
+
+Add `PlatformSetting` rows to change these defaults:
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `FREE_VENDOR_MONTHLY_LEADS` | 5 | Enquiries a free vendor can accept per calendar month |
+| `FREE_CUSTOMER_GUEST_LIMIT` | 50 | Guests per event on the free customer plan |
+| `CLUB_EXTRA_VENDORS_PER_LEAD` | 3 | Extra vendors a Celebrate Club member's enquiry reaches |
+| `MAX_PROVIDERS_PER_LEAD` | 5 | Vendors each enquiry is sent to |
 
 ---
 

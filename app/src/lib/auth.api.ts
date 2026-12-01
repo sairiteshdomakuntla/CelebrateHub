@@ -46,12 +46,14 @@ export interface BecomeProviderPayload {
   description?: string;
   serviceArea: string;
   serviceRadiusKm?: number;
-  latitude?: number | null;
-  longitude?: number | null;
+  latitude: number;
+  longitude: number;
   pricingMin?: number;
   pricingMax?: number;
   categoryIds: string[];
   phone?: string;
+  /** Confirms the user accepts that an active paid customer plan ends */
+  acknowledgePlanLoss?: boolean;
 }
 
 export interface RegisterPayload {

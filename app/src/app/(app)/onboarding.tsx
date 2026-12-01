@@ -182,33 +182,46 @@ export default function OnboardingScreen() {
 
   async function submitProvider() {
     const e: Record<string, string> = {};
-    if (serviceArea.trim().length < 2) e.serviceArea = "Enter the city or area you serve";
+    if (latitude == null || longitude == null) e.serviceArea = "Pin your business location on the map";
+    else if (serviceArea.trim().length < 2) e.serviceArea = "Enter the city or area you serve";
     const cleanPhone = phone.replace(/[\s\-().]/g, "");
     if (needsPhone && !PHONE_RE.test(cleanPhone)) e.phone = "Enter a valid mobile number";
     const priceNum = price ? parseInt(price.replace(/[^0-9]/g, ""), 10) : undefined;
     setErrors(e);
     if (Object.keys(e).length) return;
 
-    setSubmitting(true);
-    setFormError(null);
-    try {
-      await becomeProvider({
-        businessName: businessName.trim(),
-        categoryIds: selectedCats,
-        serviceArea: serviceArea.trim(),
-        serviceRadiusKm: radiusKm,
-        latitude,
-        longitude,
-        pricingMin: priceNum && !Number.isNaN(priceNum) ? priceNum : undefined,
-        description: about.trim() || undefined,
-        phone: needsPhone ? cleanPhone : undefined,
-      });
-      setStep("done");
-    } catch (err) {
-      setFormError(getErrorMessage(err, "Couldn't create your business profile. Please try again."));
-    } finally {
-      setSubmitting(false);
-    }
+    const send = async (acknowledgePlanLoss: boolean) => {
+      setSubmitting(true);
+      setFormError(null);
+      try {
+        await becomeProvider({
+          businessName: businessName.trim(),
+          categoryIds: selectedCats,
+          serviceArea: serviceArea.trim(),
+          serviceRadiusKm: radiusKm,
+          latitude: latitude!,
+          longitude: longitude!,
+          pricingMin: priceNum && !Number.isNaN(priceNum) ? priceNum : undefined,
+          description: about.trim() || undefined,
+          phone: needsPhone ? cleanPhone : undefined,
+          acknowledgePlanLoss,
+        });
+        setStep("done");
+      } catch (err: any) {
+        // An active paid customer membership ends when switching: confirm first
+        if (err?.response?.data?.code === "PAID_PLAN_ACTIVE") {
+          Alert.alert("Your membership will end", err.response.data.message, [
+            { text: "Keep my customer account", style: "cancel" },
+            { text: "Switch anyway", style: "destructive", onPress: () => void send(true) },
+          ]);
+          return;
+        }
+        setFormError(getErrorMessage(err, "Couldn't create your business profile. Please try again."));
+      } finally {
+        setSubmitting(false);
+      }
+    };
+    await send(false);
   }
 
   return (

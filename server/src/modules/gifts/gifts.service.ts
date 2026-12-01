@@ -75,17 +75,15 @@ export async function getEventGiftCircle(eventId: string, currentUserId?: string
       ? Math.min(100, Math.round((totalCollectedAmount / totalTargetAmount) * 100))
       : 0;
 
-  // Mask anonymous contributors for non-host viewers
+  // Guests' contact details are only visible to the host; anonymous names are masked too
   const sanitizedContributions = contributions.map((c) => {
-    if (c.isAnonymous && !isHost) {
-      return {
-        ...c,
-        contributorName: "Generous Well-Wisher",
-        contributorEmail: null,
-        contributorPhone: null,
-      };
-    }
-    return c;
+    if (isHost) return c;
+    return {
+      ...c,
+      contributorName: c.isAnonymous ? "Generous Well-Wisher" : c.contributorName,
+      contributorEmail: null,
+      contributorPhone: null,
+    };
   });
 
   return {
@@ -256,32 +254,43 @@ export async function claimGiftItem(itemId: string, data: ClaimGiftItemInput) {
     throw Object.assign(new Error("Gift item not found"), { statusCode: 404 });
   }
 
-  if (item.status === "CLAIMED") {
-    throw Object.assign(new Error("This gift has already been claimed by someone else"), {
+  if (item.isGroupGift || item.category === "CASH_FUND") {
+    throw Object.assign(new Error("This is a group fund. Please chip in an amount instead."), {
       statusCode: 400,
     });
   }
 
-  const updated = await prisma.giftItem.update({
-    where: { id: itemId },
+  // Atomic: only succeeds if nobody else has claimed it in the meantime
+  const result = await prisma.giftItem.updateMany({
+    where: { id: itemId, status: "AVAILABLE" },
     data: {
       status: "CLAIMED",
       claimedBy: data.claimedBy.trim(),
       claimedAt: new Date(),
     },
   });
+  if (result.count === 0) {
+    throw Object.assign(new Error("This gift has already been claimed by someone else"), {
+      statusCode: 409,
+    });
+  }
+  const updated = await prisma.giftItem.findUniqueOrThrow({ where: { id: itemId } });
 
   // Notify host
-  await prisma.notification.create({
-    data: {
-      userId: item.event.customerId,
-      title: "🎁 Gift Claimed in Your Registry!",
-      body: `${data.claimedBy.trim()} just promised to gift "${item.title}" for ${
-        item.event.title || "your celebration"
-      }!`,
-      type: "EVENT",
-    },
-  });
+  try {
+    await prisma.notification.create({
+      data: {
+        userId: item.event.customerId,
+        title: "🎁 Gift Claimed in Your Registry!",
+        body: `${data.claimedBy.trim()} just promised to gift "${item.title}" for ${
+          item.event.title || "your celebration"
+        }!`,
+        type: "EVENT",
+      },
+    });
+  } catch (err) {
+    console.warn("Could not notify host about claim:", err);
+  }
 
   return updated;
 }
@@ -296,6 +305,17 @@ export async function unclaimGiftItem(itemId: string, userId?: string) {
 
   if (!item) {
     throw Object.assign(new Error("Gift item not found"), { statusCode: 404 });
+  }
+
+  // Only the host (or an admin) can make a promised gift available again
+  if (!userId) {
+    throw Object.assign(new Error("Please sign in as the event host"), { statusCode: 401 });
+  }
+  if (item.event.customerId !== userId) {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+    if (user?.role !== "ADMIN") {
+      throw Object.assign(new Error("Only the event host can do this"), { statusCode: 403 });
+    }
   }
 
   const updated = await prisma.giftItem.update({
@@ -330,6 +350,9 @@ export async function createContribution(
     giftItem = await prisma.giftItem.findUnique({
       where: { id: data.giftItemId },
     });
+    if (!giftItem || giftItem.eventId !== eventId) {
+      throw Object.assign(new Error("Gift item not found in this registry"), { statusCode: 404 });
+    }
   }
 
   // Create contribution record
@@ -350,32 +373,34 @@ export async function createContribution(
 
   // If tied to a gift item, increment its collectedAmount
   if (giftItem) {
-    const newCollected = giftItem.collectedAmount + data.amount;
-    const isCompleted = giftItem.targetAmount ? newCollected >= giftItem.targetAmount : false;
-
-    await prisma.giftItem.update({
+    // Increment atomically so simultaneous contributions aren't lost
+    const after = await prisma.giftItem.update({
       where: { id: giftItem.id },
-      data: {
-        collectedAmount: newCollected,
-        ...(isCompleted && { status: "COMPLETED" }),
-      },
+      data: { collectedAmount: { increment: data.amount } },
     });
+    if (after.targetAmount && after.collectedAmount >= after.targetAmount && after.status !== "COMPLETED") {
+      await prisma.giftItem.update({ where: { id: giftItem.id }, data: { status: "COMPLETED" } });
+    }
   }
 
   // Send festive notification to host
   const contributorDisplay = data.isAnonymous ? "A kind well-wisher" : data.contributorName.trim();
   const giftContext = giftItem ? `towards "${giftItem.title}"` : "to your Gift Circle";
 
-  await prisma.notification.create({
-    data: {
-      userId: event.customerId,
-      title: "🎉 New Gift Circle Contribution!",
-      body: `${contributorDisplay} contributed ₹${data.amount.toLocaleString(
-        "en-IN"
-      )} ${giftContext}!${data.message ? ` "${data.message}"` : ""}`,
-      type: "EVENT",
-    },
-  });
+  try {
+    await prisma.notification.create({
+      data: {
+        userId: event.customerId,
+        title: "🎉 New Gift Circle Contribution!",
+        body: `${contributorDisplay} contributed ₹${data.amount.toLocaleString(
+          "en-IN"
+        )} ${giftContext}!${data.message ? ` "${data.message}"` : ""}`,
+        type: "EVENT",
+      },
+    });
+  } catch (err) {
+    console.warn("Could not notify host about contribution:", err);
+  }
 
   return contribution;
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, Linking, Platform, Share } from "react-native";
-import { WebView } from "react-native-webview";
+import { MapView, Marker, PROVIDER_GOOGLE } from "./native-map";
 import { AppIcon } from "@/components/ui/pro-icon";
 
 interface VenueMapCardProps {
@@ -29,9 +29,7 @@ export function VenueMapCard({
     if (hasCoords) {
       const url = Platform.select({
         ios: `maps:0,0?q=${encodeURIComponent(location)}@${latNum},${lngNum}`,
-        default: `https://www.google.com/maps/dir/?api=1&destination=${latNum},${lngNum}&destination_place_id=${encodeURIComponent(
-          location
-        )}`,
+        default: `https://www.google.com/maps/dir/?api=1&destination=${latNum},${lngNum}`,
       });
       Linking.openURL(url);
     } else {
@@ -57,82 +55,6 @@ export function VenueMapCard({
       // user cancelled or share unsupported
     }
   };
-
-  const miniMapHtml = hasCoords
-    ? `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-        <style>
-          body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #F4F3EF; }
-          #map { width: 100%; height: 100%; pointer-events: none; }
-          .custom-pin {
-            width: 26px;
-            height: 26px;
-            background: linear-gradient(135deg, #D23A5F 0%, #D23A5F 100%);
-            border-radius: 50% 50% 50% 0;
-            transform: rotate(-45deg);
-            border: 2px solid #FFFFFF;
-            box-shadow: 0 3px 10px rgba(124, 58, 237, 0.55);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-          .custom-pin::after {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: #FFFFFF;
-            border-radius: 50%;
-            transform: rotate(45deg);
-          }
-          .custom-pin-wrap { background: transparent; border: none; }
-        </style>
-      </head>
-      <body>
-        <div id="map"></div>
-        <script>
-          var map = L.map('map', { 
-            zoomControl: false, 
-            attributionControl: false, 
-            dragging: false, 
-            scrollWheelZoom: false, 
-            doubleClickZoom: false,
-            touchZoom: false
-          }).setView([${latNum}, ${lngNum}], 14);
-          
-          var primaryTiles = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { 
-            maxZoom: 20,
-            subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
-          }).addTo(map);
-
-          var backupTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { 
-            maxZoom: 19 
-          });
-
-          primaryTiles.on('tileerror', function() {
-            if (!map.hasLayer(backupTiles)) {
-              backupTiles.addTo(map);
-            }
-          });
-
-          var pinIcon = L.divIcon({ 
-            className: 'custom-pin-wrap', 
-            html: '<div class="custom-pin"></div>', 
-            iconSize: [26, 26], 
-            iconAnchor: [13, 26] 
-          });
-
-          L.marker([${latNum}, ${lngNum}], { icon: pinIcon }).addTo(map);
-        </script>
-      </body>
-    </html>
-  `
-    : "";
 
   return (
     <View className="bg-[#FFFFFF] border border-[#E6E3DD] rounded-2xl overflow-hidden mb-4">
@@ -169,20 +91,21 @@ export function VenueMapCard({
             onPress={onEditPress || handleOpenDirections}
             className="w-full h-full relative"
           >
-            {Platform.OS === "web" ? (
-              <iframe
-                srcDoc={miniMapHtml}
-                title="Venue map"
-                style={{ width: "100%", height: "100%", border: "none", pointerEvents: "none" }}
-              />
-            ) : (
-              <WebView
-                source={{ html: miniMapHtml }}
-                style={{ width: "100%", height: "100%", backgroundColor: "transparent" }}
+            <View pointerEvents="none" style={{ width: "100%", height: "100%" }}>
+              <MapView
+                style={{ flex: 1 }}
+                provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
+                liteMode
+                initialRegion={{ latitude: latNum!, longitude: lngNum!, latitudeDelta: 0.012, longitudeDelta: 0.012 }}
                 scrollEnabled={false}
-                pointerEvents="none"
-              />
-            )}
+                zoomEnabled={false}
+                rotateEnabled={false}
+                pitchEnabled={false}
+                toolbarEnabled={false}
+              >
+                <Marker coordinate={{ latitude: latNum!, longitude: lngNum! }} pinColor="#D23A5F" />
+              </MapView>
+            </View>
             {/* Overlay hint */}
             <View className="absolute top-2.5 right-2.5 bg-[#F6F5F2]/90 px-2.5 py-1 rounded-full border border-[#E6E3DD] flex-row items-center gap-1">
               <AppIcon name="check-circle" size={10} color="#1E7F55" />
@@ -231,8 +154,8 @@ export function VenueMapCard({
           onPress={handleOpenDirections}
           className="flex-1 py-2.5 rounded-xl bg-[#D23A5F] flex-row items-center justify-center gap-1.5 active:opacity-90"
         >
-          <AppIcon name="navigation" size={14} color="#18171C" />
-          <Text className="text-ink text-[12px] font-bold">Directions</Text>
+          <AppIcon name="navigation" size={14} color="#FFFFFF" />
+          <Text className="text-white text-[12px] font-bold">Directions</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

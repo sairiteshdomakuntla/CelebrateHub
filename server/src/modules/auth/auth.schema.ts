@@ -54,10 +54,10 @@ export const RegisterProviderSchema = z.object({
   password: passwordSchema,
   businessName: z.string().min(2, "Business name must be at least 2 characters").max(200),
   description: z.string().max(1000).optional(),
-  serviceArea: z.string().min(2, "Service coverage area is required").max(100),
+  serviceArea: z.string().min(2, "Service coverage area is required").max(500, "Service area is too long"),
   serviceRadiusKm: z.coerce.number().int().min(1).max(500).optional(),
-  latitude: z.union([z.coerce.number().min(-90).max(90), z.null()]).optional(),
-  longitude: z.union([z.coerce.number().min(-180).max(180), z.null()]).optional(),
+  latitude: z.number({ message: "Please pin your business location on the map" }).min(-90).max(90),
+  longitude: z.number({ message: "Please pin your business location on the map" }).min(-180).max(180),
   pricingMin: z.number().int().nonnegative().optional(),
   pricingMax: z.number().int().nonnegative().optional(),
   categoryIds: z.array(z.string()).optional(),
@@ -93,13 +93,15 @@ export type IdentifyDto = z.infer<typeof IdentifySchema>;
 export const BecomeProviderSchema = z.object({
   businessName: z.string().trim().min(2, "Business name must be at least 2 characters").max(200),
   description: z.string().trim().max(1000).optional(),
-  serviceArea: z.string().trim().min(2, "Service area is required").max(100),
+  serviceArea: z.string().trim().min(2, "Service area is required").max(500, "Service area is too long"),
   serviceRadiusKm: z.coerce.number().int().min(1).max(500).optional(),
-  latitude: z.union([z.coerce.number().min(-90).max(90), z.null()]).optional(),
-  longitude: z.union([z.coerce.number().min(-180).max(180), z.null()]).optional(),
+  latitude: z.number({ message: "Please pin your business location on the map" }).min(-90).max(90),
+  longitude: z.number({ message: "Please pin your business location on the map" }).min(-180).max(180),
   pricingMin: z.number().int().nonnegative().optional(),
   pricingMax: z.number().int().nonnegative().optional(),
   categoryIds: z.array(z.string()).min(1, "Select at least one service category"),
   phone: z.string().trim().regex(/^\+?[1-9]\d{6,14}$/, "Invalid phone number").optional(),
+  // Set after the user confirms they understand an active paid customer plan ends
+  acknowledgePlanLoss: z.boolean().optional(),
 });
 export type BecomeProviderDto = z.infer<typeof BecomeProviderSchema>;

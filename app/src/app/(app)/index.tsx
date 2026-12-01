@@ -139,7 +139,7 @@ function ProviderHome({
   leadStats,
 }: {
   user: AuthUser | null;
-  leadStats: { availableCount: number; acceptedCount: number } | null;
+  leadStats: { availableCount: number; acceptedCount: number; hasLocation?: boolean } | null;
 }) {
   const router = useRouter();
   const p = user?.provider;
@@ -152,7 +152,7 @@ function ProviderHome({
         <Notice
           tone="warning"
           title="Your business is in review"
-          body="We usually verify new businesses within 1–2 working days. Complete your profile to get approved faster."
+          body="You'll start receiving enquiries once we verify your business, usually within 1–2 working days. Complete your profile to get approved faster."
           style={{ marginBottom: 16 }}
         />
       ) : status === "REJECTED" || status === "SUSPENDED" ? (
@@ -162,6 +162,16 @@ function ProviderHome({
           body="You won't receive new enquiries right now. Update your business profile or contact support."
           style={{ marginBottom: 16 }}
         />
+      ) : null}
+
+      {leadStats?.hasLocation === false ? (
+        <Tappable onPress={() => router.push("/provider-profile" as any)} style={{ marginBottom: 16 }}>
+          <Notice
+            tone="warning"
+            title="Pin your business location"
+            body="We match you with events inside your travel radius. Open your business profile and set your location on the map to receive enquiries."
+          />
+        </Tappable>
       ) : null}
 
       <Tappable

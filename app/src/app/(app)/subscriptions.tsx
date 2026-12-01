@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   RefreshControl,
   Alert,
+  Linking,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,6 +16,7 @@ import * as WebBrowser from "expo-web-browser";
 import { AppIcon } from "@/components/ui/pro-icon";
 import { useAuthStore } from "@/store/auth.store";
 import { BASE_URL } from "@/lib/api";
+import { getPublicConfig } from "@/lib/config.api";
 import {
   subscriptionsApi,
   type SubscriptionPlan,
@@ -102,6 +104,7 @@ export default function SubscriptionsScreen() {
   const [interval, setInterval] = useState<IntervalFilter>("MONTHLY");
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [activeSub, setActiveSub] = useState<Subscription | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -117,6 +120,7 @@ export default function SubscriptionsScreen() {
       ]);
       setPlans(allPlans);
       setActiveSub(mySub);
+      setNow(Date.now());
     } catch (err: any) {
       console.error("Failed to load subscription data", err);
     }
@@ -143,9 +147,14 @@ export default function SubscriptionsScreen() {
   }, [loadData]);
 
   // Real Razorpay Subscription Checkout
-  async function handleSelectPlan(plan: SubscriptionPlan) {
-    if (activeSub?.planId === plan.id && activeSub.status === "ACTIVE") {
-      Alert.alert("Already Active", "You are already subscribed to this plan.");
+  async function handleSelectPlan(plan: SubscriptionPlan, opts: { renew?: boolean } = {}) {
+    if (!opts.renew && activeSub?.planId === plan.id && activeSub.status === "ACTIVE") {
+      Alert.alert(
+        "Already active",
+        plan.price > 0 && activeSub.endDate
+          ? `You're on this plan until ${formatDate(activeSub.endDate)}. You can renew from 7 days before it ends.`
+          : "You are already on this plan."
+      );
       return;
     }
 
@@ -162,9 +171,7 @@ export default function SubscriptionsScreen() {
       }
 
       // Open official Razorpay Checkout via authenticated in-app browser session
-      const checkoutUrl = `${BASE_URL}/api/subscriptions/checkout?orderId=${encodeURIComponent(
-        order.orderId!
-      )}&planId=${encodeURIComponent(plan.id)}&userId=${encodeURIComponent(user?.id || "")}`;
+      const checkoutUrl = `${BASE_URL}/api/subscriptions/checkout?orderId=${encodeURIComponent(order.orderId!)}`;
 
       const result = await WebBrowser.openAuthSessionAsync(
         checkoutUrl,
@@ -189,7 +196,7 @@ export default function SubscriptionsScreen() {
 
           Alert.alert(
             "Payment successful",
-            `${plan.name} is now active.`,
+            opts.renew ? `${plan.name} has been renewed.` : `${plan.name} is now active.`,
             [{ text: "Done", onPress: () => loadData() }]
           );
         } else {
@@ -198,7 +205,7 @@ export default function SubscriptionsScreen() {
       }
     } catch (err: any) {
       const msg = err?.response?.data?.message || err.message || "Could not complete Razorpay checkout.";
-      Alert.alert("Razorpay Error", msg);
+      Alert.alert(err?.response ? "Plans & billing" : "Payment error", msg);
     } finally {
       setInitiatingOrder(false);
       setProcessingPayment(false);
@@ -206,27 +213,29 @@ export default function SubscriptionsScreen() {
     }
   }
 
-  function handleCancelAutoRenew() {
-    Alert.alert(
-      "Cancel subscription?",
-      "Are you sure you want to cancel auto-renewal? You will keep your benefits until the end of your current billing period.",
-      [
-        { text: "Keep Subscription", style: "cancel" },
-        {
-          text: "Cancel Auto-renew",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await subscriptionsApi.cancelSubscription();
-              Alert.alert("Cancelled", "Your subscription will not renew automatically.");
-              await loadData();
-            } catch (err: any) {
-              Alert.alert("Error", "Could not cancel subscription.");
-            }
-          },
-        },
-      ]
-    );
+  const isPaid = !!activeSub && activeSub.plan.price > 0;
+  const daysLeft =
+    isPaid && activeSub!.endDate
+      ? Math.ceil((new Date(activeSub!.endDate).getTime() - now) / (24 * 60 * 60 * 1000))
+      : null;
+  const canRenew = isPaid && daysLeft !== null && daysLeft <= 7;
+
+  async function handleContactConcierge() {
+    try {
+      const cfg = await getPublicConfig();
+      if (cfg.support.whatsapp) {
+        const text = encodeURIComponent("Hi! I'm a Celebrate Club member and would like help planning my event.");
+        await Linking.openURL(`https://wa.me/${cfg.support.whatsapp}?text=${text}`);
+      } else if (cfg.support.phone) {
+        await Linking.openURL(`tel:${cfg.support.phone.replace(/\s/g, "")}`);
+      } else if (cfg.support.email) {
+        await Linking.openURL(`mailto:${cfg.support.email}`);
+      } else {
+        Alert.alert("Concierge", "Our concierge team will be available here soon.");
+      }
+    } catch {
+      Alert.alert("Concierge", "Couldn't open the concierge contact. Please try again.");
+    }
   }
 
   const filteredPlans = plans.filter((p) => p.price === 0 || p.interval === interval);
@@ -325,9 +334,11 @@ export default function SubscriptionsScreen() {
 
                 <View className="mt-4 pt-3.5 border-t border-[#E6E3DD] flex-row items-center justify-between">
                   <View>
-                    <Text className="text-[#5F5C66] text-[12px]">Renews on</Text>
+                    <Text className="text-[#5F5C66] text-[12px]">
+                      {activeSub.endDate ? "Valid until" : "Valid"}
+                    </Text>
                     <Text className="text-ink text-[13px] font-semibold mt-0.5">
-                      {formatDate(activeSub.endDate || "")}
+                      {activeSub.endDate ? formatDate(activeSub.endDate) : "No expiry"}
                     </Text>
                   </View>
                   <View>
@@ -336,17 +347,36 @@ export default function SubscriptionsScreen() {
                       {formatPrice(activeSub.plan.price)} / {activeSub.plan.interval.toLowerCase()}
                     </Text>
                   </View>
-                  {activeSub.plan.price > 0 && activeSub.autoRenew && (
+                  {canRenew && (
                     <TouchableOpacity
-                      onPress={handleCancelAutoRenew}
-                      className="bg-[#F1EFEB] px-3 py-1.5 rounded-xl border border-[#E6E3DD] active:bg-[#E6E3DD]"
+                      onPress={() => handleSelectPlan(activeSub.plan, { renew: true })}
+                      disabled={initiatingOrder || processingPayment}
+                      className="bg-[#D23A5F] px-3 py-1.5 rounded-xl active:bg-[#B42E4F]"
                     >
-                      <Text className="text-[#C0354F] text-[12px] font-semibold">
-                        Cancel renewal
-                      </Text>
+                      <Text className="text-white text-[12px] font-bold">Renew</Text>
                     </TouchableOpacity>
                   )}
                 </View>
+
+                {isPaid && daysLeft !== null && (
+                  <Text className={`text-[12px] mt-3 ${daysLeft <= 7 ? "text-[#A86E00] font-semibold" : "text-[#5F5C66]"}`}>
+                    {daysLeft <= 0
+                      ? "Your plan ends today."
+                      : daysLeft <= 7
+                      ? `Ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}. Renew now; your remaining days are added on.`
+                      : "Plans don't renew automatically. We'll remind you a week before it ends."}
+                  </Text>
+                )}
+
+                {isPaid && role === "CUSTOMER" && (
+                  <TouchableOpacity
+                    onPress={handleContactConcierge}
+                    className="mt-3 flex-row items-center justify-center gap-2 py-3 rounded-xl bg-[#E6F4EC] border border-[#1E7F55]/30"
+                  >
+                    <AppIcon name="message-circle" size={15} color="#1E7F55" />
+                    <Text className="text-[#1E7F55] text-[13px] font-bold">Contact your concierge</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ) : null}
 

@@ -1,4 +1,5 @@
 import Razorpay from "razorpay";
+import { getActivePaidSubscription } from "./entitlements.js";
 import crypto from "crypto";
 import { prisma } from "../../lib/prisma.js";
 import type { VerifyPaymentDto } from "./subscriptions.schema.js";
@@ -17,6 +18,12 @@ function getRazorpayInstance(): Razorpay {
   }
 
   return new Razorpay({ key_id, key_secret });
+}
+
+function planMatchesRole(slug: string, role: string) {
+  if (role === "PROVIDER") return slug.startsWith("provider-");
+  if (role === "CUSTOMER") return slug.startsWith("customer-");
+  return false;
 }
 
 // ─── List Plans ───────────────────────────────────────────────────────────────
@@ -132,6 +139,10 @@ export async function createRazorpayOrder(userId: string, planId: string) {
     );
   }
 
+  if (!planMatchesRole(plan.slug, user.role)) {
+    throw Object.assign(new Error("This plan isn't available for your account type."), { statusCode: 400 });
+  }
+
   // 1. Free plan activation
   if (plan.price === 0) {
     const existingActive = await prisma.subscription.findFirst({
@@ -144,6 +155,17 @@ export async function createRazorpayOrder(userId: string, planId: string) {
         message: "You are already active on this free plan",
         subscription: existingActive,
       };
+    }
+
+    // Never throw away a paid plan the user still has time left on
+    const paid = await getActivePaidSubscription(userId);
+    if (paid) {
+      throw Object.assign(
+        new Error(
+          `You're on ${paid.plan.name} until ${paid.endDate ? new Date(paid.endDate).toLocaleDateString("en-IN") : "further notice"}. You'll move to the free plan automatically after that.`
+        ),
+        { statusCode: 409 }
+      );
     }
 
     await prisma.subscription.updateMany({
@@ -213,12 +235,33 @@ export async function createRazorpayOrder(userId: string, planId: string) {
 
 // ─── Render Razorpay Checkout HTML ────────────────────────────────────────────
 
-export async function getCheckoutHtml(orderId: string, planId: string, userId: string) {
+export async function getCheckoutHtml(orderId: string) {
+  // This page is opened in a browser without the app's login, so nothing from
+  // the URL except the order ID is trusted: the user and plan come from the
+  // Razorpay order that was created for them by an authenticated request.
+  let order: any;
+  try {
+    order = await getRazorpayInstance().orders.fetch(orderId);
+  } catch {
+    throw Object.assign(new Error("Checkout link is invalid or has expired."), { statusCode: 404 });
+  }
+  if (!order || order.status === "paid") {
+    throw Object.assign(new Error("This order has already been paid or is no longer valid."), { statusCode: 410 });
+  }
+  const notes = (order.notes ?? {}) as Record<string, unknown>;
+  const planId = String(notes.planId ?? "");
+  const userId = String(notes.userId ?? "");
+
   const plan = await prisma.subscriptionPlan.findUnique({ where: { id: planId } });
   if (!plan) throw Object.assign(new Error("Plan not found"), { statusCode: 404 });
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw Object.assign(new Error("User not found"), { statusCode: 404 });
+
+  // Safe embedding of values inside the inline <script>
+  const js = (v: unknown) => JSON.stringify(v ?? "").replace(/</g, "\\u003c");
+  const html = (v: unknown) =>
+    String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]!);
 
   if (user.role === "ADMIN") {
     throw Object.assign(
@@ -288,22 +331,22 @@ export async function getCheckoutHtml(orderId: string, planId: string, userId: s
   <div class="card">
     <div class="spinner"></div>
     <h2 style="font-size: 18px; margin: 0 0 8px;">Opening Razorpay Checkout</h2>
-    <p style="color: #6E6E73; font-size: 14px; margin: 0;">${plan.name} · ₹${plan.price}</p>
+    <p style="color: #6E6E73; font-size: 14px; margin: 0;">${html(plan.name)} · ₹${plan.price}</p>
     <button class="btn" id="rzp-btn" onclick="openRzp()">Tap to Open Razorpay</button>
   </div>
 
   <script>
     var options = {
-      "key": "${keyId}",
-      "amount": "${amountPaise}",
+      "key": ${js(keyId)},
+      "amount": ${js(String(amountPaise))},
       "currency": "INR",
       "name": "CelebrateHub",
-      "description": "${plan.name} (${plan.interval})",
-      "order_id": "${orderId}",
+      "description": ${js(`${plan.name} (${plan.interval})`)},
+      "order_id": ${js(orderId)},
       "prefill": {
-        "name": "${user.name || ""}",
-        "email": "${user.email || ""}",
-        "contact": "${user.phone || ""}"
+        "name": ${js(user.name)},
+        "email": ${js(user.email)},
+        "contact": ${js(user.phone)}
       },
       "theme": {
         "color": "#1C1C1E"
@@ -313,7 +356,7 @@ export async function getCheckoutHtml(orderId: string, planId: string, userId: s
           "razorpay_payment_id=" + encodeURIComponent(response.razorpay_payment_id) +
           "&razorpay_order_id=" + encodeURIComponent(response.razorpay_order_id) +
           "&razorpay_signature=" + encodeURIComponent(response.razorpay_signature) +
-          "&plan_id=" + encodeURIComponent("${planId}");
+          "&plan_id=" + encodeURIComponent(${js(planId)});
         window.location.href = url;
       },
       "modal": {
@@ -354,6 +397,18 @@ export async function verifyRazorpayPayment(userId: string, dto: VerifyPaymentDt
     throw Object.assign(new Error("Plan not found"), { statusCode: 404 });
   }
 
+  // Idempotent: the same payment can only ever activate one subscription
+  const alreadyActivated = await prisma.subscription.findFirst({
+    where: { paymentProvider: "RAZORPAY", externalId: dto.razorpay_payment_id },
+    include: { plan: true },
+  });
+  if (alreadyActivated) {
+    if (alreadyActivated.userId !== userId) {
+      throw Object.assign(new Error("This payment belongs to another account."), { statusCode: 403 });
+    }
+    return { message: "Subscription already active.", subscription: alreadyActivated };
+  }
+
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keySecret) {
     throw Object.assign(
@@ -376,13 +431,32 @@ export async function verifyRazorpayPayment(userId: string, dto: VerifyPaymentDt
     );
   }
 
-  // 2. Fetch Payment status directly from Razorpay API
+  // 2. Fetch Payment + Order from Razorpay and make sure they match this user & plan.
+  //    (The signature only proves the payment belongs to the order; the order's
+  //    notes and amount prove which plan was actually paid for.)
   const razorpay = getRazorpayInstance();
   try {
-    const payment = await razorpay.payments.fetch(dto.razorpay_payment_id);
+    const [payment, order] = await Promise.all([
+      razorpay.payments.fetch(dto.razorpay_payment_id),
+      razorpay.orders.fetch(dto.razorpay_order_id),
+    ]);
     if (!payment || (payment.status !== "captured" && payment.status !== "authorized")) {
       throw Object.assign(
         new Error(`Payment has not been captured yet. Razorpay status: ${payment?.status}`),
+        { statusCode: 400 }
+      );
+    }
+    const notes = (order?.notes ?? {}) as Record<string, unknown>;
+    const paidAmount = Number(payment.amount);
+    if (
+      payment.order_id !== dto.razorpay_order_id ||
+      String(notes.userId) !== userId ||
+      String(notes.planId) !== plan.id ||
+      Number(order.amount) !== plan.price * 100 ||
+      paidAmount !== Number(order.amount)
+    ) {
+      throw Object.assign(
+        new Error("This payment doesn't match the selected plan. Please contact support."),
         { statusCode: 400 }
       );
     }
@@ -394,20 +468,20 @@ export async function verifyRazorpayPayment(userId: string, dto: VerifyPaymentDt
     );
   }
 
-  // 3. Cancel any current active subscriptions
+  // 3. Renewing or switching early never loses paid days: the new period
+  //    starts when the current paid one ends.
+  const now = new Date();
+  const currentPaid = await getActivePaidSubscription(userId);
+  const periodStart =
+    currentPaid?.endDate && new Date(currentPaid.endDate) > now ? new Date(currentPaid.endDate) : now;
+  const DAY = 24 * 60 * 60 * 1000;
+  const endDate = new Date(periodStart.getTime() + (plan.interval === "YEARLY" ? 365 : 30) * DAY);
+
+  // The new subscription replaces whatever is active now
   await prisma.subscription.updateMany({
     where: { userId, status: "ACTIVE" },
     data: { status: "CANCELLED" },
   });
-
-  // 4. Calculate subscription duration
-  const now = new Date();
-  let endDate: Date;
-  if (plan.interval === "YEARLY") {
-    endDate = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
-  } else {
-    endDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-  }
 
   const subscription = await prisma.subscription.create({
     data: {
@@ -416,7 +490,9 @@ export async function verifyRazorpayPayment(userId: string, dto: VerifyPaymentDt
       status: "ACTIVE",
       startDate: now,
       endDate,
-      autoRenew: true,
+      // One-time payments: the plan does not renew by itself; the user is
+      // reminded before it ends and renews with one tap.
+      autoRenew: false,
       paymentProvider: "RAZORPAY",
       externalId: dto.razorpay_payment_id,
     },
@@ -461,51 +537,20 @@ export async function cancelSubscription(userId: string) {
     });
   }
 
+  // The user has already paid for this period, so they keep the plan until it
+  // ends; it simply won't renew. getMySubscription() moves them to the free
+  // plan once endDate has passed.
   const updated = await prisma.subscription.update({
     where: { id: activeSub.id },
-    data: {
-      autoRenew: false,
-      status: "CANCELLED",
-    },
+    data: { autoRenew: false },
     include: { plan: true },
   });
 
-  // Revert back to role-appropriate Free plan
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, role: true },
-  });
-
-  if (user && user.role !== "ADMIN") {
-    const freePlanSlug = user.role === "PROVIDER" ? "provider-starter" : "customer-standard";
-    const freePlan =
-      (await prisma.subscriptionPlan.findUnique({ where: { slug: freePlanSlug } })) ||
-      (await prisma.subscriptionPlan.findFirst({
-        where: {
-          slug: { startsWith: user.role === "PROVIDER" ? "provider-" : "customer-" },
-          price: 0,
-          isActive: true,
-        },
-      }));
-
-    if (freePlan) {
-      await prisma.subscription.create({
-        data: {
-          userId: user.id,
-          planId: freePlan.id,
-          status: "ACTIVE",
-          startDate: new Date(),
-          endDate: null,
-          autoRenew: true,
-          paymentProvider: "FREE",
-          externalId: `free_revert_${user.id.slice(0, 8)}_${Date.now()}`,
-        },
-      });
-    }
-  }
-
+  const until = updated.endDate ? new Date(updated.endDate).toLocaleDateString("en-IN") : null;
   return {
-    message: "Subscription cancelled successfully. You are now on the Free tier.",
+    message: until
+      ? `Auto-renew turned off. You keep ${updated.plan.name} until ${until}.`
+      : "Auto-renew turned off.",
     subscription: updated,
   };
 }

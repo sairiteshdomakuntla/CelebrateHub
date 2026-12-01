@@ -84,6 +84,14 @@ export async function updateUserStatus(req: Request, res: Response): Promise<voi
       select: { id: true, name: true, email: true, role: true, status: true },
     });
 
+    // Sign a suspended / deactivated user out of every device
+    if (status !== "ACTIVE") {
+      await prisma.userSession.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
+
     res.json({ success: true, data: user });
   } catch (err) {
     if ((err as any)?.code === "P2025") {
@@ -109,6 +117,14 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
   } catch (err) {
     if ((err as any)?.code === "P2025") {
       res.status(404).json({ success: false, message: "User not found" });
+      return;
+    }
+    // Bookings and reviews are kept for the other party's records
+    if ((err as any)?.code === "P2003" || (err as any)?.code === "P2014") {
+      res.status(409).json({
+        success: false,
+        message: "This user has bookings or reviews linked to their account, so it can't be deleted. Suspend the account instead.",
+      });
       return;
     }
     res.status(500).json({ success: false, message: "Internal server error" });

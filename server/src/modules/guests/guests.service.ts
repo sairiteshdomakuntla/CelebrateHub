@@ -5,6 +5,29 @@ import type {
   UpdateGuestDto,
   SendInvitationDto,
 } from "./guests.schema.js";
+import { getLimit, hasPaidPlan, planLimitError } from "../subscriptions/entitlements.js";
+
+// Free customers can invite up to FREE_CUSTOMER_GUEST_LIMIT guests per event; Club is unlimited
+async function guestAllowance(customerId: string, eventId: string) {
+  const [isClub, limit, current] = await Promise.all([
+    hasPaidPlan(customerId),
+    getLimit("FREE_CUSTOMER_GUEST_LIMIT"),
+    prisma.guest.count({ where: { eventId } }),
+  ]);
+  return { isClub, limit: isClub ? null : limit, current };
+}
+
+async function assertGuestRoom(customerId: string, eventId: string, adding: number) {
+  const { limit, current } = await guestAllowance(customerId, eventId);
+  if (limit !== null && current + adding > limit) {
+    const left = Math.max(0, limit - current);
+    throw planLimitError(
+      left === 0
+        ? `The free plan includes up to ${limit} guests per event. Join Celebrate Club for unlimited guests.`
+        : `The free plan includes up to ${limit} guests per event, so you can add ${left} more. Join Celebrate Club for unlimited guests.`
+    );
+  }
+}
 
 // Helper to verify caller owns the event or is ADMIN
 async function verifyEventOwner(eventId: string, callerId: string, callerRole: string) {
@@ -41,7 +64,14 @@ export async function listGuests(eventId: string, callerId: string, callerRole: 
     pending: guests.filter((g) => g.invitationStatus === "PENDING").length,
   };
 
-  return { guests, stats, eventTitle: event.title, eventType: event.type };
+  const allowance = await guestAllowance(event.customerId, eventId);
+  return {
+    guests,
+    stats,
+    eventTitle: event.title,
+    eventType: event.type,
+    guestLimit: allowance.limit, // null = unlimited (Club)
+  };
 }
 
 // ─── Add Single Guest ─────────────────────────────────────────────────────────
@@ -52,7 +82,8 @@ export async function addGuest(
   callerRole: string,
   dto: AddGuestDto
 ) {
-  await verifyEventOwner(eventId, callerId, callerRole);
+  const event = await verifyEventOwner(eventId, callerId, callerRole);
+  await assertGuestRoom(event.customerId, eventId, 1);
 
   return prisma.guest.create({
     data: {
@@ -73,7 +104,8 @@ export async function bulkAddGuests(
   callerRole: string,
   dto: BulkAddGuestsDto
 ) {
-  await verifyEventOwner(eventId, callerId, callerRole);
+  const event = await verifyEventOwner(eventId, callerId, callerRole);
+  await assertGuestRoom(event.customerId, eventId, dto.guests.length);
 
   const created = await prisma.$transaction(
     dto.guests.map((g) =>

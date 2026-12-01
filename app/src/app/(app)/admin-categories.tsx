@@ -483,14 +483,14 @@ export default function AdminCategoriesScreen() {
                     <View className="flex-row items-center gap-2 mt-3 pt-2.5 border-t border-[#E6E3DD]">
                       <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F1EFEB] border border-[#E6E3DD]/60">
                         <AppIcon name="users" size={11} color="#5F5C66" />
-                        <Text className="text-[#FBE9EE] text-[12px] font-semibold">
+                        <Text className="text-ink text-[12px] font-semibold">
                           {cat._count.providers} Vendors
                         </Text>
                       </View>
 
                       <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F1EFEB] border border-[#E6E3DD]/60">
                         <AppIcon name="calendar" size={11} color="#5F5C66" />
-                        <Text className="text-[#FBE9EE] text-[12px] font-semibold">
+                        <Text className="text-ink text-[12px] font-semibold">
                           {cat._count.eventServices} Events Linked
                         </Text>
                       </View>

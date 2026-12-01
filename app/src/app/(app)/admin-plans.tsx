@@ -432,7 +432,7 @@ export default function AdminPlansScreen() {
 
                   {/* Description */}
                   {p.description ? (
-                    <Text className="text-[#FBE9EE] text-[13px] mt-2 leading-[18px]">
+                    <Text className="text-ink text-[13px] mt-2 leading-[18px]">
                       {p.description}
                     </Text>
                   ) : null}

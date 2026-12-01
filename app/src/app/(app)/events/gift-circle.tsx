@@ -18,7 +18,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AppIcon } from "@/components/ui/pro-icon";
-import { BASE_URL } from "@/lib/api";
+import { PUBLIC_WEB_URL } from "@/lib/api";
 import * as WebBrowser from "expo-web-browser";
 import {
   giftsApi,
@@ -129,7 +129,7 @@ export default function GiftCircleScreen() {
       month: "long",
       year: "numeric",
     });
-    const publicUrl = `${BASE_URL}/registry/${eventId}`;
+    const publicUrl = `${PUBLIC_WEB_URL}/registry/${eventId}`;
     const message =
       `🎁 *Gift Circle & Registry for ${eventName}* 🎉\n\n` +
       `We warmly invite you to view our celebration registry & wishlist organized by ${hostName}!\n` +
@@ -495,7 +495,7 @@ export default function GiftCircleScreen() {
               <Text className="text-white text-[12px] font-bold">Share link</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/registry/${eventId}`)}
+              onPress={() => WebBrowser.openBrowserAsync(`${PUBLIC_WEB_URL}/registry/${eventId}`)}
               className="bg-[#F1EFEB] border border-[#E6E3DD] px-3 py-1.5 rounded-xl items-center active:opacity-90"
             >
               <Text className="text-[#5F5C66] text-[12px] font-semibold">Preview</Text>

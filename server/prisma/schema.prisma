@@ -609,6 +609,10 @@ model Subscription {
 
   autoRenew Boolean @default(true)
 
+  // Expiry reminders (sent by the hourly subscription job)
+  reminder7SentAt DateTime?
+  reminder1SentAt DateTime?
+
   paymentProvider String?
   externalId      String?
 
@@ -803,4 +807,4 @@ model PlatformSetting {
   updatedAt   DateTime @updatedAt
 
   @@map("platform_settings")
-}
+}

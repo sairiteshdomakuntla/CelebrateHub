@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import {
-  CreateEventSchema,
+  CreateEventRequestSchema,
   UpdateEventSchema,
   AddServiceSchema,
 } from "./events.schema.js";
@@ -45,7 +45,7 @@ export async function getEvent(req: Request, res: Response): Promise<void> {
 // POST /api/events
 export async function createEvent(req: Request, res: Response): Promise<void> {
   try {
-    const dto = CreateEventSchema.parse(req.body);
+    const dto = CreateEventRequestSchema.parse(req.body);
     const event = await svc.createEvent(req.user!.userId, dto);
     res.status(201).json({ success: true, data: event });
   } catch (err) {

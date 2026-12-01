@@ -7,7 +7,7 @@ export const AddGuestSchema = z.object({
 });
 
 export const BulkAddGuestsSchema = z.object({
-  guests: z.array(AddGuestSchema).min(1, "At least one guest is required"),
+  guests: z.array(AddGuestSchema).min(1, "At least one guest is required").max(500, "You can add up to 500 guests at a time"),
 });
 
 export const UpdateGuestSchema = z.object({

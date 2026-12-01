@@ -742,10 +742,10 @@ export function renderPublicRegistryHtml(data: {
           <div class="card-actions">
             ${
               isClaimed
-                ? `<button class="card-btn card-btn-claimed" disabled>Already Promised</button>`
+                ? `<button class="card-btn card-btn-claimed" disabled>${isGroup ? "Fully Funded" : "Already Promised"}</button>`
                 : isGroup
-                ? `<button class="card-btn card-btn-contribute" onclick="openContributeModal('${item.id}', '${escapeHtml(item.title)}')">Chip In</button>`
-                : `<button class="card-btn card-btn-claim" onclick="openClaimModal('${item.id}', '${escapeHtml(item.title)}')">Promise this Gift</button>`
+                ? `<button class="card-btn card-btn-contribute" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title)}" onclick="openContributeModal(this.dataset.id, this.dataset.title)">Chip In</button>`
+                : `<button class="card-btn card-btn-claim" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title)}" onclick="openClaimModal(this.dataset.id, this.dataset.title)">Promise this Gift</button>`
             }
             ${
               item.externalUrl
@@ -859,8 +859,9 @@ export function renderPublicRegistryHtml(data: {
   </div>
 
   <script>
-    var eventId = "${event.id}";
+    var eventId = ${JSON.stringify(event.id)};
     var items = ${itemsJson};
+    var hostName = ${JSON.stringify(event.customer.name || "the host").replace(/</g, "\\u003c")};
 
     function filterCategory(cat, btn) {
       document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
@@ -891,7 +892,7 @@ export function renderPublicRegistryHtml(data: {
       document.getElementById('contribute-gift-id').value = itemId || '';
       document.getElementById('contribute-target-name').innerText = title
         ? 'Contributing towards "' + title + '"'
-        : 'Blessing for ${hostName}\\'s celebration';
+        : 'Blessing for ' + hostName + "'s celebration";
       document.getElementById('contribute-modal').classList.add('open');
       document.getElementById('contrib-name').focus();
     }
@@ -999,7 +1000,7 @@ export function renderPublicRegistryHtml(data: {
         var blessingsEl = document.getElementById('stat-blessings');
         if (blessingsEl) blessingsEl.innerText = parseInt(blessingsEl.innerText || '0', 10) + 1;
 
-        alert('✨ Heartfelt thanks, ' + (isAnonymous ? 'Well-wisher' : name) + '! Your blessing of ₹' + amount.toLocaleString('en-IN') + ' has been sent to ' + '${hostName}' + '!');
+        alert('✨ Heartfelt thanks, ' + (isAnonymous ? 'Well-wisher' : name) + '! Your blessing of ₹' + amount.toLocaleString('en-IN') + ' has been sent to ' + hostName + '!');
       } catch (err) {
         alert(err.message || 'Could not send blessing');
       } finally {

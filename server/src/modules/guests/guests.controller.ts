@@ -21,7 +21,7 @@ export async function listGuests(req: Request, res: Response): Promise<void> {
     const data = await svc.listGuests(eventId, callerId, callerRole);
     res.json(data);
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to list guests" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to list guests" });
   }
 }
 
@@ -38,7 +38,7 @@ export async function addGuest(req: Request, res: Response): Promise<void> {
     const guest = await svc.addGuest(eventId, callerId, callerRole, parsed.data);
     res.status(201).json({ guest });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to add guest" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to add guest" });
   }
 }
 
@@ -55,7 +55,7 @@ export async function bulkAddGuests(req: Request, res: Response): Promise<void> 
     const guests = await svc.bulkAddGuests(eventId, callerId, callerRole, parsed.data);
     res.status(201).json({ guests });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to bulk add guests" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to bulk add guests" });
   }
 }
 
@@ -72,7 +72,7 @@ export async function updateGuest(req: Request, res: Response): Promise<void> {
     const guest = await svc.updateGuest(id, callerId, callerRole, parsed.data);
     res.json({ guest });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to update guest" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to update guest" });
   }
 }
 
@@ -84,7 +84,7 @@ export async function deleteGuest(req: Request, res: Response): Promise<void> {
     await svc.deleteGuest(id, callerId, callerRole);
     res.json({ success: true });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to delete guest" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to delete guest" });
   }
 }
 
@@ -101,7 +101,7 @@ export async function recordInvitationSent(req: Request, res: Response): Promise
     const guest = await svc.recordInvitationSent(id, callerId, callerRole, parsed.data);
     res.json({ guest });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to record invitation" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to record invitation" });
   }
 }
 
@@ -111,6 +111,6 @@ export async function getPublicInvitation(req: Request, res: Response): Promise<
     const card = await svc.getPublicInvitation(eventId);
     res.json({ card });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to get invitation card" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to get invitation card" });
   }
 }

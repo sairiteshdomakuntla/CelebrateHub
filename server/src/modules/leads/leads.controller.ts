@@ -16,7 +16,7 @@ export async function getProviderLeads(req: Request, res: Response): Promise<voi
     const leads = await svc.getProviderLeads(userId, tab);
     res.json({ leads });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to fetch leads" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to fetch leads" });
   }
 }
 
@@ -26,7 +26,7 @@ export async function getProviderLeadStats(req: Request, res: Response): Promise
     const stats = await svc.getProviderLeadStats(userId);
     res.json(stats);
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to fetch lead stats" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to fetch lead stats" });
   }
 }
 
@@ -37,7 +37,7 @@ export async function getLeadDetail(req: Request, res: Response): Promise<void> 
     const lead = await svc.getLeadDetail(id, userId);
     res.json({ lead });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to fetch lead detail" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to fetch lead detail" });
   }
 }
 
@@ -50,7 +50,7 @@ export async function acceptLead(req: Request, res: Response): Promise<void> {
     const result = await svc.acceptLead(id, userId, dto);
     res.json(result);
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to accept lead" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to accept lead" });
   }
 }
 
@@ -63,7 +63,7 @@ export async function declineLead(req: Request, res: Response): Promise<void> {
     const result = await svc.declineLead(id, userId, dto);
     res.json(result);
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to decline lead" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to decline lead" });
   }
 }
 
@@ -75,7 +75,7 @@ export async function getEventLeadsForCustomer(req: Request, res: Response): Pro
     const leads = await svc.getEventLeadsForCustomer(eventId, callerId, callerRole);
     res.json({ services: leads });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to fetch event leads" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to fetch event leads" });
   }
 }
 
@@ -84,6 +84,6 @@ export async function adminListLeads(req: Request, res: Response): Promise<void>
     const leads = await svc.adminListLeads();
     res.json({ leads });
   } catch (err: any) {
-    res.status(err.statusCode ?? 500).json({ message: err.message ?? "Failed to fetch admin leads" });
+    res.status(err.statusCode ?? 500).json({ code: err.code, message: err.message ?? "Failed to fetch admin leads" });
   }
 }

@@ -32,6 +32,7 @@ import {
   type LeadStats,
 } from "@/lib/leads.api";
 import { EVENT_TYPE_META } from "@/lib/events.api";
+import { providersApi } from "@/lib/providers.api";
 
 type TabType = "available" | "accepted" | "history";
 
@@ -61,6 +62,8 @@ export default function ProviderLeadsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [actingLeadId, setActingLeadId] = useState<string | null>(null);
+  // Only VERIFIED vendors receive enquiries; used to explain an empty feed
+  const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
 
   // Accept modal state
   const [selectedLeadForAccept, setSelectedLeadForAccept] = useState<LeadItem | null>(null);
@@ -69,16 +72,20 @@ export default function ProviderLeadsScreen() {
 
   const loadData = useCallback(async (currentTab: TabType) => {
     try {
-      const [leadsRes, statsRes] = await Promise.all([
+      const [leadsRes, statsRes, profile] = await Promise.all([
         leadsApi.getLeads(currentTab),
         leadsApi.getStats(),
+        providersApi.getMe().catch(() => null),
       ]);
       setLeads(leadsRes);
       setStats(statsRes);
+      if (profile) setVerificationStatus(profile.verificationStatus);
     } catch (err: any) {
       console.error("Couldn't load enquiries", err);
     }
   }, []);
+
+  const notVerified = verificationStatus != null && verificationStatus !== "VERIFIED";
 
   useEffect(() => {
     setLoading(true);
@@ -119,6 +126,14 @@ export default function ProviderLeadsScreen() {
       await loadData(tab);
     } catch (err: any) {
       const msg = err?.response?.data?.message || "Could not accept lead. It may have already been claimed.";
+      if (err?.response?.data?.code === "PLAN_LIMIT_REACHED") {
+        setSelectedLeadForAccept(null);
+        Alert.alert("Monthly limit reached", msg, [
+          { text: "Not now", style: "cancel" },
+          { text: "See plans", onPress: () => router.push("/subscriptions" as any) },
+        ]);
+        return;
+      }
       Alert.alert("Unable to Accept", msg);
       await loadData(tab);
     } finally {
@@ -180,6 +195,36 @@ export default function ProviderLeadsScreen() {
             <AppIcon name="refresh-cw" size={16} color="#5F5C66" />
           </TouchableOpacity>
         </View>
+
+        {/* Location / plan notices */}
+        {stats.hasLocation === false && (
+          <TouchableOpacity
+            onPress={() => router.push("/provider-profile" as any)}
+            className="mx-5 mt-3 bg-[#FDF3DE] border border-[#A86E00]/30 rounded-xl px-3.5 py-3 flex-row items-center gap-2.5"
+          >
+            <AppIcon name="map-pin" size={15} color="#A86E00" />
+            <Text className="flex-1 text-[#A86E00] text-[12px] font-semibold">
+              Pin your business location on the map to start receiving enquiries.
+            </Text>
+            <AppIcon name="chevron-right" size={14} color="#A86E00" />
+          </TouchableOpacity>
+        )}
+        {stats.plan && !stats.plan.isPro && stats.plan.monthlyLimit != null && (
+          <TouchableOpacity
+            onPress={() => router.push("/subscriptions" as any)}
+            className={`mx-5 mt-3 rounded-xl px-3.5 py-3 flex-row items-center gap-2.5 border ${
+              stats.plan.limitReached ? "bg-[#FCEBEE] border-[#C0354F]/30" : "bg-[#FFFFFF] border-[#E6E3DD]"
+            }`}
+          >
+            <AppIcon name="zap" size={15} color={stats.plan.limitReached ? "#C0354F" : "#D23A5F"} />
+            <Text className={`flex-1 text-[12px] font-semibold ${stats.plan.limitReached ? "text-[#C0354F]" : "text-ink"}`}>
+              {stats.plan.limitReached
+                ? `You've used all ${stats.plan.monthlyLimit} free enquiries this month. Upgrade for unlimited.`
+                : `${stats.plan.monthlyAccepted} of ${stats.plan.monthlyLimit} free enquiries used this month`}
+            </Text>
+            <Text className="text-[#D23A5F] text-[12px] font-bold">Upgrade</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Tab Switcher */}
         <View className="px-5 py-3 bg-[#F6F5F2]">
@@ -272,14 +317,24 @@ export default function ProviderLeadsScreen() {
                   />
                 </View>
                 <Text className="text-ink text-[17px] font-semibold text-center">
-                  {tab === "available"
+                  {tab === "available" && notVerified
+                    ? verificationStatus === "PENDING"
+                      ? "Your business is in review"
+                      : "Enquiries are paused"
+                    : tab === "available"
                     ? "No new enquiries"
                     : tab === "accepted"
                     ? "No Confirmed Bookings Yet"
                     : "No past enquiries"}
                 </Text>
                 <Text className="text-[#5F5C66] text-[13px] text-center mt-1.5 leading-relaxed">
-                  {tab === "available"
+                  {tab === "available" && notVerified
+                    ? verificationStatus === "PENDING"
+                      ? "You'll start receiving enquiries as soon as our team verifies your business (usually 1–2 working days)."
+                      : verificationStatus === "SUSPENDED"
+                      ? "Your business is suspended, so you won't receive new enquiries. Please contact support."
+                      : "Your business couldn't be verified, so you won't receive new enquiries. Update your business profile or contact support."
+                    : tab === "available"
                     ? "When clients create celebrations matching your registered service categories, they'll appear here immediately."
                     : tab === "accepted"
                     ? "When you accept an enquiry, the booking and customer contact details appear here."
@@ -325,11 +380,18 @@ export default function ProviderLeadsScreen() {
                           />
                         </View>
                         <View>
-                          <Text className="text-[14px] font-bold text-ink">
-                            {item.service.category.name}
-                          </Text>
+                          <View className="flex-row items-center gap-1.5">
+                            <Text className="text-[14px] font-bold text-ink">
+                              {item.service.category.name}
+                            </Text>
+                            {item.priority && isAvailableTab && (
+                              <View className="bg-[#FDF3DE] border border-[#A86E00]/30 px-1.5 py-0.5 rounded-md">
+                                <Text className="text-[#A86E00] text-[10px] font-bold">PRIORITY</Text>
+                              </View>
+                            )}
+                          </View>
                           <Text className="text-[12px] text-[#5F5C66]">
-                            Service needed
+                            {item.priority && isAvailableTab ? "Celebrate Club member" : "Service needed"}
                           </Text>
                         </View>
                       </View>
@@ -495,7 +557,18 @@ export default function ProviderLeadsScreen() {
                     {tab === "history" && (
                       <View className="mt-3 pt-2.5 border-t border-[#E6E3DD] flex-row items-center justify-between">
                         <Text className="text-[12px] text-[#5F5C66]">
-                          Status: {item.myStatus === "DECLINED" ? "Declined by you" : item.leadStatus}
+                          Status:{" "}
+                          {item.myStatus === "DECLINED"
+                            ? "Declined by you"
+                            : item.booking?.status === "CANCELLED"
+                            ? "Cancelled by customer"
+                            : item.myStatus === "EXPIRED" && item.leadStatus === "PENDING"
+                            ? "Closed"
+                            : item.leadStatus === "ACCEPTED"
+                            ? "Booked by another vendor"
+                            : item.leadStatus === "CANCELLED"
+                            ? "Event cancelled"
+                            : "Expired"}
                         </Text>
                         <Text className="text-[12px] text-[#8E8B95]">
                           {formatDate(item.createdAt)}

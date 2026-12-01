@@ -51,9 +51,9 @@ export interface UpdateProviderPayload {
   pricingMin?: number | null;
   pricingMax?: number | null;
   serviceArea?: string | null;
-  serviceRadiusKm?: number | null;
-  latitude?: number | null;
-  longitude?: number | null;
+  serviceRadiusKm?: number;
+  latitude?: number;
+  longitude?: number;
   isAvailable?: boolean;
 }
 

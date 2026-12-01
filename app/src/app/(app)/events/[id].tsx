@@ -11,6 +11,8 @@ import {
   Share,
   Modal,
   TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -37,7 +39,7 @@ import { reviewsApi } from "@/lib/reviews.api";
 import { giftsApi } from "@/lib/gifts.api";
 import { VenueMapCard } from "@/components/map/venue-map-card";
 import { LocationPickerModal } from "@/components/map/location-picker-modal";
-import { BASE_URL } from "@/lib/api";
+import { PUBLIC_WEB_URL } from "@/lib/api";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", {
@@ -100,6 +102,7 @@ export default function EventDetailScreen() {
   const [newGuestPhone, setNewGuestPhone] = useState("");
   const [newGuestEmail, setNewGuestEmail] = useState("");
   const [savingGuest, setSavingGuest] = useState(false);
+  const [guestLimit, setGuestLimit] = useState<number | null>(null);
 
   // Gift Circle state
   const [giftStats, setGiftStats] = useState<{ totalItems: number; claimedItems: number; totalCollectedAmount: number } | null>(null);
@@ -126,11 +129,13 @@ export default function EventDetailScreen() {
           stats: { total: 0, sent: 0, delivered: 0, pending: 0 },
           eventTitle: null,
           eventType: "",
+          guestLimit: null,
         })),
       ]);
       setEvent(ev);
       setCategories(cats);
       setGuests(guestRes.guests);
+      setGuestLimit(guestRes.guestLimit ?? null);
       setGuestStats(guestRes.stats);
       giftsApi.getCircle(id).then((g) => setGiftStats(g.stats)).catch(() => null);
       opacity.value = withTiming(1, { duration: 300 });
@@ -170,7 +175,15 @@ export default function EventDetailScreen() {
       setNewGuestEmail("");
       setShowAddGuestModal(false);
     } catch (err: any) {
-      Alert.alert("Error", err?.response?.data?.message ?? "Could not add guest.");
+      if (err?.response?.data?.code === "PLAN_LIMIT_REACHED") {
+        setShowAddGuestModal(false);
+        Alert.alert("Guest limit reached", err.response.data.message, [
+          { text: "Not now", style: "cancel" },
+          { text: "See Celebrate Club", onPress: () => router.push("/subscriptions" as any) },
+        ]);
+      } else {
+        Alert.alert("Error", err?.response?.data?.message ?? "Could not add guest.");
+      }
     } finally {
       setSavingGuest(false);
     }
@@ -209,7 +222,7 @@ export default function EventDetailScreen() {
     if (cleanPhone.length === 10) {
       cleanPhone = "91" + cleanPhone;
     }
-    const registryUrl = `${BASE_URL}/registry/${event.id}`;
+    const registryUrl = `${PUBLIC_WEB_URL}/registry/${event.id}`;
     const message = generateInvitationMessage(event, undefined, guest.name, registryUrl);
 
     try {
@@ -250,7 +263,7 @@ export default function EventDetailScreen() {
       Alert.alert("Missing Phone", "Please provide a phone number for this guest.");
       return;
     }
-    const registryUrl = `${BASE_URL}/registry/${event.id}`;
+    const registryUrl = `${PUBLIC_WEB_URL}/registry/${event.id}`;
     const message = generateInvitationMessage(event, undefined, guest.name, registryUrl);
     try {
       await guestsApi.recordInvite(guest.id, "SMS");
@@ -267,7 +280,7 @@ export default function EventDetailScreen() {
 
   async function handleShareCard() {
     if (!event) return;
-    const registryUrl = `${BASE_URL}/registry/${event.id}`;
+    const registryUrl = `${PUBLIC_WEB_URL}/registry/${event.id}`;
     const msg = generateInvitationMessage(event, undefined, undefined, registryUrl);
     try {
       await Share.share({
@@ -366,8 +379,8 @@ export default function EventDetailScreen() {
             await eventsApi.removeService(event.id, categoryId);
             const updated = await eventsApi.get(event.id);
             setEvent(updated);
-          } catch {
-            Alert.alert("Error", "Could not remove service.");
+          } catch (err: any) {
+            Alert.alert("Can't remove service", err?.response?.data?.message ?? "Could not remove service.");
           }
         },
       },
@@ -380,8 +393,8 @@ export default function EventDetailScreen() {
     try {
       const updated = await eventsApi.update(event.id, { status });
       setEvent(updated);
-    } catch {
-      Alert.alert("Error", "Could not update status.");
+    } catch (err: any) {
+      Alert.alert("Error", err?.response?.data?.message ?? "Could not update status.");
     } finally {
       setUpdatingStatus(false);
     }
@@ -401,8 +414,8 @@ export default function EventDetailScreen() {
             try {
               await eventsApi.delete(event.id);
               router.back();
-            } catch {
-              Alert.alert("Error", "Could not delete event.");
+            } catch (err: any) {
+              Alert.alert("Can't delete event", err?.response?.data?.message ?? "Could not delete event.");
             }
           },
         },
@@ -420,6 +433,10 @@ export default function EventDetailScreen() {
   }
 
   if (!event) return null;
+
+  // Reviews open on the day of the event
+  const eventDayReached =
+    new Date().toLocaleDateString("en-CA") >= new Date(event.eventDate).toLocaleDateString("en-CA");
 
   const typeMeta = EVENT_TYPE_META[event.type];
   const statusMeta = EVENT_STATUS_META[event.status];
@@ -593,7 +610,8 @@ export default function EventDetailScreen() {
               <View className="gap-2.5">
                 {event.services.map((svc) => {
                   const booking = svc.lead?.booking;
-                  const isBooked = booking != null && booking.status === "CONFIRMED";
+                  const isBooked =
+                    booking != null && ["CONFIRMED", "IN_PROGRESS", "COMPLETED"].includes(booking.status);
                   const provider = booking?.provider;
 
                   return (
@@ -647,9 +665,16 @@ export default function EventDetailScreen() {
                         <View className="mt-2.5 pt-2.5 border-t border-[#E6E3DD] bg-[#FFFFFF] rounded-lg p-2.5">
                           <View className="flex-row items-center justify-between">
                             <View className="flex-1 mr-2">
-                              <Text className="text-[13px] font-bold text-ink">
-                                {provider.businessName}
-                              </Text>
+                              <View className="flex-row items-center gap-1.5">
+                                <Text className="text-[13px] font-bold text-ink" numberOfLines={1}>
+                                  {provider.businessName}
+                                </Text>
+                                {(provider as any).isPro && (
+                                  <View className="bg-[#18171C] px-1.5 py-0.5 rounded-md">
+                                    <Text className="text-white text-[10px] font-bold">PRO</Text>
+                                  </View>
+                                )}
+                              </View>
                               {provider.user.phone && (
                                 <Text className="text-[12px] text-[#5F5C66] mt-0.5">
                                   {provider.user.phone}
@@ -722,6 +747,10 @@ export default function EventDetailScreen() {
                                 </Text>
                               ) : null}
                             </View>
+                          ) : !eventDayReached ? (
+                            <Text className="mt-2.5 pt-2.5 border-t border-[#E6E3DD] text-[12px] text-[#5F5C66] text-center">
+                              You can rate this vendor after the event
+                            </Text>
                           ) : (
                             <TouchableOpacity
                               onPress={() => openReviewModal(booking.id, provider.businessName)}
@@ -782,7 +811,10 @@ export default function EventDetailScreen() {
                 <View>
                   <Text className="text-ink text-[16px] font-bold">Guests</Text>
                   <Text className="text-[#5F5C66] text-[12px]">
-                    {guests.length} {guests.length === 1 ? "guest" : "guests"} total • {guestStats.sent} invited
+                    {guestLimit != null
+                      ? `${guests.length} of ${guestLimit} guests`
+                      : `${guests.length} ${guests.length === 1 ? "guest" : "guests"} total`}{" "}
+                    • {guestStats.sent} invited
                   </Text>
                 </View>
               </View>
@@ -955,9 +987,18 @@ export default function EventDetailScreen() {
           transparent
           animationType="fade"
           onRequestClose={() => setShowAddGuestModal(false)}
+          statusBarTranslucent
         >
-          <View className="flex-1 bg-black/45 justify-end">
-            <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl p-6">
+          <KeyboardAvoidingView
+            behavior="padding"
+            className="flex-1 bg-black/45 justify-end"
+          >
+            <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl max-h-[90%]">
+             <ScrollView
+              contentContainerStyle={{ padding: 24 }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+             >
               <View className="flex-row items-center justify-between mb-4">
                 <Text className="text-ink text-[18px] font-bold">Add a guest</Text>
                 <TouchableOpacity
@@ -1017,8 +1058,9 @@ export default function EventDetailScreen() {
                   <Text className="text-ink font-bold text-[14px]">Add guest</Text>
                 )}
               </TouchableOpacity>
+             </ScrollView>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
 
         {/* Modal 2: Digital Invitation Card Preview */}
@@ -1097,7 +1139,7 @@ export default function EventDetailScreen() {
                 <TouchableOpacity
                   onPress={() => {
                     setShowInviteCardModal(false);
-                    const registryUrl = `${BASE_URL}/registry/${event.id}`;
+                    const registryUrl = `${PUBLIC_WEB_URL}/registry/${event.id}`;
                     const msg = generateInvitationMessage(event, undefined, undefined, registryUrl);
                     Linking.openURL(`https://wa.me/?text=${encodeURIComponent(msg)}`);
                   }}
@@ -1117,9 +1159,18 @@ export default function EventDetailScreen() {
           transparent
           animationType="fade"
           onRequestClose={() => setShowReviewModal(false)}
+          statusBarTranslucent
         >
-          <View className="flex-1 bg-black/45 justify-end">
-            <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl p-6">
+          <KeyboardAvoidingView
+            behavior="padding"
+            className="flex-1 bg-black/45 justify-end"
+          >
+            <View className="bg-[#FFFFFF] border-t border-[#E6E3DD] rounded-t-3xl max-h-[90%]">
+             <ScrollView
+              contentContainerStyle={{ padding: 24 }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+             >
               <View className="flex-row items-center justify-between mb-4">
                 <View>
                   <Text className="text-ink text-[18px] font-bold">
@@ -1191,8 +1242,9 @@ export default function EventDetailScreen() {
                   </Text>
                 )}
               </TouchableOpacity>
+             </ScrollView>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
       </SafeAreaView>
     </View>

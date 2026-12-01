@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 import {
-  UpdateProviderSchema,
+  UpdateProviderRequestSchema,
   SetCategoriesSchema,
   SetAvailabilitySchema,
 } from "./providers.schema.js";
@@ -24,7 +24,7 @@ export async function getMyProfile(req: Request, res: Response): Promise<void> {
 // PATCH /api/providers/me
 export async function updateMyProfile(req: Request, res: Response): Promise<void> {
   try {
-    const dto = UpdateProviderSchema.parse(req.body);
+    const dto = UpdateProviderRequestSchema.parse(req.body);
     const profile = await svc.updateMyProfile(req.user!.userId, dto);
     res.json({ success: true, data: profile });
   } catch (err) { handleError(res, err); }

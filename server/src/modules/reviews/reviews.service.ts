@@ -59,6 +59,23 @@ export async function createReview(userId: string, dto: CreateReviewDto) {
     throw Object.assign(new Error("You are not authorized to review this booking"), { statusCode: 403 });
   }
 
+  if (booking.status === "CANCELLED") {
+    throw Object.assign(new Error("You can't review a booking that was cancelled"), { statusCode: 400 });
+  }
+
+  // Reviews open on the day of the event (in the event's timezone)
+  const event = booking.lead?.eventService?.event;
+  if (event) {
+    const tz = event.timezone || "Asia/Kolkata";
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: tz });
+    const eventDay = new Date(event.eventDate).toLocaleDateString("en-CA", { timeZone: tz });
+    if (today < eventDay) {
+      throw Object.assign(new Error("You can review this vendor once the event has taken place."), {
+        statusCode: 400,
+      });
+    }
+  }
+
   // One review per booking
   if (booking.review) {
     throw Object.assign(new Error("You have already reviewed this booking"), { statusCode: 409 });

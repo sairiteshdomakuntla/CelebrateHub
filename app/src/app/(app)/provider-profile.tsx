@@ -82,6 +82,12 @@ function BusinessSection({
       Alert.alert("Required", "Business name cannot be empty.");
       return;
     }
+    const min = pricingMin ? parseInt(pricingMin, 10) : null;
+    const max = pricingMax ? parseInt(pricingMax, 10) : null;
+    if (min !== null && max !== null && min > max) {
+      Alert.alert("Check your prices", "The minimum price can't be more than the maximum price.");
+      return;
+    }
     setSaving(true);
     try {
       const payload: UpdateProviderPayload = {
@@ -89,10 +95,9 @@ function BusinessSection({
         description: description.trim() || null,
         serviceArea: serviceArea.trim() || null,
         serviceRadiusKm,
-        latitude,
-        longitude,
-        pricingMin: pricingMin ? parseInt(pricingMin) : null,
-        pricingMax: pricingMax ? parseInt(pricingMax) : null,
+        ...(latitude != null && longitude != null ? { latitude, longitude } : {}),
+        pricingMin: min,
+        pricingMax: max,
         isAvailable,
       };
       const updated = await providersApi.update(payload);
@@ -159,7 +164,14 @@ function BusinessSection({
             ? `${serviceArea} • ${serviceRadiusKm} km coverage perimeter`
             : "Set where you are based and how far you travel. We use this to match you with nearby events."}
         </Text>
-        {latitude && longitude && (
+        {(latitude == null || longitude == null) && (
+          <View className="mt-2 bg-[#FDF3DE] border border-[#A86E00]/30 rounded-lg px-2.5 py-2">
+            <Text className="text-[#A86E00] text-[12px] font-semibold">
+              Pin your location on the map to start receiving enquiries.
+            </Text>
+          </View>
+        )}
+        {latitude != null && longitude != null && (
           <View className="mt-2 flex-row items-center gap-2">
             <View className="bg-[#D23A5F]/20 px-2 py-0.5 rounded-md border border-[#D23A5F]/30">
               <Text className="text-[#D23A5F] text-[12px] font-mono font-bold">
