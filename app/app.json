@@ -33,6 +33,7 @@
     },
     "plugins": [
       "./plugins/withCleartextTraffic",
+      "./plugins/withProguardKeepRules",
       "expo-router",
       [
         "expo-splash-screen",
